@@ -48,7 +48,7 @@ export class UserService extends BaseCRUDService {
       );
 
       if (foundDuplicatedEmail) {
-        generateConflictResult(
+        return generateConflictResult(
           'email already exists',
           ERR_CODE.EMAIL_ALREADY_EXISTED,
         );
@@ -64,7 +64,7 @@ export class UserService extends BaseCRUDService {
       );
 
       if (foundDuplicatedUsername) {
-        generateConflictResult(
+        return generateConflictResult(
           'username already exists',
           ERR_CODE.USERNAME_ALREADY_EXISTED,
         );
