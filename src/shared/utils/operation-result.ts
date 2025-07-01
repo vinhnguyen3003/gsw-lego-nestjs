@@ -31,8 +31,8 @@ export const generateInternalServerResult = (
 
 export const generateBadRequestResult = (
   message: string,
-  data?: any,
   code?: string,
+  data?: any,
 ): OperationResult => ({
   success: false,
   message,

@@ -12,7 +12,6 @@ import {
 } from 'class-validator';
 import { OperationResult, stringUtils } from 'mvc-common-toolkit';
 
-import { HttpStatus } from '@nestjs/common';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { ERR_CODE } from '@shared/constants';
@@ -30,7 +29,6 @@ export class RegisterDTO {
       if (!isEmailValid) {
         return generateBadRequestResult(
           'email is invalid',
-          { success: false, httpCode: HttpStatus.BAD_REQUEST },
           ERR_CODE.INVALID_EMAIL_FORMAT,
         );
       }
@@ -41,7 +39,6 @@ export class RegisterDTO {
       if (!isUsernameValid) {
         return generateBadRequestResult(
           'username is invalid',
-          { success: false, httpCode: HttpStatus.BAD_REQUEST },
           ERR_CODE.INVALID_USERNAME_FORMAT,
         );
       }
@@ -54,7 +51,6 @@ export class RegisterDTO {
     if (errorMsg) {
       return generateBadRequestResult(
         errorMsg,
-        { success: false, httpCode: HttpStatus.BAD_REQUEST },
         ERR_CODE.INVALID_PASSWORD_FORMAT,
       );
     }
@@ -68,6 +64,7 @@ export class RegisterDTO {
     example: 'abc@gmail.com',
   })
   @MaxLength(100)
+  @MinLength(3)
   @IsEmail()
   @TrimAndLowercase()
   email: string;

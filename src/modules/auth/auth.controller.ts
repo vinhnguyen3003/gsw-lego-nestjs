@@ -8,7 +8,6 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { UserDocument } from '@modules/user/user.model';
 import { UserService } from '@modules/user/user.service';
 
-import { ENV_KEY } from '@shared/constants';
 import { RequestUser } from '@shared/decorators/request-user';
 import { AuthGuard } from '@shared/guards/auth.guard';
 import { extractPublicUserInfo } from '@shared/utils/user';
@@ -19,7 +18,6 @@ import { AuthService } from './auth.service';
 @ApiTags('Authentication')
 @Controller('auth')
 export class AuthController {
-  protected verifyUrl = `${this.configService.get(ENV_KEY.APP_PUBLIC_URL)}/wait-verify?token=`;
   constructor(
     protected authService: AuthService,
     protected jwtService: JwtService,

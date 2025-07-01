@@ -81,14 +81,14 @@ export class AuthService {
       if (isEmail(data.usernameOrEmail)) {
         user = await this.userService.getOne(
           {
-            email: data.usernameOrEmail.trim().toLocaleLowerCase(),
+            email: data.usernameOrEmail,
           },
           { forceReload: true },
         );
       } else {
         user = await this.userService.getOne(
           {
-            username: data.usernameOrEmail.trim().toLocaleLowerCase(),
+            username: data.usernameOrEmail,
           },
           { forceReload: true },
         );
@@ -139,8 +139,6 @@ export class AuthService {
           action: APP_ACTION.LOGIN,
         }),
       );
-
-      return { success: false };
     }
   }
 

@@ -5,7 +5,7 @@ import {
   OperationResult,
 } from 'mvc-common-toolkit';
 
-import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 
@@ -13,8 +13,9 @@ import { CheckValidationDTO } from '@modules/auth/auth.dto';
 
 import { ERR_CODE, INJECTION_TOKEN } from '@shared/constants';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
+import { generateConflictResult } from '@shared/utils/operation-result';
 
-import { User, UserDocument } from './user.model';
+import { User } from './user.model';
 
 @Injectable()
 export class UserService extends BaseCRUDService {
@@ -47,12 +48,10 @@ export class UserService extends BaseCRUDService {
       );
 
       if (foundDuplicatedEmail) {
-        return {
-          success: false,
-          message: 'email already exists',
-          code: ERR_CODE.EMAIL_ALREADY_EXISTED,
-          httpCode: HttpStatus.CONFLICT,
-        };
+        generateConflictResult(
+          'email already exists',
+          ERR_CODE.EMAIL_ALREADY_EXISTED,
+        );
       }
     }
 
@@ -65,12 +64,10 @@ export class UserService extends BaseCRUDService {
       );
 
       if (foundDuplicatedUsername) {
-        return {
-          success: false,
-          message: 'username already exists',
-          code: ERR_CODE.USERNAME_ALREADY_EXISTED,
-          httpCode: HttpStatus.CONFLICT,
-        };
+        generateConflictResult(
+          'username already exists',
+          ERR_CODE.USERNAME_ALREADY_EXISTED,
+        );
       }
     }
 
