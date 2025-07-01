@@ -1,6 +1,13 @@
 import { LRUCache } from 'lru-cache';
 import { AuditService, ErrorLog } from 'mvc-common-toolkit';
-import { Observable, finalize, throwError } from 'rxjs';
+import {
+  Observable,
+  TimeoutError,
+  catchError,
+  finalize,
+  throwError,
+  timeout,
+} from 'rxjs';
 
 import {
   CallHandler,
@@ -13,6 +20,8 @@ import {
   Optional,
   SetMetadata,
   UnauthorizedException,
+  UseInterceptors,
+  applyDecorators,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
@@ -37,7 +46,7 @@ export class CallQueueInterceptor implements NestInterceptor {
     protected auditService: AuditService,
     @Optional()
     protected cacheEngine = new LRUCache({
-      max: 2000,
+      max: 200,
     }),
   ) {}
 
@@ -48,11 +57,7 @@ export class CallQueueInterceptor implements NestInterceptor {
     const httpReq: any = ctx.switchToHttp().getRequest();
     const logId = ctx.switchToHttp().getRequest().headers[HEADER_KEY.LOG_ID];
     const method = httpReq.method;
-    const user =
-      httpReq.activeUser ||
-      httpReq.activeSystemUser ||
-      httpReq.user ||
-      httpReq.systemUser;
+    const user = httpReq.activeUser || httpReq.user;
     if (!user) {
       return throwError(() => new UnauthorizedException('Unauthorized'));
     }
@@ -91,6 +96,27 @@ export class CallQueueInterceptor implements NestInterceptor {
     this.cacheEngine.set(cacheKey, newValue);
 
     return next.handle().pipe(
+      timeout(60 * 3 * 1000),
+      catchError((err) => {
+        if (err instanceof TimeoutError) {
+          this.logger.error(
+            `Timeout error for user ${user.id}. Path: ${cacheKey}`,
+          );
+          this.auditService.emitLog(
+            new ErrorLog({
+              logId,
+              userId: user.id,
+              message: `Timeout error for user ${user.id}`,
+              action: APP_ACTION.API_CALL,
+              metadata: {
+                cacheKey,
+              },
+            }),
+          );
+        }
+        // Perform any additional error handling if necessary
+        return throwError(() => err);
+      }),
       finalize(() => {
         const existingValue =
           (this.cacheEngine.get(cacheKey) as number | undefined) || 0;
@@ -105,4 +131,11 @@ export class CallQueueInterceptor implements NestInterceptor {
       }),
     );
   }
+}
+
+export function UseCallQueue(maxConcurrency = 1) {
+  return applyDecorators(
+    MaxConcurrencyCall(maxConcurrency),
+    UseInterceptors(CallQueueInterceptor),
+  );
 }

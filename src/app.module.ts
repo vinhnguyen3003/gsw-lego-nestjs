@@ -4,12 +4,11 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
 import { MongooseModule } from '@nestjs/mongoose';
 
 import { AuditModule } from '@modules/audit/audit.module';
+import { AuthModule } from '@modules/auth/auth.module';
 import { GlobalModule } from '@modules/global/global.module';
+import { UserModule } from '@modules/user/user.module';
 
 import { ENV_KEY } from '@shared/constants';
-
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 
 @Module({
   imports: [
@@ -26,8 +25,8 @@ import { AppService } from './app.service';
     }),
     AuditModule,
     GlobalModule,
+    UserModule,
+    AuthModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
 })
 export class AppModule {}

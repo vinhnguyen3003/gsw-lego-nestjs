@@ -1,5 +1,17 @@
 import { Request } from 'express';
-import { OperationResult } from 'mvc-common-toolkit';
+
+export interface UserAuthProfile {
+  id: string;
+  email: string;
+}
+
+export interface PublicUser {
+  firstName: string;
+  lastName: string;
+  username: string;
+  email: string;
+  birthdate: Date;
+}
 
 export interface HasTimestamp {
   createdAt: Date;
