@@ -2,9 +2,7 @@ import {
   IsAlphanumeric,
   IsDateString,
   IsEmail,
-  IsNotEmpty,
   IsOptional,
-  IsString,
   IsStrongPassword,
   Matches,
   MaxLength,
@@ -12,7 +10,7 @@ import {
 } from 'class-validator';
 import { OperationResult, stringUtils } from 'mvc-common-toolkit';
 
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
 
 import { ERR_CODE } from '@shared/constants';
 import {
@@ -115,13 +113,12 @@ export class RegisterDTO {
 }
 
 export class LoginDTO {
-  @ApiPropertyOptional({
+  @ApiProperty({
     example: 'user1234 or user@example.com',
     description: 'Username or email used for login',
   })
   @MinLength(5)
   @MaxLength(100)
-  @IsString()
   @TrimAndLowercase()
   usernameOrEmail: string;
 
@@ -132,55 +129,6 @@ export class LoginDTO {
   @MaxLength(60)
   @IsStrongPassword()
   password: string;
-}
-
-export class verifyAccountDTO {
-  @ApiProperty({
-    example: 'abc',
-  })
-  @MinLength(8)
-  @MaxLength(255)
-  token: string;
-}
-
-export class ForgotPasswordDTO {
-  @ApiProperty({
-    example: 'abc@gmail.com',
-  })
-  @IsNotEmpty()
-  @MinLength(3)
-  @MaxLength(255)
-  email: string;
-}
-
-export class ChangePasswordDTO {
-  @ApiProperty({
-    example: 'Abcd@1234',
-    description: 'old password',
-  })
-  @IsNotEmpty()
-  @MinLength(8)
-  @MaxLength(60)
-  oldPassword: string;
-
-  @ApiProperty({
-    example: '1234@abcd',
-    description: 'new password',
-  })
-  @IsNotEmpty()
-  @MinLength(8)
-  @MaxLength(60)
-  newPassword: string;
-}
-
-export class ResendEmailDTO {
-  @ApiProperty({
-    example: 'abc@gmail.com',
-  })
-  @IsEmail()
-  @MinLength(3)
-  @MaxLength(255)
-  email: string;
 }
 
 export class CheckValidationDTO {

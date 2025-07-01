@@ -19,7 +19,6 @@ import {
   NestInterceptor,
   Optional,
   SetMetadata,
-  UnauthorizedException,
   UseInterceptors,
   applyDecorators,
 } from '@nestjs/common';
@@ -46,7 +45,7 @@ export class CallQueueInterceptor implements NestInterceptor {
     protected auditService: AuditService,
     @Optional()
     protected cacheEngine = new LRUCache({
-      max: 200,
+      max: 1000000,
     }),
   ) {}
 
@@ -55,12 +54,15 @@ export class CallQueueInterceptor implements NestInterceptor {
     next: CallHandler<any>,
   ): Promise<Observable<any>> {
     const httpReq: any = ctx.switchToHttp().getRequest();
-    const logId = ctx.switchToHttp().getRequest().headers[HEADER_KEY.LOG_ID];
+    const logId = httpReq.headers[HEADER_KEY.LOG_ID];
+    const userIP =
+      httpReq.ip ||
+      httpReq.headers['x-forwarded-for']?.split(',').shift() ||
+      httpReq.connection?.remoteAddress ||
+      'unknown_ip';
+
     const method = httpReq.method;
-    const user = httpReq.activeUser || httpReq.user;
-    if (!user) {
-      return throwError(() => new UnauthorizedException('Unauthorized'));
-    }
+    const user = httpReq.activeUser || httpReq.user || { id: userIP };
 
     const reqUrl = httpReq.url;
     const userId = user.id;
