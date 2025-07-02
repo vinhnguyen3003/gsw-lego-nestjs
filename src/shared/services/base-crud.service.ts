@@ -79,7 +79,7 @@ export class BaseCRUDService {
     }
 
     if (options.select) {
-      findQuery.select();
+      findQuery.select(options.select);
     }
 
     const rows = await findQuery.exec();
