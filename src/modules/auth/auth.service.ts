@@ -25,6 +25,7 @@ import {
   generateForbiddenResult,
   generateNotFoundResult,
 } from '@shared/utils/operation-result';
+import { isValidDate } from '@shared/utils/validation';
 
 import { LoginDTO, RegisterDTO } from './auth.dto';
 
@@ -48,6 +49,13 @@ export class AuthService {
   ): Promise<OperationResult> {
     try {
       const passwordHashed = await bcryptHelper.hash(data.password);
+
+      if (!isValidDate(data.birthdate)) {
+        return generateBadRequestResult(
+          'birthdate is invalid',
+          ERR_CODE.BIRTHDATE_INVALID,
+        );
+      }
 
       const newUser = await this.userService.create({
         firstName: data.firstName,
@@ -99,13 +107,20 @@ export class AuthService {
       }
 
       if (!user) {
-        return generateNotFoundResult('User not found', ERR_CODE.NOT_FOUND);
+        return generateNotFoundResult('user not found', ERR_CODE.NOT_FOUND);
       }
 
       if (user.status === ENTITY_STATUS.SUSPENDED) {
         return generateForbiddenResult(
           'user suspended',
           ERR_CODE.ACCOUNT_SUSPENDED,
+        );
+      }
+
+      if (!user.isVerified) {
+        return generateForbiddenResult(
+          'user not verified',
+          ERR_CODE.USER_NOT_VERIFIED,
         );
       }
 
