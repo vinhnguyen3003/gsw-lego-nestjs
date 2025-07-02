@@ -17,8 +17,7 @@ import {
   OnlyTextAndNumbers,
   TrimAndLowercase,
 } from '@shared/decorators/sanitize-input';
-
-import { generateBadRequestResult } from './../../shared/utils/operation-result';
+import { generateBadRequestResult } from '@shared/utils/operation-result';
 
 export class RegisterDTO {
   public validate(): OperationResult {

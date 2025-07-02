@@ -20,7 +20,11 @@ import {
   INJECTION_TOKEN,
 } from '@shared/constants';
 import { isEmail } from '@shared/utils/email';
-import { generateForbiddenResult } from '@shared/utils/operation-result';
+import {
+  generateBadRequestResult,
+  generateForbiddenResult,
+  generateNotFoundResult,
+} from '@shared/utils/operation-result';
 
 import { LoginDTO, RegisterDTO } from './auth.dto';
 
@@ -70,7 +74,7 @@ export class AuthService {
         }),
       );
 
-      return { success: false };
+      return generateBadRequestResult(error.message);
     }
   }
 
@@ -95,12 +99,7 @@ export class AuthService {
       }
 
       if (!user) {
-        return {
-          success: false,
-          message: 'user not found',
-          code: ERR_CODE.NOT_FOUND,
-          httpCode: HttpStatus.NOT_FOUND,
-        };
+        return generateNotFoundResult('User not found', ERR_CODE.NOT_FOUND);
       }
 
       if (user.status === ENTITY_STATUS.SUSPENDED) {
@@ -139,6 +138,8 @@ export class AuthService {
           action: APP_ACTION.LOGIN,
         }),
       );
+
+      return generateBadRequestResult(error.message);
     }
   }
 

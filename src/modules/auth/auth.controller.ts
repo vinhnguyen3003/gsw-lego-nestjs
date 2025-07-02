@@ -10,6 +10,7 @@ import { UserService } from '@modules/user/user.service';
 
 import { RequestUser } from '@shared/decorators/request-user';
 import { AuthGuard } from '@shared/guards/auth.guard';
+import { UseCallQueue } from '@shared/interceptors/call-queue.interceptor';
 import { extractPublicUserInfo } from '@shared/utils/user';
 
 import { LoginDTO, RegisterDTO } from './auth.dto';
@@ -25,6 +26,7 @@ export class AuthController {
     protected configService: ConfigService,
   ) {}
 
+  @UseCallQueue()
   @Post('register')
   @ApiOperation({ summary: 'register user' })
   public async register(@Body() dto: RegisterDTO): Promise<HttpResponse> {
@@ -61,6 +63,7 @@ export class AuthController {
     };
   }
 
+  @UseCallQueue()
   @Post('login')
   @ApiOperation({ summary: 'login user' })
   public async login(@Body() dto: LoginDTO): Promise<HttpResponse> {

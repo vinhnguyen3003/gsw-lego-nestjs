@@ -44,7 +44,7 @@ export class UserService extends BaseCRUDService {
         {
           email: data.email.toLowerCase(),
         },
-        { forceReload: true },
+        { forceReload: true, select: { _id: 1 } },
       );
 
       if (foundDuplicatedEmail) {
@@ -60,7 +60,7 @@ export class UserService extends BaseCRUDService {
         {
           username: data.username.toLowerCase(),
         },
-        { forceReload: true },
+        { forceReload: true, select: { _id: 1 } },
       );
 
       if (foundDuplicatedUsername) {
