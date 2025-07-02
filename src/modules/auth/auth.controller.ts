@@ -94,7 +94,7 @@ export class AuthController {
       subject: 'Please verify your email',
       content: {
         account: dto.email,
-        verifyUrl: this.verifyUrl + token,
+        message: this.verifyUrl + token,
       },
       emailTemplate: EMAIL_TEMPLATE.EXAMPLE_VERIFY,
     };
@@ -262,7 +262,9 @@ export class AuthController {
   @Post('verify-email')
   @ApplyRateLimiting(1)
   @ApiOperation({ summary: 'verify email' })
-  async verifyAccount(@Body() dto: verifyAccountDTO): Promise<HttpResponse> {
+  public async verifyAccount(
+    @Body() dto: verifyAccountDTO,
+  ): Promise<HttpResponse> {
     const user = await this.userService.getOne({ token: dto.token });
 
     if (!user) {
