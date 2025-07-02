@@ -2,6 +2,7 @@ import {
   IsAlphanumeric,
   IsEmail,
   IsOptional,
+  IsString,
   IsStrongPassword,
   MaxLength,
   MinLength,
@@ -100,6 +101,56 @@ export class LoginDTO {
   @MaxLength(60)
   @IsStrongPassword()
   password: string;
+}
+
+export class verifyAccountDTO {
+  @ApiProperty({
+    example: 'abc',
+  })
+  @MinLength(8)
+  @MaxLength(255)
+  @IsString()
+  token: string;
+}
+
+export class ForgotPasswordDTO {
+  @ApiProperty({
+    example: 'abc@gmail.com',
+  })
+  @MinLength(3)
+  @MaxLength(255)
+  @IsEmail()
+  email: string;
+}
+
+export class ChangePasswordDTO {
+  @ApiProperty({
+    example: 'Abcd@1234',
+    description: 'old password',
+  })
+  @MinLength(8)
+  @MaxLength(60)
+  @IsStrongPassword()
+  oldPassword: string;
+
+  @ApiProperty({
+    example: '1234@abcd',
+    description: 'new password',
+  })
+  @MinLength(8)
+  @MaxLength(60)
+  @IsStrongPassword()
+  newPassword: string;
+}
+
+export class ResendEmailDTO {
+  @ApiProperty({
+    example: 'abc@gmail.com',
+  })
+  @IsEmail()
+  @MinLength(3)
+  @MaxLength(255)
+  email: string;
 }
 
 export class CheckValidationDTO {

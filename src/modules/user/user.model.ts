@@ -55,6 +55,11 @@ export class User {
 
   @Prop({
     type: String,
+  })
+  country: string;
+
+  @Prop({
+    type: String,
     index: true,
     default: ENTITY_STATUS.ACTIVE,
   })
