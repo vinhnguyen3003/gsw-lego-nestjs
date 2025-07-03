@@ -10,22 +10,28 @@ import {
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 
+import { SendMailDTO } from '@modules/comm-gateway/comm-gateway.dto';
+import { CommGatewayService } from '@modules/comm-gateway/comm-gateway.service';
 import { User } from '@modules/user/user.model';
 import { UserService } from '@modules/user/user.service';
 
 import {
   APP_ACTION,
+  EMAIL_TEMPLATE,
   ENTITY_STATUS,
   ERR_CODE,
+  GATEWAYS_ACCOUNT,
   INJECTION_TOKEN,
+  URL_PREFIX,
 } from '@shared/constants';
 import { isEmail } from '@shared/utils/email';
 import {
   generateBadRequestResult,
   generateForbiddenResult,
+  generateInternalServerResult,
   generateNotFoundResult,
 } from '@shared/utils/operation-result';
-import { isValidDate } from '@shared/utils/validation';
+import { generatePassword, isValidDate } from '@shared/utils/validation';
 
 import { LoginDTO, RegisterDTO } from './auth.dto';
 
@@ -35,6 +41,7 @@ export class AuthService {
   constructor(
     protected userService: UserService,
     protected jwtService: JwtService,
+    protected commGateway: CommGatewayService,
 
     @Inject(INJECTION_TOKEN.AUDIT_SERVICE)
     protected auditService: AuditService,
@@ -160,5 +167,75 @@ export class AuthService {
 
   public generateOtpToken(): string {
     return stringUtils.generatePassword(32).replace(/[^a-zA-Z ]/g, '');
+  }
+
+  public async beginForgotUserPassword(
+    email: string,
+  ): Promise<OperationResult> {
+    email = email.toLowerCase();
+
+    try {
+      const user = await this.userService.getOne({ email: email });
+
+      if (!user) {
+        return generateNotFoundResult('user not found', ERR_CODE.NOT_FOUND);
+      }
+
+      if (user.status !== ENTITY_STATUS.ACTIVE) {
+        return {
+          success: false,
+          message: 'account is deactivated',
+          code: ERR_CODE.ACCOUNT_DEACTIVATED,
+        };
+      }
+
+      const newPassword = generatePassword(18);
+      const hashedPassword = await bcryptHelper.hash(newPassword);
+
+      const SendMailDTO: SendMailDTO = {
+        emailAccount: GATEWAYS_ACCOUNT.DEFAULT_ACCOUNT,
+        to: user.email,
+        subject: '[LEGOGSW] Forgot Password',
+        content: {
+          message: newPassword,
+          account: user.email,
+        },
+        emailTemplate: EMAIL_TEMPLATE.EXAMPLE_FORGOT,
+      };
+
+      const checkSendEmail = await this.commGateway.sendEmailService(
+        SendMailDTO,
+        URL_PREFIX.EMAIL,
+      );
+
+      if (!checkSendEmail.success) {
+        this.logger.error(`Failed to send email to ${email}`);
+
+        return generateBadRequestResult(
+          `failed to send email to ${email}`,
+          ERR_CODE.INTERNAL_SERVER_ERROR,
+        );
+      }
+
+      await this.userService.updateById(user.id, {
+        password: hashedPassword,
+        passwordResetAt: new Date(),
+      });
+
+      return {
+        success: true,
+      };
+    } catch (error) {
+      this.logger.error(error.message, error.stack);
+
+      this.auditService.emitLog(
+        new ErrorLog({
+          logId: stringUtils.generateRandomId(),
+          message: error.message,
+          action: APP_ACTION.USER_FORGOT_PASSWORD,
+        }),
+      );
+      return generateBadRequestResult(error.message);
+    }
   }
 }
