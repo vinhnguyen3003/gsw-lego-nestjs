@@ -1,3 +1,5 @@
+import { AppearanceSeed } from './types';
+
 export const ERR_CODE = {
   NOT_FOUND: 'NOT_FOUND'.toLowerCase(),
   USER_ALREADY_EXISTED: 'USER_ALREADY_EXISTED'.toLowerCase(),
@@ -23,6 +25,7 @@ export const ERR_CODE = {
   INVALID_PASSWORD_FORMAT: 'INVALID_PASSWORD_FORMAT'.toLowerCase(),
   USER_ALREADY_VERIFIED: 'USER_ALREADY_VERIFIED'.toLowerCase(),
   BIRTHDATE_INVALID: 'BIRTHDATE_INVALID'.toLowerCase(),
+  APPEARANCE_NOT_FOUND: 'APPEARANCE_NOT_FOUND'.toLowerCase(),
 };
 
 export const MAX_SEND_EMAIL_RECORDS_PER_MINUTE = 2;
@@ -51,6 +54,7 @@ export const APP_ACTION = {
   COMM_GATEWAYS_MAIL: 'COMM_GATEWAYS_MAIL'.toLowerCase(),
   COMM_GATEWAYS_SMS: 'COMM_GATEWAYS_SMS'.toLowerCase(),
   USER_FORGOT_PASSWORD: 'USER_FORGOT_PASSWORD'.toLowerCase(),
+  GET_APPEARANCE: 'GET_APPEARANCE'.toLowerCase(),
 };
 
 export enum ENTITY_STATUS {
@@ -108,3 +112,116 @@ export enum ENV_KEY {
   COMM_GATEWAY_URL = 'COMM_GATEWAY_URL',
   COMM_GATEWAY_SECRET = 'COMM_GATEWAY_SECRET',
 }
+// NOTE: Mock data for testing purposes
+export const DEFAULT_APPEARANCE_TAGS = {
+  SHORT: 'SHORT'.toLowerCase(),
+  MID_LENGTH: 'MID_LENGTH'.toLowerCase(),
+  LONG: 'LONG'.toLowerCase(),
+  PONY_TAIL: 'PONY_TAIL'.toLowerCase(),
+  PLAITS_AND_BRAIDS: 'PLAITS_AND_BRAIDS'.toLowerCase(),
+  BUNS_AND_UP_DOCS: 'BUNS_AND_UP_DOCS'.toLowerCase(),
+  CURLY_AND_WAVY: 'CURLY_AND_WAVY'.toLowerCase(),
+  POINTY_EARS: 'POINTY_EARS'.toLowerCase(),
+  GREY_AND_WHITE: 'GREY_AND_WHITE'.toLowerCase(),
+  BLONDE: 'BLONDE'.toLowerCase(),
+  GINGER: 'GINGER'.toLowerCase(),
+  RED: 'RED'.toLowerCase(),
+  BROWN: 'BROWN'.toLowerCase(),
+  BLACK: 'BLACK'.toLowerCase(),
+  BRIGHT: 'BRIGHT'.toLowerCase(),
+  HOODIES_AND_JUMPERS: 'HOODIES_AND_JUMPERS'.toLowerCase(),
+  CASUAL_SHIRTS_AND_TOPS: 'CASUAL_SHIRTS_AND_TOPS'.toLowerCase(),
+  CASUAL_JACKETS: 'CASUAL_JACKETS'.toLowerCase(),
+  DRESSY_TOPS: 'DRESSY_TOPS'.toLowerCase(),
+  CHILDREN: 'CHILDREN'.toLowerCase(),
+  SUITS: 'SUITS'.toLowerCase(),
+  SHIRTS_AND_BLOUSES: 'SHIRTS_AND_BLOUSES'.toLowerCase(),
+  FOOTBALL_OR_SOCCER: 'FOOTBALL_OR_SOCCER'.toLowerCase(),
+  RETRO_FOOTBALL_OR_SOCCER: 'RETRO_FOOTBALL_OR_SOCCER'.toLowerCase(),
+  AMERICAN_SPORTS: 'AMERICAN_SPORTS'.toLowerCase(),
+  OTHER_SPORTS_AND_HOBBIES: 'OTHER_SPORTS_AND_HOBBIES'.toLowerCase(),
+  MESSAGE: 'MESSAGE'.toLowerCase(),
+  GRAPHICS: 'GRAPHICS'.toLowerCase(),
+  BIRTHDAY: 'BIRTHDAY'.toLowerCase(),
+  FESTIVE: 'FESTIVE'.toLowerCase(),
+  OTHER_OCCASIONS: 'OTHER_OCCASIONS'.toLowerCase(),
+  JEANS_AND_CASUAL: 'JEANS_AND_CASUAL'.toLowerCase(),
+  FORMAL_LEGS: 'FORMAL_LEGS'.toLowerCase(),
+  SHORTS: 'SHORTS'.toLowerCase(),
+  SKIRTS_AND_KILTS: 'SKIRTS_AND_KILTS'.toLowerCase(),
+  PLAIN: 'PLAIN'.toLowerCase(),
+  MINI_LEGS: 'MINI_LEGS'.toLowerCase(),
+  OTHER_LEGS: 'OTHER_LEGS'.toLowerCase(),
+  BLUE: 'BLUE'.toLowerCase(),
+  GREY: 'GREY'.toLowerCase(),
+  WHITE: 'WHITE'.toLowerCase(),
+  TAN: 'TAN'.toLowerCase(),
+  GREEN: 'GREEN'.toLowerCase(),
+  PINK: 'PINK'.toLowerCase(),
+  PURPLE: 'PURPLE'.toLowerCase(),
+  ORANGE: 'ORANGE'.toLowerCase(),
+  FULL_LENGTH: 'FULL_LENGTH'.toLowerCase(),
+  MEDIUM: 'MEDIUM'.toLowerCase(),
+  MINI: 'MINI'.toLowerCase(),
+};
+
+export const DEFAULT_APPEARANCE_CATEGORIES = {
+  STYLE: 'STYLE'.toLowerCase(),
+  HAIR_COLOUR: 'HAIR_COLOUR'.toLowerCase(),
+  HATS: 'HATS'.toLowerCase(),
+  STANDARD: 'STANDARD'.toLowerCase(),
+  GLASSES: 'GLASSES'.toLowerCase(),
+  FACIAL_HAIR: 'FACIAL_HAIR'.toLowerCase(),
+  FEMININE: 'FEMININE'.toLowerCase(),
+  CHILDREN: 'CHILDREN'.toLowerCase(),
+  NOVELTY: 'NOVELTY'.toLowerCase(),
+  CASUAL: 'CASUAL'.toLowerCase(),
+  FORMAL: 'FORMAL'.toLowerCase(),
+  ROMANTIC: 'ROMANTIC'.toLowerCase(),
+  JOBS: 'JOBS'.toLowerCase(),
+  SPORTS_AND_HOBBIES: 'SPORTS_AND_HOBBIES'.toLowerCase(),
+  MESSAGE_AND_GRAPHICS: 'MESSAGE_AND_GRAPHICS'.toLowerCase(),
+  RETRO_AND_ALT: 'RETRO_AND_ALT'.toLowerCase(),
+  SCHOOL_AND_UNI: 'SCHOOL_AND_UNI'.toLowerCase(),
+  WEDDING: 'WEDDING'.toLowerCase(),
+  OCCASIONS: 'OCCASIONS'.toLowerCase(),
+  COLOUR: 'COLOUR'.toLowerCase(),
+  SIZE: 'SIZE'.toLowerCase(),
+};
+
+export const DEFAULT_APPEARANCE_TYPES = {
+  HATS_AND_HAIR: 'HATS_AND_HAIR'.toLowerCase(),
+  HEADS: 'HEADS'.toLowerCase(),
+  BODIES: 'BODIES'.toLowerCase(),
+  LEGS: 'LEGS'.toLowerCase(),
+} as const;
+
+export const DEFAULT_APPEARANCES: AppearanceSeed[] = [
+  {
+    name: 'Dark Brown Tousled',
+    type: DEFAULT_APPEARANCE_TYPES.HATS_AND_HAIR,
+    categoryName: DEFAULT_APPEARANCE_CATEGORIES.STYLE,
+    image: [{ url: 'https://cdn.example.com/head1.png' }],
+    tag: [DEFAULT_APPEARANCE_TAGS.SHORT],
+  },
+  {
+    name: 'Cheesy Smile',
+    type: DEFAULT_APPEARANCE_TYPES.HEADS,
+    categoryName: DEFAULT_APPEARANCE_CATEGORIES.STANDARD,
+    image: [{ url: 'https://cdn.example.com/hat1.png' }],
+  },
+  {
+    name: 'Hoodie',
+    type: DEFAULT_APPEARANCE_TYPES.BODIES,
+    categoryName: DEFAULT_APPEARANCE_CATEGORIES.CASUAL,
+    image: [{ url: 'https://cdn.example.com/hat1.png' }],
+    tag: [DEFAULT_APPEARANCE_TAGS.HOODIES_AND_JUMPERS],
+  },
+  {
+    name: 'Navy Jeans',
+    type: DEFAULT_APPEARANCE_TYPES.LEGS,
+    categoryName: DEFAULT_APPEARANCE_CATEGORIES.STYLE,
+    image: [{ url: 'https://cdn.example.com/hat1.png' }],
+    tag: [DEFAULT_APPEARANCE_TAGS.JEANS_AND_CASUAL],
+  },
+];
