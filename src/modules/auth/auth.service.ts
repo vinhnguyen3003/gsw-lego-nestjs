@@ -28,7 +28,6 @@ import { isEmail } from '@shared/utils/email';
 import {
   generateBadRequestResult,
   generateForbiddenResult,
-  generateInternalServerResult,
   generateNotFoundResult,
 } from '@shared/utils/operation-result';
 import { generatePassword, isValidDate } from '@shared/utils/validation';
