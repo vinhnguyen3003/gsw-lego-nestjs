@@ -35,6 +35,7 @@ export class AppearanceService extends BaseCRUDService implements OnModuleInit {
 
     @Inject(INJECTION_TOKEN.AUDIT_SERVICE)
     protected auditService: AuditService,
+
     protected appearanceCategoryService: AppearanceCategoryService,
   ) {
     super(model);
