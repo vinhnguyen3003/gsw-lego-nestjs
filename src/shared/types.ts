@@ -54,3 +54,11 @@ export interface AppearanceSeed {
 
 export type AppearanceType =
   (typeof DEFAULT_APPEARANCE_TYPES)[keyof typeof DEFAULT_APPEARANCE_TYPES];
+
+export interface ExtraSeed {
+  name: string;
+  categoryName: (typeof DEFAULT_APPEARANCE_CATEGORIES)[keyof typeof DEFAULT_APPEARANCE_CATEGORIES];
+  image: { url: string }[];
+  tag?: string[];
+  metadata?: Record<string, any>;
+}
