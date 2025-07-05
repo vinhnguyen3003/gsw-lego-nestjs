@@ -1,13 +1,9 @@
 import { Model } from 'mongoose';
-import { AuditService } from 'mvc-common-toolkit';
 
-import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 
-import {
-  DEFAULT_APPEARANCE_CATEGORIES,
-  INJECTION_TOKEN,
-} from '@shared/constants';
+import { DEFAULT_APPEARANCE_CATEGORIES } from '@shared/constants';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
 
 import {
@@ -25,9 +21,6 @@ export class AppearanceCategoryService
   constructor(
     @InjectModel(AppearanceCategory.name)
     model: Model<AppearanceCategoryDocument>,
-
-    @Inject(INJECTION_TOKEN.AUDIT_SERVICE)
-    protected auditService: AuditService,
   ) {
     super(model);
   }
