@@ -113,6 +113,14 @@ export enum ENV_KEY {
   COMM_GATEWAY_SECRET = 'COMM_GATEWAY_SECRET',
 }
 // NOTE: Mock data for testing purposes
+
+export const DEFAULT_APPEARANCE_TYPES = {
+  HATS_AND_HAIR: 'HATS_AND_HAIR'.toLowerCase(),
+  HEADS: 'HEADS'.toLowerCase(),
+  BODIES: 'BODIES'.toLowerCase(),
+  LEGS: 'LEGS'.toLowerCase(),
+} as const;
+
 export const DEFAULT_APPEARANCE_TAGS = {
   SHORT: 'SHORT'.toLowerCase(),
   MID_LENGTH: 'MID_LENGTH'.toLowerCase(),
@@ -188,13 +196,6 @@ export const DEFAULT_APPEARANCE_CATEGORIES = {
   COLOUR: 'COLOUR'.toLowerCase(),
   SIZE: 'SIZE'.toLowerCase(),
 };
-
-export const DEFAULT_APPEARANCE_TYPES = {
-  HATS_AND_HAIR: 'HATS_AND_HAIR'.toLowerCase(),
-  HEADS: 'HEADS'.toLowerCase(),
-  BODIES: 'BODIES'.toLowerCase(),
-  LEGS: 'LEGS'.toLowerCase(),
-} as const;
 
 export const DEFAULT_APPEARANCES: AppearanceSeed[] = [
   {
