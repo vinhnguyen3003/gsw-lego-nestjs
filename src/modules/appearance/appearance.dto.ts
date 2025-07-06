@@ -10,6 +10,7 @@ import {
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { APPEARANCE_TAGS, APPEARANCE_TYPES } from '@shared/constants';
+import { TrimAndLowercase } from '@shared/decorators/sanitize-input';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
 
 export class PaginateAppearancesDTO extends PaginatedDateTimeDTO {
@@ -37,7 +38,6 @@ export class PaginateAppearancesDTO extends PaginatedDateTimeDTO {
     description: 'The type of appearance',
     enum: APPEARANCE_TYPES,
   })
-  @IsString()
   @IsEnum(APPEARANCE_TYPES)
   type: APPEARANCE_TYPES;
 
@@ -54,7 +54,8 @@ export class PaginateAppearancesDTO extends PaginatedDateTimeDTO {
   })
   @IsOptional()
   @IsArray()
-  @IsEnum(APPEARANCE_TAGS, { each: true })
   @Transform(({ value }) => value.split(','))
+  @IsEnum(APPEARANCE_TAGS, { each: true })
+  @TrimAndLowercase({ each: true })
   tags: APPEARANCE_TAGS[];
 }

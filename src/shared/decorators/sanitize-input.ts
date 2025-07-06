@@ -89,8 +89,18 @@ export function OnlyTextAndNumbers(
   });
 }
 
-export function TrimAndLowercase(): PropertyDecorator {
-  return Transform((params: TransformFnParams) =>
-    params.value?.trim?.().toLowerCase?.(),
-  );
+export function TrimAndLowercase(options?: {
+  each?: boolean;
+}): PropertyDecorator {
+  return Transform((params: TransformFnParams) => {
+    const { value } = params;
+
+    if (options?.each && Array.isArray(value)) {
+      return value.map((v) =>
+        typeof v === 'string' ? v.trim().toLowerCase() : v,
+      );
+    }
+
+    return typeof value === 'string' ? value.trim().toLowerCase() : value;
+  });
 }
