@@ -1,4 +1,4 @@
-import { AppearanceSeed, ExtraSeed } from './types';
+import { AppearanceSeed, CharacterMetadata, ExtraSeed } from './types';
 
 export const ERR_CODE = {
   NOT_FOUND: 'NOT_FOUND'.toLowerCase(),
@@ -27,7 +27,10 @@ export const ERR_CODE = {
   BIRTHDATE_INVALID: 'BIRTHDATE_INVALID'.toLowerCase(),
   APPEARANCE_NOT_FOUND: 'APPEARANCE_NOT_FOUND'.toLowerCase(),
   EXTRA_NOT_FOUND: 'EXTRA_NOT_FOUND'.toLowerCase(),
+  CHARACTER_NOT_FOUND: 'CHARACTER_NOT_FOUND'.toLowerCase(),
 };
+
+export const MAX_CHARACTERS_CAN_CREATE = 6;
 
 export const MAX_SEND_EMAIL_RECORDS_PER_MINUTE = 2;
 
@@ -57,6 +60,11 @@ export const APP_ACTION = {
   USER_FORGOT_PASSWORD: 'USER_FORGOT_PASSWORD'.toLowerCase(),
   GET_APPEARANCE: 'GET_APPEARANCE'.toLowerCase(),
   GET_EXTRA: 'GET_EXTRA'.toLowerCase(),
+  CREATE_NEW_CHARACTER: 'CREATE_NEW_CHARACTER'.toLowerCase(),
+  UPDATE_CHARACTER: 'UPDATE_CHARACTER'.toLowerCase(),
+  DELETE_CHARACTER: 'DELETE_CHARACTER'.toLowerCase(),
+  GET_CHARACTER: 'GET_CHARACTER'.toLowerCase(),
+  PRINT_CHARACTER: 'PRINT_CHARACTER'.toLowerCase(),
 };
 
 export enum ENTITY_STATUS {
@@ -322,3 +330,12 @@ export const DEFAULT_EXTRAS: ExtraSeed[] = [
     tag: [DEFAULT_EXTRA_TAGS.SCHOOL],
   },
 ];
+
+export const createDefaultMetadata = (): CharacterMetadata => ({
+  skin: null,
+  head: null,
+  legs: null,
+  hat_and_hair: null,
+  body: null,
+  extra: null,
+});

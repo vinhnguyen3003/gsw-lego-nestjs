@@ -6,6 +6,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { AppearanceModule } from '@modules/appearance/appearance.module';
 import { AuditModule } from '@modules/audit/audit.module';
 import { AuthModule } from '@modules/auth/auth.module';
+import { CharacterModule } from '@modules/character/character.module';
 import { ExtraModule } from '@modules/extra/extra.module';
 import { GlobalModule } from '@modules/global/global.module';
 import { UserModule } from '@modules/user/user.module';
@@ -31,6 +32,7 @@ import { ENV_KEY } from '@shared/constants';
     AuthModule,
     AppearanceModule,
     ExtraModule,
+    CharacterModule,
   ],
 })
 export class AppModule {}
