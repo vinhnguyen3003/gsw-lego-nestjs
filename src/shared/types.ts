@@ -64,3 +64,12 @@ export interface ExtraSeed {
   tag?: string[];
   metadata?: Record<string, any>;
 }
+
+export interface CharacterMetadata {
+  skin: any | null;
+  head: any | null;
+  legs: any | null;
+  hat_and_hair: any | null;
+  body: any | null;
+  extra: any | null;
+}
