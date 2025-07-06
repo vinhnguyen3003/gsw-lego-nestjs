@@ -1,4 +1,4 @@
-import { AppearanceSeed } from './types';
+import { AppearanceSeed, ExtraSeed } from './types';
 
 export const ERR_CODE = {
   NOT_FOUND: 'NOT_FOUND'.toLowerCase(),
@@ -26,6 +26,7 @@ export const ERR_CODE = {
   USER_ALREADY_VERIFIED: 'USER_ALREADY_VERIFIED'.toLowerCase(),
   BIRTHDATE_INVALID: 'BIRTHDATE_INVALID'.toLowerCase(),
   APPEARANCE_NOT_FOUND: 'APPEARANCE_NOT_FOUND'.toLowerCase(),
+  EXTRA_NOT_FOUND: 'EXTRA_NOT_FOUND'.toLowerCase(),
 };
 
 export const MAX_SEND_EMAIL_RECORDS_PER_MINUTE = 2;
@@ -223,5 +224,99 @@ export const DEFAULT_APPEARANCES: AppearanceSeed[] = [
     categoryName: DEFAULT_APPEARANCE_CATEGORIES.STYLE,
     image: [{ url: 'https://cdn.example.com/hat1.png' }],
     tag: [DEFAULT_APPEARANCE_TAGS.JEANS_AND_CASUAL],
+  },
+];
+
+export enum DEFAULT_EXTRA_TAGS {
+  FOOD = 'food',
+  DRINK = 'drink',
+  KITCHEN = 'kitchen',
+  BIRTHDAY = 'birthday',
+  MOTHER_AND_FATHER_DAY = 'mother_and_father_day',
+  WEDDING = 'wedding',
+  NEW_BABY = 'new_baby',
+  HALLOWEEN = 'halloween',
+  FESTIVE = 'festive',
+  OTHER_OCCASIONS = 'other_occasions',
+  CATS = 'cats',
+  DOGS = 'dogs',
+  OTHER_ANIMALS = 'other_animals',
+  ANIMAL_ACCESSORIES = 'animal_accessories',
+  BAGS = 'bags',
+  TECH = 'tech',
+  MONEY_AND_ID = 'money_and_id',
+  BEAUTY_FASHION_AND_TATTOOS = 'beauty_fashion_and_tattoos',
+  HEALTH_AND_DISABILITY = 'health_and_disability',
+  LONG_BEARDS = 'long_beards',
+  GARDEN = 'garden',
+  POSTERS = 'posters',
+  OTHER_HOME = 'other_home',
+  SCHOOL = 'school',
+  TOOLS = 'tools',
+  MEDICAL = 'medical',
+  OTHER_WORK = 'other_work',
+  GAMING_AND_TECH = 'gaming_and_tech',
+  SPORTS = 'sports',
+  TOYS_GAMES_AND_BLOCKS = 'toys_games_and_blocks',
+  MUSIC = 'music',
+  OTHER_HOBBIES = 'other_hobbies',
+  SCIFI = 'scifi',
+  FANTASY = 'fantasy',
+  MAGIC = 'magic',
+  RETRO_MUSIC_AND_TECH = 'retro_music_and_tech',
+  OTHER_RETRO = 'other_retro',
+  ANCIENT = 'ancient',
+  SWORDS_AND_KNIVES = 'swords_and_knives',
+  GUNS = 'guns',
+  OTHER_WEAPONS = 'other_weapons',
+  SHIELDS_AND_HELMETS = 'shields_and_helmets',
+}
+
+export enum DEFAULT_EXTRA_CATEGORIES {
+  FOOD_AND_DRINK = 'food_and_drink',
+  ROMANTIC = 'romantic',
+  OCCASIONS = 'occasions',
+  BABIES = 'babies',
+  ANIMALS = 'animals',
+  DAILY_USE = 'daily_use',
+  HOME_AND_GARDEN = 'home_and_garden',
+  WORK_AND_SCHOOL = 'work_and_school',
+  HOBBIES_AND_ACTIVITIES = 'hobbies_and_activities',
+  SCIFI_AND_FANTASY = 'scifi_and_fantasy',
+  RETRO_AND_ANCIENT = 'retro_and_ancient',
+  WEAPONS = 'weapons',
+  FLAGS_AND_CAPES = 'flags_and_capes',
+}
+
+export const DEFAULT_EXTRAS: ExtraSeed[] = [
+  {
+    name: 'Lego Croissant',
+    categoryName: DEFAULT_EXTRA_CATEGORIES.FOOD_AND_DRINK,
+    image: [{ url: 'https://cdn.example.com/head1.png' }],
+    tag: [DEFAULT_EXTRA_TAGS.FOOD],
+  },
+  {
+    name: 'Tumbler Drinking Cup',
+    categoryName: DEFAULT_EXTRA_CATEGORIES.FOOD_AND_DRINK,
+    image: [{ url: 'https://cdn.example.com/head1.png' }],
+    tag: [DEFAULT_EXTRA_TAGS.DRINK],
+  },
+  {
+    name: 'Lego Machete',
+    categoryName: DEFAULT_EXTRA_CATEGORIES.WEAPONS,
+    image: [{ url: 'https://cdn.example.com/head1.png' }],
+    tag: [DEFAULT_EXTRA_TAGS.SWORDS_AND_KNIVES],
+  },
+  {
+    name: 'Lego Sci Fi Gun',
+    categoryName: DEFAULT_EXTRA_CATEGORIES.WEAPONS,
+    image: [{ url: 'https://cdn.example.com/head1.png' }],
+    tag: [DEFAULT_EXTRA_TAGS.GUNS],
+  },
+  {
+    name: 'Lego Laptop',
+    categoryName: DEFAULT_EXTRA_CATEGORIES.WORK_AND_SCHOOL,
+    image: [{ url: 'https://cdn.example.com/head1.png' }],
+    tag: [DEFAULT_EXTRA_TAGS.SCHOOL],
   },
 ];
