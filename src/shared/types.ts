@@ -56,3 +56,11 @@ export interface ExtraSeed {
   tag?: string[];
   metadata?: Record<string, any>;
 }
+
+export interface ExtraSeed {
+  name: string;
+  categoryName: (typeof EXTRA_CATEGORIES)[keyof typeof EXTRA_CATEGORIES];
+  image: { url: string }[];
+  tag?: string[];
+  metadata?: Record<string, any>;
+}
