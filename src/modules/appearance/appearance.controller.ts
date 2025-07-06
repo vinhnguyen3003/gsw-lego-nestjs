@@ -17,6 +17,7 @@ export class AppearanceController {
     @Query() dto: GetAllAppearancesByFilterDTO,
   ): Promise<HttpResponse> {
     const result = await this.appearanceService.paginate(dto, dto.filter);
+
     return {
       success: true,
       data: result,
