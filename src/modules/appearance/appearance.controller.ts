@@ -13,9 +13,13 @@ export class AppearanceController {
 
   @Get()
   @ApiOperation({ summary: 'get appearances by filter' })
-  public getAllAppearancesByFilter(
+  public async getAllAppearancesByFilter(
     @Query() dto: GetAllAppearancesByFilterDTO,
   ): Promise<HttpResponse> {
-    return this.appearanceService.getAllAppearancesByFilter(dto);
+    const result = await this.appearanceService.paginate(dto, dto.filter);
+    return {
+      success: true,
+      data: result,
+    };
   }
 }

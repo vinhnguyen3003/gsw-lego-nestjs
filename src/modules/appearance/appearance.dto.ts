@@ -9,11 +9,9 @@ export class GetAllAppearancesByFilterDTO extends PaginatedDateTimeDTO {
   protected parseFilters(): void {
     super.parseFilters();
 
-    if (this.type) {
-      this.addFilter({
-        type: this.type,
-      });
-    }
+    this.addFilter({
+      type: this.type,
+    });
 
     if (this.categoryId) {
       this.addFilter({

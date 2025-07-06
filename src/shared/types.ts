@@ -51,6 +51,3 @@ export interface AppearanceSeed {
   tag?: string[];
   metadata?: Record<string, any>;
 }
-
-export type AppearanceType =
-  (typeof DEFAULT_APPEARANCE_TYPES)[keyof typeof DEFAULT_APPEARANCE_TYPES];
