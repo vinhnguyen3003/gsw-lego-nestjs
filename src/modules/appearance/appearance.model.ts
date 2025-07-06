@@ -1,9 +1,6 @@
-import { HydratedDocument, SchemaTypes, Types } from 'mongoose';
+import { HydratedDocument, SchemaTypes } from 'mongoose';
 
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-
-import { DEFAULT_APPEARANCE_TYPES } from '@shared/constants';
-import { AppearanceType } from '@shared/types';
 
 export type AppearanceDocument = HydratedDocument<Appearance>;
 export type AppearanceCategoryDocument = HydratedDocument<AppearanceCategory>;
@@ -15,20 +12,18 @@ export class Appearance {
 
   @Prop({
     type: String,
-    enum: Object.values(DEFAULT_APPEARANCE_TYPES),
     required: true,
   })
-  type: AppearanceType;
+  type: string;
 
   @Prop({ type: String, required: true, trim: true })
   name: string;
 
   @Prop({
-    type: SchemaTypes.ObjectId,
-    ref: 'AppearanceCategory',
+    type: String,
     required: true,
   })
-  categoryId: Types.ObjectId;
+  categoryId: string;
 
   @Prop({ type: [String], default: [] })
   tag: string[];
