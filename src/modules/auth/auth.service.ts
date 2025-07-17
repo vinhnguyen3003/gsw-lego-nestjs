@@ -25,7 +25,6 @@ import {
   generateForbiddenResult,
   generateNotFoundResult,
 } from '@shared/utils/operation-result';
-import { isValidDate } from '@shared/utils/validation';
 
 import { LoginDTO, RegisterDTO } from './auth.dto';
 
@@ -50,17 +49,7 @@ export class AuthService {
     try {
       const passwordHashed = await bcryptHelper.hash(data.password);
 
-      if (!isValidDate(data.birthdate)) {
-        return generateBadRequestResult(
-          'birthdate is invalid',
-          ERR_CODE.BIRTHDATE_INVALID,
-        );
-      }
-
       const newUser = await this.userService.create({
-        firstName: data.firstName,
-        lastName: data.lastName,
-        birthdate: data.birthdate,
         email: data.email.toLowerCase(),
         username: data.username.toLowerCase(),
         password: passwordHashed,
