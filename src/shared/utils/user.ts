@@ -1,8 +1,8 @@
 import { UserDocument } from '@modules/user/user.model';
 
-import { PublicUser } from '@shared/types';
+import { UserAuthProfile } from '@shared/types';
 
-export const extractPublicUserInfo = (user: UserDocument): PublicUser => {
+export const extractPublicUserInfo = (user: UserDocument): UserAuthProfile => {
   if (!user) return null;
   const { id, username, email, firstName, lastName, birthdate } = user;
 

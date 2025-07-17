@@ -173,7 +173,10 @@ export class BaseCRUDService {
   }
 
   public updateById(id: string, updateDTO: any, session?: ClientSession) {
-    return this.domainModel.findByIdAndUpdate(id, updateDTO, { session });
+    return this.domainModel.findByIdAndUpdate(id, updateDTO, {
+      new: true,
+      session,
+    });
   }
 
   public updateOne(filter: any, updateDTO: any) {

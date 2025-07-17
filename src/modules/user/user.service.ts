@@ -2,7 +2,9 @@ import { Model } from 'mongoose';
 import {
   AuditService,
   CacheService,
+  ErrorLog,
   OperationResult,
+  stringUtils,
 } from 'mvc-common-toolkit';
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
@@ -11,11 +13,17 @@ import { InjectModel } from '@nestjs/mongoose';
 
 import { CheckValidationDTO } from '@modules/auth/auth.dto';
 
-import { ERR_CODE, INJECTION_TOKEN } from '@shared/constants';
+import { APP_ACTION, ERR_CODE, INJECTION_TOKEN } from '@shared/constants';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
-import { generateConflictResult } from '@shared/utils/operation-result';
+import {
+  generateBadRequestResult,
+  generateConflictResult,
+  generateInternalServerResult,
+} from '@shared/utils/operation-result';
+import { isValidDate } from '@shared/utils/validation';
 
-import { User } from './user.model';
+import { UpdateUserDTO } from './user.dto';
+import { User, UserDocument } from './user.model';
 
 @Injectable()
 export class UserService extends BaseCRUDService {
@@ -74,5 +82,44 @@ export class UserService extends BaseCRUDService {
     return {
       success: true,
     };
+  }
+
+  public async updateUserById(
+    userId: string,
+    dto: UpdateUserDTO,
+  ): Promise<OperationResult<UserDocument>> {
+    try {
+      const user = await this.getById(userId);
+      const updateData = Object.assign({}, user.toObject(), dto);
+
+      if (!isValidDate(updateData.birthdate)) {
+        return generateBadRequestResult(
+          'birthdate is invalid',
+          ERR_CODE.BIRTHDATE_INVALID,
+        );
+      }
+
+      const updatedUser = await this.updateById(user.id, updateData);
+
+      return {
+        success: true,
+        data: updatedUser,
+      };
+    } catch (error) {
+      this.logger.error(error.message, error.stack);
+
+      this.auditService.emitLog(
+        new ErrorLog({
+          logId: stringUtils.generateRandomId(),
+          message: error.message,
+          action: APP_ACTION.UPDATE_USER,
+        }),
+      );
+
+      return generateInternalServerResult(
+        error.message,
+        ERR_CODE.INTERNAL_SERVER_ERROR,
+      );
+    }
   }
 }
