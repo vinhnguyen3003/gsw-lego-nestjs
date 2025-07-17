@@ -186,8 +186,8 @@ export class AuthService {
         to: user.email,
         subject: '[LEGOGSW] Forgot Password',
         content: {
-          message: newPassword,
-          account: user.email,
+          newPassword: newPassword,
+          username: user.email,
         },
         emailTemplate: EMAIL_TEMPLATE.EXAMPLE_FORGOT,
       };
