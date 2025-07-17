@@ -94,7 +94,7 @@ export class AuthController {
       subject: '[LegoGSW] Please verify your email',
       content: {
         account: dto.email,
-        message: this.verifyUrl + token,
+        verifyUrl: this.verifyUrl + token,
       },
       emailTemplate: EMAIL_TEMPLATE.EXAMPLE_VERIFY,
     };
@@ -246,7 +246,7 @@ export class AuthController {
       subject: '[LEGOGSW] Please verify your email',
       content: {
         account: dto.email,
-        message: this.verifyUrl + token,
+        verifyUrl: this.verifyUrl + token,
       },
       emailTemplate: EMAIL_TEMPLATE.EXAMPLE_VERIFY,
     };
