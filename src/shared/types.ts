@@ -3,14 +3,9 @@ import { Request } from 'express';
 export interface UserAuthProfile {
   id: string;
   email: string;
-}
-
-export interface PublicUser {
-  id: string;
+  username: string;
   firstName: string;
   lastName: string;
-  username: string;
-  email: string;
   birthdate: Date;
 }
 

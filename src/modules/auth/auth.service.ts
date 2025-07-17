@@ -162,6 +162,7 @@ export class AuthService {
   }
 
   public async beginForgotUserPassword(
+    logId: string,
     email: string,
   ): Promise<OperationResult> {
     email = email.toLowerCase();
@@ -187,9 +188,9 @@ export class AuthService {
       const SendMailDTO: SendMailDTO = {
         emailAccount: GATEWAYS_ACCOUNT.DEFAULT_ACCOUNT,
         to: user.email,
-        subject: '[LEGOGSW] Forgot Password',
+        subject: 'Forgot Password',
         content: {
-          newPassword: newPassword,
+          newPassword,
           username: user.email,
         },
         emailTemplate: EMAIL_TEMPLATE.EXAMPLE_FORGOT,
@@ -222,7 +223,7 @@ export class AuthService {
 
       this.auditService.emitLog(
         new ErrorLog({
-          logId: stringUtils.generateRandomId(),
+          logId,
           message: error.message,
           action: APP_ACTION.USER_FORGOT_PASSWORD,
         }),
