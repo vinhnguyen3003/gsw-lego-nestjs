@@ -1,6 +1,7 @@
 import {
   IsDateString,
   IsOptional,
+  IsString,
   Matches,
   MaxLength,
   MinLength,
@@ -36,4 +37,9 @@ export class UpdateUserDTO {
   @IsOptional()
   @IsDateString()
   birthdate: string;
+
+  @ApiPropertyOptional({ example: 'Vietnam' })
+  @IsOptional()
+  @IsString()
+  country: string;
 }
