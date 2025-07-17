@@ -1,11 +1,9 @@
 import {
   IsAlphanumeric,
-  IsDateString,
   IsEmail,
   IsOptional,
   IsString,
   IsStrongPassword,
-  Matches,
   MaxLength,
   MinLength,
 } from 'class-validator';
@@ -84,32 +82,6 @@ export class RegisterDTO {
   @MaxLength(60)
   @IsStrongPassword()
   password: string;
-
-  @ApiProperty({ example: 'John' })
-  @MinLength(2)
-  @MaxLength(30)
-  @Matches(/^[a-zA-ZÀ-ỹ\s\-']+$/, {
-    message:
-      'First name must contain only letters, spaces, hyphens, or apostrophes',
-  })
-  firstName: string;
-
-  @ApiProperty({ example: 'Doe' })
-  @MinLength(2)
-  @MaxLength(30)
-  @Matches(/^[a-zA-ZÀ-ỹ\s\-']+$/, {
-    message:
-      'Last name must contain only letters, spaces, hyphens, or apostrophes',
-  })
-  lastName: string;
-
-  @ApiProperty({
-    example: '2000-01-01',
-    description: 'Birthdate in ISO 8601 format (YYYY-MM-DD)',
-  })
-  @IsOptional()
-  @IsDateString()
-  birthdate: string;
 }
 
 export class LoginDTO {
