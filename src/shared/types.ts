@@ -6,6 +6,7 @@ export interface UserAuthProfile {
 }
 
 export interface PublicUser {
+  id: string;
   firstName: string;
   lastName: string;
   username: string;

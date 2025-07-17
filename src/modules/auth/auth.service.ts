@@ -10,7 +10,7 @@ import {
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 
-import { User } from '@modules/user/user.model';
+import { UserDocument } from '@modules/user/user.model';
 import { UserService } from '@modules/user/user.service';
 
 import {
@@ -45,7 +45,7 @@ export class AuthService {
   public async register(
     logId: string,
     data: RegisterDTO,
-  ): Promise<OperationResult> {
+  ): Promise<OperationResult<UserDocument>> {
     try {
       const passwordHashed = await bcryptHelper.hash(data.password);
 
@@ -64,7 +64,7 @@ export class AuthService {
 
       this.auditService.emitLog(
         new ErrorLog({
-          logId: logId,
+          logId,
           message: error.message,
           payload: data,
           action: APP_ACTION.REGISTER,
@@ -75,9 +75,12 @@ export class AuthService {
     }
   }
 
-  public async login(logId: string, data: LoginDTO): Promise<OperationResult> {
+  public async login(
+    logId: string,
+    data: LoginDTO,
+  ): Promise<OperationResult<UserDocument>> {
     try {
-      let user: User;
+      let user: UserDocument;
 
       if (isEmail(data.usernameOrEmail)) {
         user = await this.userService.getOne(
@@ -136,7 +139,7 @@ export class AuthService {
 
       this.auditService.emitLog(
         new ErrorLog({
-          logId: logId,
+          logId,
           message: error.message,
           payload: data,
           action: APP_ACTION.LOGIN,

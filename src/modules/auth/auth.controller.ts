@@ -1,4 +1,4 @@
-import { HttpResponse, stringUtils } from 'mvc-common-toolkit';
+import { HttpResponse } from 'mvc-common-toolkit';
 
 import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -8,6 +8,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { UserDocument } from '@modules/user/user.model';
 import { UserService } from '@modules/user/user.service';
 
+import { LogId } from '@shared/decorators/logging';
 import { RequestUser } from '@shared/decorators/request-user';
 import { AuthGuard } from '@shared/guards/auth.guard';
 import { UseCallQueue } from '@shared/interceptors/call-queue.interceptor';
@@ -29,7 +30,10 @@ export class AuthController {
   @UseCallQueue()
   @Post('register')
   @ApiOperation({ summary: 'register user' })
-  public async register(@Body() dto: RegisterDTO): Promise<HttpResponse> {
+  public async register(
+    @LogId() logId: string,
+    @Body() dto: RegisterDTO,
+  ): Promise<HttpResponse> {
     const validationResult = dto.validate();
 
     if (!validationResult.success) {
@@ -42,10 +46,7 @@ export class AuthController {
       return duplicationCheck;
     }
 
-    const registerResult = await this.authService.register(
-      stringUtils.generateRandomId(),
-      dto,
-    );
+    const registerResult = await this.authService.register(logId, dto);
 
     if (!registerResult.success) {
       return registerResult;
@@ -66,11 +67,11 @@ export class AuthController {
   @UseCallQueue()
   @Post('login')
   @ApiOperation({ summary: 'login user' })
-  public async login(@Body() dto: LoginDTO): Promise<HttpResponse> {
-    const loginResult = await this.authService.login(
-      stringUtils.generateRandomId(),
-      dto,
-    );
+  public async login(
+    @LogId() logId: string,
+    @Body() dto: LoginDTO,
+  ): Promise<HttpResponse> {
+    const loginResult = await this.authService.login(logId, dto);
 
     if (!loginResult.success) {
       return loginResult;
@@ -78,12 +79,14 @@ export class AuthController {
 
     const { data } = loginResult;
 
+    const access_token = await this.jwtService.signAsync({
+      id: data.id,
+    });
+
     return {
       success: true,
       data: {
-        access_token: await this.jwtService.signAsync({
-          id: data.id,
-        }),
+        access_token,
         user: extractPublicUserInfo(data),
       },
     };

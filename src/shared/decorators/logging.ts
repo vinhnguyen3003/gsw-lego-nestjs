@@ -8,15 +8,14 @@ export const getLogId = (request) => {
   if (!request.headers[HEADER_KEY.LOG_ID]) {
     request.headers[HEADER_KEY.LOG_ID] = stringUtils.generateRandomId();
   }
+
   return request.headers[HEADER_KEY.LOG_ID];
 };
 
 export const LogId = createParamDecorator(
   (_: any, ctx: ExecutionContext): string => {
     const request = ctx.switchToHttp().getRequest();
-    if (!request.headers[HEADER_KEY.LOG_ID]) {
-      request.headers[HEADER_KEY.LOG_ID] = stringUtils.generateRandomId();
-    }
-    return request.headers[HEADER_KEY.LOG_ID];
+
+    return getLogId(request);
   },
 );
