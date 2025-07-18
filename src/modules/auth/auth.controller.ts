@@ -260,7 +260,9 @@ export class AuthController {
   @Post('verify-email')
   @ApplyRateLimiting(1)
   @ApiOperation({ summary: 'verify email' })
-  async verifyAccount(@Body() dto: VerifyAccountDTO): Promise<HttpResponse> {
+  public async verifyAccount(
+    @Body() dto: VerifyAccountDTO,
+  ): Promise<HttpResponse> {
     const user = await this.userService.getOne({ token: dto.token });
 
     if (!user) {
@@ -293,7 +295,7 @@ export class AuthController {
 
   @Post('google/login')
   @ApiOperation({ summary: 'login with google' })
-  async loginGoogle(@Body() body: GoogleLoginDTO) {
+  public async loginGoogle(@Body() body: GoogleLoginDTO) {
     const verifyResult = await this.googleService.verify(body.credential);
 
     if (!verifyResult?.success)
@@ -331,6 +333,8 @@ export class AuthController {
         username,
         googleId: sub,
         email,
+        token: 'null',
+        isVerified: true,
         firstName: given_name,
         lastName: family_name,
       });
