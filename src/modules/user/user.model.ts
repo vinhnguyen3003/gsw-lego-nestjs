@@ -61,6 +61,17 @@ export class User {
   @Prop({
     type: String,
     index: true,
+  })
+  googleId: string;
+
+  @Prop({
+    type: String,
+  })
+  socialType: string;
+
+  @Prop({
+    type: String,
+    index: true,
     default: ENTITY_STATUS.ACTIVE,
   })
   status: ENTITY_STATUS;

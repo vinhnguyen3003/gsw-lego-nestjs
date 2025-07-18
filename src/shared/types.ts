@@ -69,3 +69,22 @@ export interface CharacterMetadata {
   body: any | null;
   extra: any | null;
 }
+
+export interface GoogleUserPayload {
+  iss: string;
+  azp: string;
+  aud: string;
+  sub: string;
+  hd: string;
+  email: string;
+  email_verified: boolean;
+  nbf: number;
+  name: string;
+  picture: string;
+  given_name: string;
+  family_name: string;
+  locale: string;
+  iat: number;
+  exp: number;
+  jti: string;
+}
