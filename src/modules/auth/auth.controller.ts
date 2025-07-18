@@ -306,7 +306,12 @@ export class AuthController {
 
     const { sub, family_name, email, given_name } = verifyResult.data;
 
-    let user = await this.userService.getOne({ googleId: sub });
+    let user = await this.userService.getOne({
+      metadata: {
+        socialType: SOCIAL_TYPE.GOOGLE,
+        socialId: sub,
+      },
+    });
 
     if (!user) {
       const foundUserByEmail = await this.userService.getOne({ email: email });
@@ -329,9 +334,11 @@ export class AuthController {
           .replace(/[^a-zA-Z0-9 ]/g, '_') + `_gg_${rd}`;
 
       user = await this.userService.create({
-        socialType: SOCIAL_TYPE.GOOGLE,
+        metadata: {
+          socialType: SOCIAL_TYPE.GOOGLE,
+          socialId: sub,
+        },
         username,
-        googleId: sub,
         email,
         token: 'null',
         isVerified: true,
