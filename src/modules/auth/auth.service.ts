@@ -7,7 +7,7 @@ import {
   stringUtils,
 } from 'mvc-common-toolkit';
 
-import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 
 import { UserDocument } from '@modules/user/user.model';
@@ -122,12 +122,10 @@ export class AuthService {
       );
 
       if (!isPasswordValid) {
-        return {
-          success: false,
-          message: 'password incorrect',
-          httpCode: HttpStatus.UNAUTHORIZED,
-          code: ERR_CODE.UNAUTHORIZED,
-        };
+        return generateBadRequestResult(
+          'password or username incorrect',
+          ERR_CODE.PASSWORD_OR_USERNAME_INCORRECT,
+        );
       }
 
       return {
