@@ -54,11 +54,26 @@ export class CharacterController {
     @RequestUser() user: UserDocument,
     @Body() dto: PaginatedDateTimeDTO,
   ): Promise<HttpResponse> {
-    const result = await this.characterService.paginate(user.id, dto.filter);
+    dto.addFilter({ userId: user.id });
+
+    const paginatedResult = await this.characterService.paginate(dto);
+
+    paginatedResult.rows = await Promise.all(
+      paginatedResult.rows.map(async (character) => {
+        const appearances = await this.characterService.populateAppearanceData(
+          character.metadata,
+        );
+
+        return {
+          ...character.toObject(),
+          appearances,
+        };
+      }),
+    );
 
     return {
       success: true,
-      data: result,
+      data: paginatedResult,
     };
   }
 

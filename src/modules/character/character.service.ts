@@ -9,6 +9,9 @@ import {
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 
+import { AppearanceDocument } from '@modules/appearance/appearance.model';
+import { AppearanceService } from '@modules/appearance/appearance.service';
+
 import {
   APP_ACTION,
   ERR_CODE,
@@ -16,6 +19,7 @@ import {
   MAX_CHARACTERS_CAN_CREATE,
 } from '@shared/constants';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
+import { CharacterMetadata } from '@shared/types';
 import {
   generateBadRequestResult,
   generateForbiddenResult,
@@ -35,8 +39,51 @@ export class CharacterService extends BaseCRUDService {
 
     @Inject(INJECTION_TOKEN.AUDIT_SERVICE)
     protected auditService: AuditService,
+
+    protected appearanceService: AppearanceService,
   ) {
     super(model);
+  }
+
+  public async populateAppearanceData(metadata: CharacterMetadata) {
+    if (!metadata) return [];
+
+    const appearanceIds = [
+      metadata.skinId,
+      metadata.headId,
+      metadata.legsId,
+      metadata.hatAndHairId,
+      metadata.bodyId,
+      metadata.extraId,
+    ];
+
+    if (appearanceIds.length === 0) return [];
+
+    const appearances: AppearanceDocument[] =
+      await this.appearanceService.getAll(
+        {
+          _id: { $in: appearanceIds },
+        },
+        {
+          select: {
+            id: 1,
+            name: 1,
+            image: 1,
+            type: 1,
+          },
+        },
+      );
+
+    const appearanceMap = new Map(appearances.map((app) => [app.id, app]));
+
+    return [
+      appearanceMap.get(metadata.skinId),
+      appearanceMap.get(metadata.headId),
+      appearanceMap.get(metadata.legsId),
+      appearanceMap.get(metadata.hatAndHairId),
+      appearanceMap.get(metadata.bodyId),
+      appearanceMap.get(metadata.extraId),
+    ].filter(Boolean);
   }
 
   public async createNewCharacter(
@@ -96,10 +143,7 @@ export class CharacterService extends BaseCRUDService {
       const updatedCharacter = await this.updateById(characterId, {
         $set: {
           ...dto,
-          metadata: Object.assign(
-            existingCharacter.metadata || {},
-            dto.metadata || {},
-          ),
+          metadata: Object.assign(existingCharacter.metadata || {}, dto.data),
         },
       });
 
@@ -167,7 +211,8 @@ export class CharacterService extends BaseCRUDService {
     characterId: string,
   ): Promise<OperationResult> {
     try {
-      const existingCharacter = await this.getById(characterId);
+      const existingCharacter: CharacterDocument =
+        await this.getById(characterId);
 
       if (!existingCharacter) {
         return generateNotFoundResult(
@@ -180,9 +225,16 @@ export class CharacterService extends BaseCRUDService {
         return generateForbiddenResult('permission denied');
       }
 
+      const appearances = await this.populateAppearanceData(
+        existingCharacter.metadata,
+      );
+
       return {
         success: true,
-        data: existingCharacter,
+        data: {
+          ...existingCharacter.toObject(),
+          appearances,
+        },
       };
     } catch (error) {
       this.logger.error(error.message, error.stack);

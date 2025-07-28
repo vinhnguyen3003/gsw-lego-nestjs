@@ -60,6 +60,7 @@ export const APP_ACTION = {
   UPDATE_CHARACTER: 'UPDATE_CHARACTER'.toLowerCase(),
   DELETE_CHARACTER: 'DELETE_CHARACTER'.toLowerCase(),
   PRINT_CHARACTER: 'PRINT_CHARACTER'.toLowerCase(),
+  GET_ALL_CHARACTERS: 'GET_ALL_CHARACTERS'.toLowerCase(),
 };
 
 export enum ENTITY_STATUS {
@@ -326,10 +327,10 @@ export const DEFAULT_EXTRAS: ExtraSeed[] = [
 ];
 
 export const createDefaultMetadata = (): CharacterMetadata => ({
-  skin: null,
-  head: null,
-  legs: null,
-  hat_and_hair: null,
-  body: null,
-  extra: null,
+  skinId: null,
+  headId: null,
+  legsId: null,
+  hatAndHairId: null,
+  bodyId: null,
+  extraId: null,
 });

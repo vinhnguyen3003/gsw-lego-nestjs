@@ -31,14 +31,33 @@ export class CreateCharacterDTO {
   name: string;
 }
 
-export class UpdateCharacterDTO {
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsArray()
-  @ArrayMinSize(1)
-  @ArrayMaxSize(10)
-  image?: Record<string, any>[][];
+export class AppearanceDataDTO {
+  @ApiProperty()
+  @IsString()
+  skinId: string;
 
+  @ApiProperty()
+  @IsString()
+  hatAndHairId: string;
+
+  @ApiProperty()
+  @IsString()
+  legsId: string;
+
+  @ApiProperty()
+  @IsString()
+  headId: string;
+
+  @ApiProperty()
+  @IsString()
+  bodyId: string;
+
+  @ApiProperty()
+  @IsString()
+  extraId: string;
+}
+
+export class UpdateCharacterDTO {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
@@ -50,5 +69,57 @@ export class UpdateCharacterDTO {
   @IsOptional()
   @IsObject()
   @Type(() => Object)
-  metadata?: CharacterMetadata;
+  data?: AppearanceDataDTO;
+}
+
+// DTO cho appearance details khi view
+export class AppearanceDetailsDTO {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  type: string;
+
+  @ApiProperty()
+  image: Record<string, any>[][];
+
+  @ApiProperty()
+  categoryId: string;
+
+  @ApiProperty()
+  tag: string[];
+}
+
+// DTO cho character response với appearance details
+export class CharacterWithAppearancesDTO {
+  @ApiProperty()
+  _id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  userId: string;
+
+  @ApiProperty()
+  metadata: CharacterMetadata;
+
+  @ApiProperty()
+  createdAt: Date;
+
+  @ApiProperty()
+  updatedAt: Date;
+
+  @ApiProperty()
+  appearances: {
+    skin?: AppearanceDetailsDTO;
+    head?: AppearanceDetailsDTO;
+    legs?: AppearanceDetailsDTO;
+    hatAndHair?: AppearanceDetailsDTO;
+    body?: AppearanceDetailsDTO;
+    extra?: AppearanceDetailsDTO;
+  };
 }

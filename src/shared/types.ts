@@ -66,10 +66,10 @@ export interface ExtraSeed {
 }
 
 export interface CharacterMetadata {
-  skin: any | null;
-  head: any | null;
-  legs: any | null;
-  hat_and_hair: any | null;
-  body: any | null;
-  extra: any | null;
+  skinId: string;
+  headId: string;
+  legsId: string;
+  hatAndHairId: string;
+  bodyId: string;
+  extraId: string;
 }
