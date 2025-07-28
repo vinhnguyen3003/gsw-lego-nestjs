@@ -2,8 +2,11 @@ import { HydratedDocument, SchemaTypes } from 'mongoose';
 
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
-export type AppearanceDocument = HydratedDocument<Appearance>;
-export type AppearanceCategoryDocument = HydratedDocument<AppearanceCategory>;
+import { HasTimestamp } from '@shared/types';
+
+export type AppearanceDocument = HydratedDocument<Appearance> & HasTimestamp;
+export type AppearanceCategoryDocument = HydratedDocument<AppearanceCategory> &
+  HasTimestamp;
 
 @Schema({ collection: 'appearances', timestamps: true })
 export class Appearance {

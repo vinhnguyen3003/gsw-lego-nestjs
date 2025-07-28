@@ -3,7 +3,7 @@ import { Model } from 'mongoose';
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 
-import { DEFAULT_EXTRA_CATEGORIES } from '@shared/constants';
+import { EXTRA_CATEGORIES } from '@shared/constants';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
 
 import { ExtraCategory, ExtraCategoryDocument } from './extra.model';
@@ -29,7 +29,7 @@ export class ExtraCategoryService
         'No extra categories found. Initializing default categories...',
       );
 
-      const categoriesToInsert = Object.values(DEFAULT_EXTRA_CATEGORIES).map(
+      const categoriesToInsert = Object.values(EXTRA_CATEGORIES).map(
         (name) => ({
           name,
         }),

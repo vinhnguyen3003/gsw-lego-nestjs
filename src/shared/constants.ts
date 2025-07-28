@@ -62,6 +62,7 @@ export const APP_ACTION = {
   UPDATE_CHARACTER: 'UPDATE_CHARACTER'.toLowerCase(),
   DELETE_CHARACTER: 'DELETE_CHARACTER'.toLowerCase(),
   PRINT_CHARACTER: 'PRINT_CHARACTER'.toLowerCase(),
+  GET_ALL_CHARACTERS: 'GET_ALL_CHARACTERS'.toLowerCase(),
 };
 
 export enum ENTITY_STATUS {
@@ -119,16 +120,15 @@ export enum ENV_KEY {
   COMM_GATEWAY_URL = 'COMM_GATEWAY_URL',
   COMM_GATEWAY_SECRET = 'COMM_GATEWAY_SECRET',
 }
-// NOTE: Mock data for testing purposes
 
-export enum DEFAULT_APPEARANCE_TYPES {
+export enum APPEARANCE_TYPES {
   HATS_AND_HAIR = 'hats_and_hair',
   HEADS = 'heads',
   BODIES = 'bodies',
   LEGS = 'legs',
 }
 
-export enum DEFAULT_APPEARANCE_TAGS {
+export enum APPEARANCE_TAGS {
   SHORT = 'short',
   MID_LENGTH = 'mid_length',
   LONG = 'long',
@@ -180,7 +180,7 @@ export enum DEFAULT_APPEARANCE_TAGS {
   MINI = 'mini',
 }
 
-export enum DEFAULT_APPEARANCE_CATEGORIES {
+export enum APPEARANCE_CATEGORIES {
   STYLE = 'style',
   HAIR_COLOUR = 'hair_colour',
   HATS = 'hats',
@@ -207,34 +207,34 @@ export enum DEFAULT_APPEARANCE_CATEGORIES {
 export const DEFAULT_APPEARANCES: AppearanceSeed[] = [
   {
     name: 'Dark Brown Tousled',
-    type: DEFAULT_APPEARANCE_TYPES.HATS_AND_HAIR,
-    categoryName: DEFAULT_APPEARANCE_CATEGORIES.STYLE,
-    image: [{ url: 'https://cdn.example.com/head1.png' }],
-    tag: [DEFAULT_APPEARANCE_TAGS.SHORT],
+    type: APPEARANCE_TYPES.HATS_AND_HAIR,
+    categoryName: APPEARANCE_CATEGORIES.STYLE,
+    image: [{ url: 'hat_and_hair1.png' }],
+    tag: [APPEARANCE_TAGS.SHORT],
   },
   {
     name: 'Cheesy Smile',
-    type: DEFAULT_APPEARANCE_TYPES.HEADS,
-    categoryName: DEFAULT_APPEARANCE_CATEGORIES.STANDARD,
-    image: [{ url: 'https://cdn.example.com/hat1.png' }],
+    type: APPEARANCE_TYPES.HEADS,
+    categoryName: APPEARANCE_CATEGORIES.STANDARD,
+    image: [{ url: 'head1.png' }],
   },
   {
     name: 'Hoodie',
-    type: DEFAULT_APPEARANCE_TYPES.BODIES,
-    categoryName: DEFAULT_APPEARANCE_CATEGORIES.CASUAL,
-    image: [{ url: 'https://cdn.example.com/hat1.png' }],
-    tag: [DEFAULT_APPEARANCE_TAGS.HOODIES_AND_JUMPERS],
+    type: APPEARANCE_TYPES.BODIES,
+    categoryName: APPEARANCE_CATEGORIES.CASUAL,
+    image: [{ url: 'body1.png' }],
+    tag: [APPEARANCE_TAGS.HOODIES_AND_JUMPERS],
   },
   {
     name: 'Navy Jeans',
-    type: DEFAULT_APPEARANCE_TYPES.LEGS,
-    categoryName: DEFAULT_APPEARANCE_CATEGORIES.STYLE,
-    image: [{ url: 'https://cdn.example.com/hat1.png' }],
-    tag: [DEFAULT_APPEARANCE_TAGS.JEANS_AND_CASUAL],
+    type: APPEARANCE_TYPES.LEGS,
+    categoryName: APPEARANCE_CATEGORIES.STYLE,
+    image: [{ url: 'legs1.png' }],
+    tag: [APPEARANCE_TAGS.JEANS_AND_CASUAL],
   },
 ];
 
-export enum DEFAULT_EXTRA_TAGS {
+export enum EXTRA_TAGS {
   FOOD = 'food',
   DRINK = 'drink',
   KITCHEN = 'kitchen',
@@ -279,7 +279,7 @@ export enum DEFAULT_EXTRA_TAGS {
   SHIELDS_AND_HELMETS = 'shields_and_helmets',
 }
 
-export enum DEFAULT_EXTRA_CATEGORIES {
+export enum EXTRA_CATEGORIES {
   FOOD_AND_DRINK = 'food_and_drink',
   ROMANTIC = 'romantic',
   OCCASIONS = 'occasions',
@@ -298,41 +298,41 @@ export enum DEFAULT_EXTRA_CATEGORIES {
 export const DEFAULT_EXTRAS: ExtraSeed[] = [
   {
     name: 'Lego Croissant',
-    categoryName: DEFAULT_EXTRA_CATEGORIES.FOOD_AND_DRINK,
-    image: [{ url: 'https://cdn.example.com/head1.png' }],
-    tag: [DEFAULT_EXTRA_TAGS.FOOD],
+    categoryName: EXTRA_CATEGORIES.FOOD_AND_DRINK,
+    image: [{ url: 'extra1.png' }],
+    tag: [EXTRA_TAGS.FOOD],
   },
   {
     name: 'Tumbler Drinking Cup',
-    categoryName: DEFAULT_EXTRA_CATEGORIES.FOOD_AND_DRINK,
-    image: [{ url: 'https://cdn.example.com/head1.png' }],
-    tag: [DEFAULT_EXTRA_TAGS.DRINK],
+    categoryName: EXTRA_CATEGORIES.FOOD_AND_DRINK,
+    image: [{ url: 'extra2.png' }],
+    tag: [EXTRA_TAGS.DRINK],
   },
   {
     name: 'Lego Machete',
-    categoryName: DEFAULT_EXTRA_CATEGORIES.WEAPONS,
-    image: [{ url: 'https://cdn.example.com/head1.png' }],
-    tag: [DEFAULT_EXTRA_TAGS.SWORDS_AND_KNIVES],
+    categoryName: EXTRA_CATEGORIES.WEAPONS,
+    image: [{ url: 'extra3.png' }],
+    tag: [EXTRA_TAGS.SWORDS_AND_KNIVES],
   },
   {
     name: 'Lego Sci Fi Gun',
-    categoryName: DEFAULT_EXTRA_CATEGORIES.WEAPONS,
-    image: [{ url: 'https://cdn.example.com/head1.png' }],
-    tag: [DEFAULT_EXTRA_TAGS.GUNS],
+    categoryName: EXTRA_CATEGORIES.WEAPONS,
+    image: [{ url: 'extra4.png' }],
+    tag: [EXTRA_TAGS.GUNS],
   },
   {
     name: 'Lego Laptop',
-    categoryName: DEFAULT_EXTRA_CATEGORIES.WORK_AND_SCHOOL,
-    image: [{ url: 'https://cdn.example.com/head1.png' }],
-    tag: [DEFAULT_EXTRA_TAGS.SCHOOL],
+    categoryName: EXTRA_CATEGORIES.WORK_AND_SCHOOL,
+    image: [{ url: 'extra5.png' }],
+    tag: [EXTRA_TAGS.SCHOOL],
   },
 ];
 
 export const createDefaultMetadata = (): CharacterMetadata => ({
-  skin: null,
-  head: null,
-  legs: null,
-  hat_and_hair: null,
-  body: null,
-  extra: null,
+  skinId: null,
+  headId: null,
+  legsId: null,
+  hatAndHairId: null,
+  bodyId: null,
+  extraId: null,
 });

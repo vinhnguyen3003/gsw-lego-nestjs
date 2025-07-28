@@ -1,9 +1,9 @@
 import { Request } from 'express';
 
 import {
-  DEFAULT_APPEARANCE_CATEGORIES,
-  DEFAULT_APPEARANCE_TYPES,
-  DEFAULT_EXTRA_CATEGORIES,
+  APPEARANCE_CATEGORIES,
+  APPEARANCE_TYPES,
+  EXTRA_CATEGORIES,
 } from './constants';
 
 export interface UserAuthProfile {
@@ -42,8 +42,8 @@ export interface AppRequest extends Request {
 
 export interface AppearanceSeed {
   name: string;
-  type: (typeof DEFAULT_APPEARANCE_TYPES)[keyof typeof DEFAULT_APPEARANCE_TYPES];
-  categoryName: (typeof DEFAULT_APPEARANCE_CATEGORIES)[keyof typeof DEFAULT_APPEARANCE_CATEGORIES];
+  type: (typeof APPEARANCE_TYPES)[keyof typeof APPEARANCE_TYPES];
+  categoryName: (typeof APPEARANCE_CATEGORIES)[keyof typeof APPEARANCE_CATEGORIES];
   image: { url: string }[];
   tag?: string[];
   metadata?: Record<string, any>;
@@ -51,17 +51,25 @@ export interface AppearanceSeed {
 
 export interface ExtraSeed {
   name: string;
-  categoryName: (typeof DEFAULT_EXTRA_CATEGORIES)[keyof typeof DEFAULT_EXTRA_CATEGORIES];
+  categoryName: (typeof EXTRA_CATEGORIES)[keyof typeof EXTRA_CATEGORIES];
+  image: { url: string }[];
+  tag?: string[];
+  metadata?: Record<string, any>;
+}
+
+export interface ExtraSeed {
+  name: string;
+  categoryName: (typeof EXTRA_CATEGORIES)[keyof typeof EXTRA_CATEGORIES];
   image: { url: string }[];
   tag?: string[];
   metadata?: Record<string, any>;
 }
 
 export interface CharacterMetadata {
-  skin: any | null;
-  head: any | null;
-  legs: any | null;
-  hat_and_hair: any | null;
-  body: any | null;
-  extra: any | null;
+  skinId: string;
+  headId: string;
+  legsId: string;
+  hatAndHairId: string;
+  bodyId: string;
+  extraId: string;
 }

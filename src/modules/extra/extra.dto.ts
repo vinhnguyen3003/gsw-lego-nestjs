@@ -1,11 +1,13 @@
-import { Type } from 'class-transformer';
-import { IsAlphanumeric, IsOptional, IsString } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsAlphanumeric, IsArray, IsEnum, IsOptional } from 'class-validator';
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
+import { EXTRA_TAGS } from '@shared/constants';
+import { TrimAndLowercase } from '@shared/decorators/sanitize-input';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
 
-export class GetAllExtrasByFilterDTO extends PaginatedDateTimeDTO {
+export class PaginateExtrasDTO extends PaginatedDateTimeDTO {
   protected parseFilters(): void {
     super.parseFilters();
 
@@ -15,21 +17,28 @@ export class GetAllExtrasByFilterDTO extends PaginatedDateTimeDTO {
       });
     }
 
-    if (this.tag && this.tag.length > 0) {
+    if (this.tags && this.tags.length > 0) {
       this.addFilter({
-        tag: { $in: this.tag },
+        tag: { $in: this.tags },
       });
     }
   }
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({
+    description: 'The category id of the extra',
+  })
   @IsOptional()
   @IsAlphanumeric()
   categoryId: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({
+    description: 'The tags of the extra',
+    enum: EXTRA_TAGS,
+  })
   @IsOptional()
-  @IsString({ each: true })
-  @Type(() => String)
-  tag?: string[];
+  @IsArray()
+  @Transform(({ value }) => value.split(','))
+  @IsEnum(EXTRA_TAGS, { each: true })
+  @TrimAndLowercase({ each: true })
+  tags: EXTRA_TAGS[];
 }

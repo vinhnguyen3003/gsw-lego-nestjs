@@ -1,9 +1,6 @@
 import { Type } from 'class-transformer';
 import {
-  ArrayMaxSize,
-  ArrayMinSize,
   IsAlphanumeric,
-  IsArray,
   IsObject,
   IsOptional,
   IsString,
@@ -12,8 +9,6 @@ import {
 } from 'class-validator';
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-
-import { CharacterMetadata } from '@shared/types';
 
 export class CharacterIdDTO {
   @ApiProperty()
@@ -31,14 +26,33 @@ export class CreateCharacterDTO {
   name: string;
 }
 
-export class UpdateCharacterDTO {
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsArray()
-  @ArrayMinSize(1)
-  @ArrayMaxSize(10)
-  image?: Record<string, any>[][];
+export class AppearanceDataDTO {
+  @ApiProperty()
+  @IsString()
+  skinId: string;
 
+  @ApiProperty()
+  @IsString()
+  hatAndHairId: string;
+
+  @ApiProperty()
+  @IsString()
+  legsId: string;
+
+  @ApiProperty()
+  @IsString()
+  headId: string;
+
+  @ApiProperty()
+  @IsString()
+  bodyId: string;
+
+  @ApiProperty()
+  @IsString()
+  extraId: string;
+}
+
+export class UpdateCharacterDTO {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
@@ -50,5 +64,5 @@ export class UpdateCharacterDTO {
   @IsOptional()
   @IsObject()
   @Type(() => Object)
-  metadata?: CharacterMetadata;
+  data?: AppearanceDataDTO;
 }
