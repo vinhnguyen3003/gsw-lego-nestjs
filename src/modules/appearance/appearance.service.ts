@@ -36,7 +36,7 @@ export class AppearanceService extends BaseCRUDService implements OnModuleInit {
       await this.appearanceCategoryService.onModuleInit();
 
       const categories: any[] = await this.appearanceCategoryService.getAll();
-      const categoryMap = new Map(categories.map((c) => [c.name, c._id]));
+      const categoryMap = new Map(categories.map((c) => [c.name, c.id]));
 
       const appearanceDocs = DEFAULT_APPEARANCES.map((a) => ({
         name: a.name,
