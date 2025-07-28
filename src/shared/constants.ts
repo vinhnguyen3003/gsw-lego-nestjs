@@ -1,3 +1,5 @@
+import { AppearanceSeed } from './types';
+
 export const ERR_CODE = {
   NOT_FOUND: 'NOT_FOUND'.toLowerCase(),
   USER_ALREADY_EXISTED: 'USER_ALREADY_EXISTED'.toLowerCase(),
@@ -23,16 +25,17 @@ export const ERR_CODE = {
   INVALID_PASSWORD_FORMAT: 'INVALID_PASSWORD_FORMAT'.toLowerCase(),
   USER_ALREADY_VERIFIED: 'USER_ALREADY_VERIFIED'.toLowerCase(),
   BIRTHDATE_INVALID: 'BIRTHDATE_INVALID'.toLowerCase(),
+  APPEARANCE_NOT_FOUND: 'APPEARANCE_NOT_FOUND'.toLowerCase(),
 };
 
 export const MAX_SEND_EMAIL_RECORDS_PER_MINUTE = 2;
+
+export const DEFAULT_MAX_CONCURRENT_CALL = 1;
 
 export enum METADATA_KEY {
   MAX_CONCURRENCY_CALL = 'max_concurrency_call',
   RATE_LIMITING = 'rate_limiting',
 }
-
-export const DEFAULT_MAX_CONCURRENT_CALL = 1;
 
 export enum HEADER_KEY {
   CAPTCHA_TOKEN = 'X-Captcha-Token',
@@ -108,3 +111,116 @@ export enum ENV_KEY {
   COMM_GATEWAY_URL = 'COMM_GATEWAY_URL',
   COMM_GATEWAY_SECRET = 'COMM_GATEWAY_SECRET',
 }
+
+export enum APPEARANCE_TYPES {
+  HATS_AND_HAIR = 'hats_and_hair',
+  HEADS = 'heads',
+  BODIES = 'bodies',
+  LEGS = 'legs',
+}
+
+export enum APPEARANCE_TAGS {
+  SHORT = 'short',
+  MID_LENGTH = 'mid_length',
+  LONG = 'long',
+  PONY_TAIL = 'pony_tail',
+  PLAITS_AND_BRAIDS = 'plaits_and_braids',
+  BUNS_AND_UP_DOCS = 'buns_and_up_docs',
+  CURLY_AND_WAVY = 'curly_and_wavy',
+  POINTY_EARS = 'pointy_ears',
+  GREY_AND_WHITE = 'grey_and_white',
+  BLONDE = 'blonde',
+  GINGER = 'ginger',
+  RED = 'red',
+  BROWN = 'brown',
+  BLACK = 'black',
+  BRIGHT = 'bright',
+  HOODIES_AND_JUMPERS = 'hoodies_and_jumpers',
+  CASUAL_SHIRTS_AND_TOPS = 'casual_shirts_and_tops',
+  CASUAL_JACKETS = 'casual_jackets',
+  DRESSY_TOPS = 'dressy_tops',
+  CHILDREN = 'children',
+  SUITS = 'suits',
+  SHIRTS_AND_BLOUSES = 'shirts_and_blouses',
+  FOOTBALL_OR_SOCCER = 'football_or_soccer',
+  RETRO_FOOTBALL_OR_SOCCER = 'retro_football_or_soccer',
+  AMERICAN_SPORTS = 'american_sports',
+  OTHER_SPORTS_AND_HOBBIES = 'other_sports_and_hobbies',
+  MESSAGE = 'message',
+  GRAPHICS = 'graphics',
+  BIRTHDAY = 'birthday',
+  FESTIVE = 'festive',
+  OTHER_OCCASIONS = 'other_occasions',
+  JEANS_AND_CASUAL = 'jeans_and_casual',
+  FORMAL_LEGS = 'formal_legs',
+  SHORTS = 'shorts',
+  SKIRTS_AND_KILTS = 'skirts_and_kilts',
+  PLAIN = 'plain',
+  MINI_LEGS = 'mini_legs',
+  OTHER_LEGS = 'other_legs',
+  BLUE = 'blue',
+  GREY = 'grey',
+  WHITE = 'white',
+  TAN = 'tan',
+  GREEN = 'green',
+  PINK = 'pink',
+  PURPLE = 'purple',
+  ORANGE = 'orange',
+  FULL_LENGTH = 'full_length',
+  MEDIUM = 'medium',
+  MINI = 'mini',
+}
+
+export enum APPEARANCE_CATEGORIES {
+  STYLE = 'style',
+  HAIR_COLOUR = 'hair_colour',
+  HATS = 'hats',
+  STANDARD = 'standard',
+  GLASSES = 'glasses',
+  FACIAL_HAIR = 'facial_hair',
+  FEMININE = 'feminine',
+  CHILDREN = 'children',
+  NOVELTY = 'novelty',
+  CASUAL = 'casual',
+  FORMAL = 'formal',
+  ROMANTIC = 'romantic',
+  JOBS = 'jobs',
+  SPORTS_AND_HOBBIES = 'sports_and_hobbies',
+  MESSAGE_AND_GRAPHICS = 'message_and_graphics',
+  RETRO_AND_ALT = 'retro_and_alt',
+  SCHOOL_AND_UNI = 'school_and_uni',
+  WEDDING = 'wedding',
+  OCCASIONS = 'occasions',
+  COLOUR = 'colour',
+  SIZE = 'size',
+}
+
+export const DEFAULT_APPEARANCES: AppearanceSeed[] = [
+  {
+    name: 'Dark Brown Tousled',
+    type: APPEARANCE_TYPES.HATS_AND_HAIR,
+    categoryName: APPEARANCE_CATEGORIES.STYLE,
+    image: [{ url: 'hat_and_hair1.png' }],
+    tag: [APPEARANCE_TAGS.SHORT],
+  },
+  {
+    name: 'Cheesy Smile',
+    type: APPEARANCE_TYPES.HEADS,
+    categoryName: APPEARANCE_CATEGORIES.STANDARD,
+    image: [{ url: 'head1.png' }],
+  },
+  {
+    name: 'Hoodie',
+    type: APPEARANCE_TYPES.BODIES,
+    categoryName: APPEARANCE_CATEGORIES.CASUAL,
+    image: [{ url: 'body1.png' }],
+    tag: [APPEARANCE_TAGS.HOODIES_AND_JUMPERS],
+  },
+  {
+    name: 'Navy Jeans',
+    type: APPEARANCE_TYPES.LEGS,
+    categoryName: APPEARANCE_CATEGORIES.STYLE,
+    image: [{ url: 'legs1.png' }],
+    tag: [APPEARANCE_TAGS.JEANS_AND_CASUAL],
+  },
+];

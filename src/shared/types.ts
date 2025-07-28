@@ -1,5 +1,7 @@
 import { Request } from 'express';
 
+import { APPEARANCE_CATEGORIES, APPEARANCE_TYPES } from './constants';
+
 export interface UserAuthProfile {
   id: string;
   email: string;
@@ -32,4 +34,13 @@ export interface AppRequest extends Request {
   id: string;
   user: any;
   partner: any;
+}
+
+export interface AppearanceSeed {
+  name: string;
+  type: (typeof APPEARANCE_TYPES)[keyof typeof APPEARANCE_TYPES];
+  categoryName: (typeof APPEARANCE_CATEGORIES)[keyof typeof APPEARANCE_CATEGORIES];
+  image: { url: string }[];
+  tag?: string[];
+  metadata?: Record<string, any>;
 }
