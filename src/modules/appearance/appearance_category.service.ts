@@ -3,7 +3,7 @@ import { Model } from 'mongoose';
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 
-import { DEFAULT_APPEARANCE_CATEGORIES } from '@shared/constants';
+import { APPEARANCE_CATEGORIES } from '@shared/constants';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
 
 import {
@@ -32,11 +32,11 @@ export class AppearanceCategoryService
         'No appearance categories found. Initializing default categories...',
       );
 
-      const categoriesToInsert = Object.values(
-        DEFAULT_APPEARANCE_CATEGORIES,
-      ).map((name) => ({
-        name,
-      }));
+      const categoriesToInsert = Object.values(APPEARANCE_CATEGORIES).map(
+        (name) => ({
+          name,
+        }),
+      );
 
       await this.bulkCreate(categoriesToInsert);
 

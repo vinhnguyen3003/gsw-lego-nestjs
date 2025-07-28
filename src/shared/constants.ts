@@ -111,16 +111,15 @@ export enum ENV_KEY {
   COMM_GATEWAY_URL = 'COMM_GATEWAY_URL',
   COMM_GATEWAY_SECRET = 'COMM_GATEWAY_SECRET',
 }
-// NOTE: Mock data for testing purposes
 
-export enum DEFAULT_APPEARANCE_TYPES {
+export enum APPEARANCE_TYPES {
   HATS_AND_HAIR = 'hats_and_hair',
   HEADS = 'heads',
   BODIES = 'bodies',
   LEGS = 'legs',
 }
 
-export enum DEFAULT_APPEARANCE_TAGS {
+export enum APPEARANCE_TAGS {
   SHORT = 'short',
   MID_LENGTH = 'mid_length',
   LONG = 'long',
@@ -172,7 +171,7 @@ export enum DEFAULT_APPEARANCE_TAGS {
   MINI = 'mini',
 }
 
-export enum DEFAULT_APPEARANCE_CATEGORIES {
+export enum APPEARANCE_CATEGORIES {
   STYLE = 'style',
   HAIR_COLOUR = 'hair_colour',
   HATS = 'hats',
@@ -199,29 +198,29 @@ export enum DEFAULT_APPEARANCE_CATEGORIES {
 export const DEFAULT_APPEARANCES: AppearanceSeed[] = [
   {
     name: 'Dark Brown Tousled',
-    type: DEFAULT_APPEARANCE_TYPES.HATS_AND_HAIR,
-    categoryName: DEFAULT_APPEARANCE_CATEGORIES.STYLE,
-    image: [{ url: 'https://cdn.example.com/head1.png' }],
-    tag: [DEFAULT_APPEARANCE_TAGS.SHORT],
+    type: APPEARANCE_TYPES.HATS_AND_HAIR,
+    categoryName: APPEARANCE_CATEGORIES.STYLE,
+    image: [{ url: 'hat_and_hair1.png' }],
+    tag: [APPEARANCE_TAGS.SHORT],
   },
   {
     name: 'Cheesy Smile',
-    type: DEFAULT_APPEARANCE_TYPES.HEADS,
-    categoryName: DEFAULT_APPEARANCE_CATEGORIES.STANDARD,
-    image: [{ url: 'https://cdn.example.com/hat1.png' }],
+    type: APPEARANCE_TYPES.HEADS,
+    categoryName: APPEARANCE_CATEGORIES.STANDARD,
+    image: [{ url: 'head1.png' }],
   },
   {
     name: 'Hoodie',
-    type: DEFAULT_APPEARANCE_TYPES.BODIES,
-    categoryName: DEFAULT_APPEARANCE_CATEGORIES.CASUAL,
-    image: [{ url: 'https://cdn.example.com/hat1.png' }],
-    tag: [DEFAULT_APPEARANCE_TAGS.HOODIES_AND_JUMPERS],
+    type: APPEARANCE_TYPES.BODIES,
+    categoryName: APPEARANCE_CATEGORIES.CASUAL,
+    image: [{ url: 'body1.png' }],
+    tag: [APPEARANCE_TAGS.HOODIES_AND_JUMPERS],
   },
   {
     name: 'Navy Jeans',
-    type: DEFAULT_APPEARANCE_TYPES.LEGS,
-    categoryName: DEFAULT_APPEARANCE_CATEGORIES.STYLE,
-    image: [{ url: 'https://cdn.example.com/hat1.png' }],
-    tag: [DEFAULT_APPEARANCE_TAGS.JEANS_AND_CASUAL],
+    type: APPEARANCE_TYPES.LEGS,
+    categoryName: APPEARANCE_CATEGORIES.STYLE,
+    image: [{ url: 'legs1.png' }],
+    tag: [APPEARANCE_TAGS.JEANS_AND_CASUAL],
   },
 ];
