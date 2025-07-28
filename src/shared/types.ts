@@ -9,13 +9,9 @@ import {
 export interface UserAuthProfile {
   id: string;
   email: string;
-}
-
-export interface PublicUser {
+  username: string;
   firstName: string;
   lastName: string;
-  username: string;
-  email: string;
   birthdate: Date;
 }
 

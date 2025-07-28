@@ -5,7 +5,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
 
-export class GetAllAppearancesByFilterDTO extends PaginatedDateTimeDTO {
+export class PaginateAppearancesDTO extends PaginatedDateTimeDTO {
   protected parseFilters(): void {
     super.parseFilters();
 

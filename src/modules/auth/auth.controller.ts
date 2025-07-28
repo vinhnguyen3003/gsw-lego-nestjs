@@ -7,7 +7,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { SendMailDTO } from '@modules/comm-gateway/comm-gateway.dto';
 import { CommGatewayService } from '@modules/comm-gateway/comm-gateway.service';
-import { User, UserDocument } from '@modules/user/user.model';
+import { UserDocument } from '@modules/user/user.model';
 import { UserService } from '@modules/user/user.service';
 
 import {
@@ -45,7 +45,6 @@ import { AuthService } from './auth.service';
 @ApiTags('Authentication')
 @Controller('auth')
 export class AuthController {
-  protected verifyUrl = `${this.configService.get(ENV_KEY.APP_PUBLIC_URL)}/wait-verify?token=`;
   constructor(
     protected authService: AuthService,
     protected jwtService: JwtService,
@@ -53,6 +52,10 @@ export class AuthController {
     protected configService: ConfigService,
     protected commGatewayService: CommGatewayService,
   ) {}
+
+  protected get verifyUrl(): string {
+    return `${this.configService.get(ENV_KEY.APP_PUBLIC_URL)}/wait-verify?token=`;
+  }
 
   @UseCallQueue()
   @Post('register')
@@ -88,10 +91,10 @@ export class AuthController {
     const mailDto: SendMailDTO = {
       emailAccount: GATEWAYS_ACCOUNT.DEFAULT_ACCOUNT,
       to: dto.email,
-      subject: '[LegoGSW] Please verify your email',
+      subject: 'Please verify your email',
       content: {
         account: dto.email,
-        verifyUrl: this.verifyUrl + token,
+        message: this.verifyUrl + token,
       },
       emailTemplate: EMAIL_TEMPLATE.EXAMPLE_VERIFY,
     };
@@ -149,9 +152,11 @@ export class AuthController {
   @ApplyRateLimiting(MAX_SEND_EMAIL_RECORDS_PER_MINUTE)
   @ApiOperation({ summary: 'user forgot password' })
   public async forgotPassword(
+    @LogId() logId: string,
     @Body() body: ForgotPasswordDTO,
   ): Promise<HttpResponse> {
     const resetResult = await this.authService.beginForgotUserPassword(
+      logId,
       body.email,
     );
 
@@ -170,13 +175,12 @@ export class AuthController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'user change password' })
   public async changePassword(
-    @RequestUser() user: UserAuthProfile,
+    @RequestUser() user: UserAuthProfile & { password: string },
     @Body() dto: ChangePasswordDTO,
   ): Promise<HttpResponse> {
-    const foundUser = await this.userService.getById(user.id);
     const isOldPasswordValid = await bcryptHelper.compare(
       dto.oldPassword,
-      foundUser.password,
+      user.password,
     );
 
     if (!isOldPasswordValid) {
@@ -209,10 +213,9 @@ export class AuthController {
   @ApplyRateLimiting(MAX_SEND_EMAIL_RECORDS_PER_MINUTE)
   @ApiOperation({ summary: 'resend email' })
   public async resendEmail(@Body() dto: ResendEmailDTO): Promise<HttpResponse> {
-    const user: User = await this.userService.getOne(
-      { email: dto.email },
-      { forceReload: true },
-    );
+    const user: UserDocument = await this.userService.getOne({
+      email: dto.email,
+    });
 
     if (!user) {
       return generateNotFoundResult('user not found');
@@ -240,7 +243,7 @@ export class AuthController {
     const mailDto: SendMailDTO = {
       emailAccount: GATEWAYS_ACCOUNT.DEFAULT_ACCOUNT,
       to: dto.email,
-      subject: '[LEGOGSW] Please verify your email',
+      subject: 'Please verify your email',
       content: {
         account: dto.email,
         verifyUrl: this.verifyUrl + token,
@@ -259,7 +262,9 @@ export class AuthController {
   @Post('verify-email')
   @ApplyRateLimiting(1)
   @ApiOperation({ summary: 'verify email' })
-  async verifyAccount(@Body() dto: verifyAccountDTO): Promise<HttpResponse> {
+  public async verifyAccount(
+    @Body() dto: verifyAccountDTO,
+  ): Promise<HttpResponse> {
     const user = await this.userService.getOne({ token: dto.token });
 
     if (!user) {
@@ -281,10 +286,12 @@ export class AuthController {
       token: null,
     });
 
+    const access_token = await this.jwtService.signAsync({ id: user.id });
+
     return {
       success: true,
       data: {
-        access_token: await this.jwtService.signAsync({ id: user.id }),
+        access_token,
         user: extractPublicUserInfo(user),
       },
     };

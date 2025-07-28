@@ -25,7 +25,7 @@ import {
 import { isValidDate } from '@shared/utils/validation';
 
 import { UpdateUserDTO } from './user.dto';
-import { User } from './user.model';
+import { User, UserDocument } from './user.model';
 
 @Injectable()
 export class UserService extends BaseCRUDService {
@@ -88,27 +88,11 @@ export class UserService extends BaseCRUDService {
 
   public async updateUserById(
     userId: string,
-    currentUserId: string,
     dto: UpdateUserDTO,
-  ): Promise<OperationResult> {
+  ): Promise<OperationResult<UserDocument>> {
     try {
-      if (userId !== currentUserId) {
-        return generateForbiddenResult(
-          'you do not have permission to update this user',
-        );
-      }
-
-      const {
-        password,
-        status,
-        isVerified,
-        username,
-        token,
-        createdAt,
-        updatedAt,
-        __v,
-        ...updateData
-      } = dto as any;
+      const user = await this.getById(userId);
+      const updateData = Object.assign({}, user.toObject(), dto);
 
       if (!isValidDate(updateData.birthdate)) {
         return generateBadRequestResult(
@@ -117,14 +101,7 @@ export class UserService extends BaseCRUDService {
         );
       }
 
-      const updatedUser = await this.updateById(userId, { $set: updateData });
-
-      if (!updatedUser) {
-        return generateNotFoundResult(
-          'user not found or update failed',
-          ERR_CODE.USER_NOT_FOUND,
-        );
-      }
+      const updatedUser = await this.updateById(user.id, updateData);
 
       return {
         success: true,
