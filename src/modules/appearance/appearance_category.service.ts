@@ -1,6 +1,6 @@
 import { Model } from 'mongoose';
 
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 
 import { APPEARANCE_CATEGORIES } from '@shared/constants';
@@ -12,10 +12,7 @@ import {
 } from './appearance.model';
 
 @Injectable()
-export class AppearanceCategoryService
-  extends BaseCRUDService
-  implements OnModuleInit
-{
+export class AppearanceCategoryService extends BaseCRUDService {
   protected logger = new Logger(AppearanceCategoryService.name);
 
   constructor(
@@ -25,22 +22,20 @@ export class AppearanceCategoryService
     super(model);
   }
 
-  public async onModuleInit() {
+  public async initDefaultCategoriesIfNotExist() {
     const count = await this.count();
-    if (count === 0) {
-      this.logger.warn(
-        'No appearance categories found. Initializing default categories...',
-      );
+    if (count > 0) return;
 
-      const categoriesToInsert = Object.values(APPEARANCE_CATEGORIES).map(
-        (name) => ({
-          name,
-        }),
-      );
+    this.logger.warn(
+      'No appearance categories found. Initializing default categories...',
+    );
 
-      await this.bulkCreate(categoriesToInsert);
+    const categoriesToInsert = Object.values(APPEARANCE_CATEGORIES).map(
+      (name) => ({ name }),
+    );
 
-      this.logger.log('Default appearance categories initialized.');
-    }
+    await this.bulkCreate(categoriesToInsert);
+
+    this.logger.log('Default appearance categories initialized.');
   }
 }

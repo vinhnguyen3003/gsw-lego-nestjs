@@ -1,9 +1,6 @@
 import { Type } from 'class-transformer';
 import {
-  ArrayMaxSize,
-  ArrayMinSize,
   IsAlphanumeric,
-  IsArray,
   IsObject,
   IsOptional,
   IsString,
@@ -54,7 +51,7 @@ export class AppearanceDataDTO {
 
   @ApiProperty()
   @IsString()
-  extraId: string;
+  extraAccessoryId: string;
 }
 
 export class UpdateCharacterDTO {
@@ -120,6 +117,6 @@ export class CharacterWithAppearancesDTO {
     legs?: AppearanceDetailsDTO;
     hatAndHair?: AppearanceDetailsDTO;
     body?: AppearanceDetailsDTO;
-    extra?: AppearanceDetailsDTO;
+    extraAccessory?: AppearanceDetailsDTO;
   };
 }

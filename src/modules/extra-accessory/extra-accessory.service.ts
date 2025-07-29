@@ -4,23 +4,29 @@ import { AuditService } from 'mvc-common-toolkit';
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 
-import { DEFAULT_EXTRAS, INJECTION_TOKEN } from '@shared/constants';
+import { DEFAULT_EXTRA_ACCESSORIES, INJECTION_TOKEN } from '@shared/constants';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
 
-import { Extra, ExtraDocument } from './extra.model';
-import { ExtraCategoryService } from './extra_category.service';
+import {
+  ExtraAccessory,
+  ExtraAccessoryDocument,
+} from './extra-accessory.model';
+import { ExtraAccessoryCategoryService } from './extra-accessory_category.service';
 
 @Injectable()
-export class ExtraService extends BaseCRUDService implements OnModuleInit {
-  protected logger = new Logger(ExtraService.name);
+export class ExtraAccessoryService
+  extends BaseCRUDService
+  implements OnModuleInit
+{
+  protected logger = new Logger(ExtraAccessoryService.name);
 
   constructor(
-    @InjectModel(Extra.name)
-    model: Model<ExtraDocument>,
+    @InjectModel(ExtraAccessory.name)
+    model: Model<ExtraAccessoryDocument>,
 
     @Inject(INJECTION_TOKEN.AUDIT_SERVICE)
     protected auditService: AuditService,
-    protected extraCategoryService: ExtraCategoryService,
+    protected extraCategoryService: ExtraAccessoryCategoryService,
   ) {
     super(model);
   }
@@ -28,15 +34,17 @@ export class ExtraService extends BaseCRUDService implements OnModuleInit {
   public async onModuleInit() {
     const count = await this.count();
     if (count === 0) {
-      this.logger.warn('No extras found. Initializing default extras...');
+      this.logger.warn(
+        'No extra accessories found. Initializing default extra accessories...',
+      );
 
-      await this.extraCategoryService.onModuleInit();
+      await this.extraCategoryService.initDefaultCategoriesIfNotExist();
 
       const categories: any[] = await this.extraCategoryService.getAll();
 
       const categoryMap = new Map(categories.map((c) => [c.name, c._id]));
 
-      const appearanceDocs = DEFAULT_EXTRAS.map((a) => ({
+      const appearanceDocs = DEFAULT_EXTRA_ACCESSORIES.map((a) => ({
         name: a.name,
         image: a.image,
         tag: a.tag ?? [],
@@ -51,7 +59,7 @@ export class ExtraService extends BaseCRUDService implements OnModuleInit {
 
       await this.bulkCreate(appearanceDocs);
 
-      this.logger.log('Default extras initialized.');
+      this.logger.log('Default extra accessories initialized.');
     }
   }
 }

@@ -55,7 +55,7 @@ export class CharacterService extends BaseCRUDService {
       metadata.legsId,
       metadata.hatAndHairId,
       metadata.bodyId,
-      metadata.extraId,
+      metadata.extraAccessoryId,
     ].filter(Boolean);
 
     if (appearanceIds.length === 0) return [];
@@ -83,7 +83,7 @@ export class CharacterService extends BaseCRUDService {
       appearanceMap.get(metadata.legsId),
       appearanceMap.get(metadata.hatAndHairId),
       appearanceMap.get(metadata.bodyId),
-      appearanceMap.get(metadata.extraId),
+      appearanceMap.get(metadata.extraAccessoryId),
     ].filter(Boolean);
   }
 

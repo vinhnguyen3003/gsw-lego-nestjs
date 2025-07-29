@@ -49,7 +49,7 @@ export class CharacterController {
   @ApiOperation({ summary: 'get all characters by userId' })
   public async getAllCharactersByUserId(
     @RequestUser() user: UserDocument,
-    @Body() dto: PaginatedDateTimeDTO,
+    @Query() dto: PaginatedDateTimeDTO,
   ): Promise<HttpResponse> {
     dto.addFilter({ userId: user.id });
 

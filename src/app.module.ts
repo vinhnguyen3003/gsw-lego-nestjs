@@ -7,7 +7,7 @@ import { AppearanceModule } from '@modules/appearance/appearance.module';
 import { AuditModule } from '@modules/audit/audit.module';
 import { AuthModule } from '@modules/auth/auth.module';
 import { CharacterModule } from '@modules/character/character.module';
-import { ExtraModule } from '@modules/extra/extra.module';
+import { ExtraAccessoryModule } from '@modules/extra-accessory/extra-accessory.module';
 import { GlobalModule } from '@modules/global/global.module';
 import { UserModule } from '@modules/user/user.module';
 
@@ -31,7 +31,7 @@ import { ENV_KEY } from '@shared/constants';
     UserModule,
     AuthModule,
     AppearanceModule,
-    ExtraModule,
+    ExtraAccessoryModule,
     CharacterModule,
   ],
 })
