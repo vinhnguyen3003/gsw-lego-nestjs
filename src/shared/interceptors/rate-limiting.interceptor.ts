@@ -1,5 +1,9 @@
 import { Request } from 'express';
-import { CacheService, SET_CACHE_POLICY } from 'mvc-common-toolkit';
+import {
+  CacheService,
+  SET_CACHE_POLICY,
+  SET_EXPIRE_POLICY,
+} from 'mvc-common-toolkit';
 import { Observable, throwError } from 'rxjs';
 
 import {
@@ -42,18 +46,16 @@ export class RateLimitingInterceptor implements NestInterceptor {
     const method = context.switchToHttp().getRequest().method;
 
     const key = `route_rate_limiting:${endpoint}:${method}:${requestIp}`;
-    const userReqCount = (parseInt(await this.cacheService.get(key)) || 0) + 1;
+    const userReqCount = await this.cacheService.incrBy(key, 1, {
+      policy: SET_EXPIRE_POLICY.IF_NOT_EXISTS,
+      value: 60,
+    });
 
     if (userReqCount > rateLimit) {
       return throwError(() => {
         return new BadRequestException('too many request');
       });
     }
-
-    await this.cacheService.set(key, userReqCount, {
-      policy: SET_CACHE_POLICY.WITH_TTL,
-      value: 60,
-    });
 
     return next.handle();
   }

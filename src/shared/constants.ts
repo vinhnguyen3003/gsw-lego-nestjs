@@ -29,7 +29,9 @@ export const ERR_CODE = {
 };
 
 export const MAX_CHARACTERS_CAN_CREATE = 6;
-
+export const MAX_CHARACTERS_CAN_PRINT = 10;
+export const USER_SPAM_LIMIT_BEFORE_BAN = 3;
+export const CALL_QUEUE_EXPIRATION_SECS = 60 * 10; // 10 minutes
 export const MAX_SEND_EMAIL_RECORDS_PER_MINUTE = 2;
 
 export const DEFAULT_MAX_CONCURRENT_CALL = 1;
