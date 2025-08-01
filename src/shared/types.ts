@@ -3,7 +3,7 @@ import { Request } from 'express';
 import {
   APPEARANCE_CATEGORIES,
   APPEARANCE_TYPES,
-  EXTRA_CATEGORIES,
+  EXTRA_ACCESSORY_CATEGORIES,
 } from './constants';
 
 export interface UserAuthProfile {
@@ -49,17 +49,17 @@ export interface AppearanceSeed {
   metadata?: Record<string, any>;
 }
 
-export interface ExtraSeed {
+export interface ExtraAccessorySeed {
   name: string;
-  categoryName: (typeof EXTRA_CATEGORIES)[keyof typeof EXTRA_CATEGORIES];
+  categoryName: (typeof EXTRA_ACCESSORY_CATEGORIES)[keyof typeof EXTRA_ACCESSORY_CATEGORIES];
   image: { url: string }[];
   tag?: string[];
   metadata?: Record<string, any>;
 }
 
-export interface ExtraSeed {
+export interface ExtraAccessorySeed {
   name: string;
-  categoryName: (typeof EXTRA_CATEGORIES)[keyof typeof EXTRA_CATEGORIES];
+  categoryName: (typeof EXTRA_ACCESSORY_CATEGORIES)[keyof typeof EXTRA_ACCESSORY_CATEGORIES];
   image: { url: string }[];
   tag?: string[];
   metadata?: Record<string, any>;
@@ -71,5 +71,5 @@ export interface CharacterMetadata {
   legsId: string;
   hatAndHairId: string;
   bodyId: string;
-  extraId: string;
+  extraAccessoryId: string;
 }

@@ -10,6 +10,8 @@ import {
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
+import { CharacterMetadata } from '@shared/types';
+
 export class CharacterIdDTO {
   @ApiProperty()
   @IsAlphanumeric()
@@ -49,7 +51,7 @@ export class AppearanceDataDTO {
 
   @ApiProperty()
   @IsString()
-  extraId: string;
+  extraAccessoryId: string;
 }
 
 export class UpdateCharacterDTO {
@@ -65,4 +67,56 @@ export class UpdateCharacterDTO {
   @IsObject()
   @Type(() => Object)
   data?: AppearanceDataDTO;
+}
+
+// DTO cho appearance details khi view
+export class AppearanceDetailsDTO {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  type: string;
+
+  @ApiProperty()
+  image: Record<string, any>[][];
+
+  @ApiProperty()
+  categoryId: string;
+
+  @ApiProperty()
+  tag: string[];
+}
+
+// DTO cho character response với appearance details
+export class CharacterWithAppearancesDTO {
+  @ApiProperty()
+  _id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  userId: string;
+
+  @ApiProperty()
+  metadata: CharacterMetadata;
+
+  @ApiProperty()
+  createdAt: Date;
+
+  @ApiProperty()
+  updatedAt: Date;
+
+  @ApiProperty()
+  appearances: {
+    skin?: AppearanceDetailsDTO;
+    head?: AppearanceDetailsDTO;
+    legs?: AppearanceDetailsDTO;
+    hatAndHair?: AppearanceDetailsDTO;
+    body?: AppearanceDetailsDTO;
+    extraAccessory?: AppearanceDetailsDTO;
+  };
 }

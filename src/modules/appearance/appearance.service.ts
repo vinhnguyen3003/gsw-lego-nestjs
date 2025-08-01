@@ -33,7 +33,7 @@ export class AppearanceService extends BaseCRUDService implements OnModuleInit {
         'No appearances found. Initializing default appearances...',
       );
 
-      await this.appearanceCategoryService.onModuleInit();
+      await this.appearanceCategoryService.initDefaultCategoriesIfNotExist();
 
       const categories: any[] = await this.appearanceCategoryService.getAll();
       const categoryMap = new Map(categories.map((c) => [c.name, c.id]));

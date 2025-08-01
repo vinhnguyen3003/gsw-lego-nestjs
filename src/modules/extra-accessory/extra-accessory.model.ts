@@ -2,11 +2,12 @@ import { HydratedDocument, SchemaTypes } from 'mongoose';
 
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
-export type ExtraDocument = HydratedDocument<Extra>;
-export type ExtraCategoryDocument = HydratedDocument<ExtraCategory>;
+export type ExtraAccessoryDocument = HydratedDocument<ExtraAccessory>;
+export type ExtraAccessoryCategoryDocument =
+  HydratedDocument<ExtraAccessoryCategory>;
 
-@Schema({ collection: 'extras', timestamps: true })
-export class Extra {
+@Schema({ collection: 'extra_accessories', timestamps: true })
+export class ExtraAccessory {
   @Prop({ type: [[Object]], required: true })
   image: Record<string, any>[][];
 
@@ -26,11 +27,14 @@ export class Extra {
   metadata: Record<string, any>;
 }
 
-@Schema({ collection: 'extra_categories', timestamps: true })
-export class ExtraCategory {
+@Schema({ collection: 'extra_accessory_categories', timestamps: true })
+export class ExtraAccessoryCategory {
   @Prop({ type: String, required: true, trim: true })
   name: string;
 }
 
-export const ExtraSchema = SchemaFactory.createForClass(Extra);
-export const ExtraCategorySchema = SchemaFactory.createForClass(ExtraCategory);
+export const ExtraAccessorySchema =
+  SchemaFactory.createForClass(ExtraAccessory);
+export const ExtraAccessoryCategorySchema = SchemaFactory.createForClass(
+  ExtraAccessoryCategory,
+);

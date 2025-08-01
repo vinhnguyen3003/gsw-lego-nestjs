@@ -3,11 +3,11 @@ import { IsAlphanumeric, IsArray, IsEnum, IsOptional } from 'class-validator';
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
-import { EXTRA_TAGS } from '@shared/constants';
+import { EXTRA_ACCESSORY_TAGS } from '@shared/constants';
 import { TrimAndLowercase } from '@shared/decorators/sanitize-input';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
 
-export class PaginateExtrasDTO extends PaginatedDateTimeDTO {
+export class PaginateExtraAccessorysDTO extends PaginatedDateTimeDTO {
   protected parseFilters(): void {
     super.parseFilters();
 
@@ -33,12 +33,12 @@ export class PaginateExtrasDTO extends PaginatedDateTimeDTO {
 
   @ApiPropertyOptional({
     description: 'The tags of the extra',
-    enum: EXTRA_TAGS,
+    enum: EXTRA_ACCESSORY_TAGS,
   })
   @IsOptional()
   @IsArray()
   @Transform(({ value }) => value.split(','))
-  @IsEnum(EXTRA_TAGS, { each: true })
+  @IsEnum(EXTRA_ACCESSORY_TAGS, { each: true })
   @TrimAndLowercase({ each: true })
-  tags: EXTRA_TAGS[];
+  tags: EXTRA_ACCESSORY_TAGS[];
 }

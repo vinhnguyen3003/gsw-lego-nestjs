@@ -15,7 +15,6 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { UserDocument } from '@modules/user/user.model';
 
-import { MAX_CHARACTERS_CAN_CREATE } from '@shared/constants';
 import { RequestUser } from '@shared/decorators/request-user';
 import { AuthGuard } from '@shared/guards/auth.guard';
 import { UseCallQueue } from '@shared/interceptors/call-queue.interceptor';
@@ -32,13 +31,12 @@ import { CharacterService } from './character.service';
 @ApiTags('Character')
 @Controller('characters')
 @ApiBearerAuth()
+@UseGuards(AuthGuard)
 export class CharacterController {
   constructor(protected characterService: CharacterService) {}
 
   @Post()
   @UseCallQueue()
-  @ApplyRateLimiting(MAX_CHARACTERS_CAN_CREATE)
-  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'create new character' })
   public createNewCharacter(
     @RequestUser() user: UserDocument,
@@ -48,7 +46,6 @@ export class CharacterController {
   }
 
   @Get()
-  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'get all characters by userId' })
   public async getAllCharactersByUserId(
     @RequestUser() user: UserDocument,
@@ -79,8 +76,6 @@ export class CharacterController {
 
   @Put(':characterId')
   @UseCallQueue()
-  @ApplyRateLimiting(MAX_CHARACTERS_CAN_CREATE)
-  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'update character' })
   public updateCharacter(
     @Param() character: CharacterIdDTO,
@@ -95,7 +90,6 @@ export class CharacterController {
   }
 
   @Delete(':characterId')
-  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'delete character' })
   public deleteCharacter(
     @RequestUser() user: UserDocument,
@@ -108,8 +102,8 @@ export class CharacterController {
   }
 
   @Get('print')
-  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'print character' })
+  @ApplyRateLimiting(10)
   public printCharacter(
     @RequestUser() user: UserDocument,
     @Query() character: CharacterIdDTO,

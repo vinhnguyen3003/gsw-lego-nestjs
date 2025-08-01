@@ -1,4 +1,4 @@
-import { AppearanceSeed, CharacterMetadata, ExtraSeed } from './types';
+import { AppearanceSeed, CharacterMetadata, ExtraAccessorySeed } from './types';
 
 export const ERR_CODE = {
   NOT_FOUND: 'NOT_FOUND'.toLowerCase(),
@@ -31,7 +31,9 @@ export const ERR_CODE = {
 };
 
 export const MAX_CHARACTERS_CAN_CREATE = 6;
-
+export const MAX_CHARACTERS_CAN_PRINT = 10;
+export const USER_SPAM_LIMIT_BEFORE_BAN = 3;
+export const CALL_QUEUE_EXPIRATION_SECS = 60 * 10; // 10 minutes
 export const MAX_SEND_EMAIL_RECORDS_PER_MINUTE = 2;
 
 export const DEFAULT_MAX_CONCURRENT_CALL = 1;
@@ -234,7 +236,7 @@ export const DEFAULT_APPEARANCES: AppearanceSeed[] = [
   },
 ];
 
-export enum EXTRA_TAGS {
+export enum EXTRA_ACCESSORY_TAGS {
   FOOD = 'food',
   DRINK = 'drink',
   KITCHEN = 'kitchen',
@@ -279,7 +281,7 @@ export enum EXTRA_TAGS {
   SHIELDS_AND_HELMETS = 'shields_and_helmets',
 }
 
-export enum EXTRA_CATEGORIES {
+export enum EXTRA_ACCESSORY_CATEGORIES {
   FOOD_AND_DRINK = 'food_and_drink',
   ROMANTIC = 'romantic',
   OCCASIONS = 'occasions',
@@ -295,36 +297,36 @@ export enum EXTRA_CATEGORIES {
   FLAGS_AND_CAPES = 'flags_and_capes',
 }
 
-export const DEFAULT_EXTRAS: ExtraSeed[] = [
+export const DEFAULT_EXTRA_ACCESSORIES: ExtraAccessorySeed[] = [
   {
     name: 'Lego Croissant',
-    categoryName: EXTRA_CATEGORIES.FOOD_AND_DRINK,
+    categoryName: EXTRA_ACCESSORY_CATEGORIES.FOOD_AND_DRINK,
     image: [{ url: 'extra1.png' }],
-    tag: [EXTRA_TAGS.FOOD],
+    tag: [EXTRA_ACCESSORY_TAGS.FOOD],
   },
   {
     name: 'Tumbler Drinking Cup',
-    categoryName: EXTRA_CATEGORIES.FOOD_AND_DRINK,
+    categoryName: EXTRA_ACCESSORY_CATEGORIES.FOOD_AND_DRINK,
     image: [{ url: 'extra2.png' }],
-    tag: [EXTRA_TAGS.DRINK],
+    tag: [EXTRA_ACCESSORY_TAGS.DRINK],
   },
   {
     name: 'Lego Machete',
-    categoryName: EXTRA_CATEGORIES.WEAPONS,
+    categoryName: EXTRA_ACCESSORY_CATEGORIES.WEAPONS,
     image: [{ url: 'extra3.png' }],
-    tag: [EXTRA_TAGS.SWORDS_AND_KNIVES],
+    tag: [EXTRA_ACCESSORY_TAGS.SWORDS_AND_KNIVES],
   },
   {
     name: 'Lego Sci Fi Gun',
-    categoryName: EXTRA_CATEGORIES.WEAPONS,
+    categoryName: EXTRA_ACCESSORY_CATEGORIES.WEAPONS,
     image: [{ url: 'extra4.png' }],
-    tag: [EXTRA_TAGS.GUNS],
+    tag: [EXTRA_ACCESSORY_TAGS.GUNS],
   },
   {
     name: 'Lego Laptop',
-    categoryName: EXTRA_CATEGORIES.WORK_AND_SCHOOL,
+    categoryName: EXTRA_ACCESSORY_CATEGORIES.WORK_AND_SCHOOL,
     image: [{ url: 'extra5.png' }],
-    tag: [EXTRA_TAGS.SCHOOL],
+    tag: [EXTRA_ACCESSORY_TAGS.SCHOOL],
   },
 ];
 
@@ -334,5 +336,5 @@ export const createDefaultMetadata = (): CharacterMetadata => ({
   legsId: null,
   hatAndHairId: null,
   bodyId: null,
-  extraId: null,
+  extraAccessoryId: null,
 });

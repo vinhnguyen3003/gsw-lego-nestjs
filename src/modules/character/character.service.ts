@@ -23,6 +23,7 @@ import { CharacterMetadata } from '@shared/types';
 import {
   generateBadRequestResult,
   generateForbiddenResult,
+  generateInternalServerResult,
   generateNotFoundResult,
 } from '@shared/utils/operation-result';
 
@@ -54,8 +55,8 @@ export class CharacterService extends BaseCRUDService {
       metadata.legsId,
       metadata.hatAndHairId,
       metadata.bodyId,
-      metadata.extraId,
-    ];
+      metadata.extraAccessoryId,
+    ].filter(Boolean);
 
     if (appearanceIds.length === 0) return [];
 
@@ -82,7 +83,7 @@ export class CharacterService extends BaseCRUDService {
       appearanceMap.get(metadata.legsId),
       appearanceMap.get(metadata.hatAndHairId),
       appearanceMap.get(metadata.bodyId),
-      appearanceMap.get(metadata.extraId),
+      appearanceMap.get(metadata.extraAccessoryId),
     ].filter(Boolean);
   }
 
@@ -92,7 +93,6 @@ export class CharacterService extends BaseCRUDService {
   ): Promise<OperationResult> {
     try {
       const count = await this.count({ userId });
-
       if (count >= MAX_CHARACTERS_CAN_CREATE) {
         return generateBadRequestResult('maximum number of characters reached');
       }
@@ -117,7 +117,7 @@ export class CharacterService extends BaseCRUDService {
         }),
       );
 
-      return generateBadRequestResult(error.message);
+      return generateInternalServerResult(error.message);
     }
   }
 
@@ -128,7 +128,6 @@ export class CharacterService extends BaseCRUDService {
   ): Promise<OperationResult> {
     try {
       const existingCharacter = await this.getById(characterId);
-
       if (!existingCharacter) {
         return generateNotFoundResult(
           'character not found',
@@ -162,7 +161,7 @@ export class CharacterService extends BaseCRUDService {
         }),
       );
 
-      return generateBadRequestResult(error.message);
+      return generateInternalServerResult(error.message);
     }
   }
 
@@ -172,7 +171,6 @@ export class CharacterService extends BaseCRUDService {
   ): Promise<OperationResult> {
     try {
       const existingCharacter = await this.getById(characterId);
-
       if (!existingCharacter) {
         return generateNotFoundResult(
           'character not found',
@@ -184,7 +182,7 @@ export class CharacterService extends BaseCRUDService {
         return generateForbiddenResult('permission denied');
       }
 
-      await this.forceDeleteById(characterId);
+      await this.deleteById(characterId);
 
       return {
         success: true,
@@ -202,7 +200,7 @@ export class CharacterService extends BaseCRUDService {
         }),
       );
 
-      return generateBadRequestResult(error.message);
+      return generateInternalServerResult(error.message);
     }
   }
 
@@ -247,7 +245,7 @@ export class CharacterService extends BaseCRUDService {
         }),
       );
 
-      return generateBadRequestResult(error.message);
+      return generateInternalServerResult(error.message);
     }
   }
 }
