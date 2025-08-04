@@ -28,7 +28,7 @@ export class CreateCharacterDTO {
   name: string;
 }
 
-export class AppearanceDataDTO {
+export class ItemDataDTO {
   @ApiProperty()
   @IsString()
   skinId: string;
@@ -66,11 +66,11 @@ export class UpdateCharacterDTO {
   @IsOptional()
   @IsObject()
   @Type(() => Object)
-  data?: AppearanceDataDTO;
+  data?: ItemDataDTO;
 }
 
-// DTO cho appearance details khi view
-export class AppearanceDetailsDTO {
+// DTO cho item details khi view
+export class ItemDetailsDTO {
   @ApiProperty()
   id: string;
 
@@ -90,8 +90,8 @@ export class AppearanceDetailsDTO {
   tag: string[];
 }
 
-// DTO cho character response với appearance details
-export class CharacterWithAppearancesDTO {
+// DTO cho character response với item details
+export class CharacterWithItemsDTO {
   @ApiProperty()
   _id: string;
 
@@ -111,12 +111,12 @@ export class CharacterWithAppearancesDTO {
   updatedAt: Date;
 
   @ApiProperty()
-  appearances: {
-    skin?: AppearanceDetailsDTO;
-    head?: AppearanceDetailsDTO;
-    legs?: AppearanceDetailsDTO;
-    hatAndHair?: AppearanceDetailsDTO;
-    body?: AppearanceDetailsDTO;
-    extraAccessory?: AppearanceDetailsDTO;
+  items: {
+    skin?: ItemDetailsDTO;
+    head?: ItemDetailsDTO;
+    legs?: ItemDetailsDTO;
+    hatAndHair?: ItemDetailsDTO;
+    body?: ItemDetailsDTO;
+    extraAccessory?: ItemDetailsDTO;
   };
 }

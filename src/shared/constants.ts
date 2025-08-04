@@ -1,4 +1,4 @@
-import { AppearanceSeed, CharacterMetadata, ExtraAccessorySeed } from './types';
+import { CharacterMetadata, ItemSeed } from './types';
 
 export const ERR_CODE = {
   NOT_FOUND: 'NOT_FOUND'.toLowerCase(),
@@ -123,210 +123,1243 @@ export enum ENV_KEY {
   COMM_GATEWAY_SECRET = 'COMM_GATEWAY_SECRET',
 }
 
-export enum APPEARANCE_TYPES {
-  HATS_AND_HAIR = 'hats_and_hair',
-  HEADS = 'heads',
-  BODIES = 'bodies',
-  LEGS = 'legs',
+export enum ITEM_TYPES {
+  ITEM = 'item',
+  TAG = 'tag',
+  CATEGORY = 'category',
 }
 
-export enum APPEARANCE_TAGS {
-  SHORT = 'short',
-  MID_LENGTH = 'mid_length',
-  LONG = 'long',
-  PONY_TAIL = 'pony_tail',
-  PLAITS_AND_BRAIDS = 'plaits_and_braids',
-  BUNS_AND_UP_DOCS = 'buns_and_up_docs',
-  CURLY_AND_WAVY = 'curly_and_wavy',
-  POINTY_EARS = 'pointy_ears',
-  GREY_AND_WHITE = 'grey_and_white',
-  BLONDE = 'blonde',
-  GINGER = 'ginger',
-  RED = 'red',
-  BROWN = 'brown',
-  BLACK = 'black',
-  BRIGHT = 'bright',
-  HOODIES_AND_JUMPERS = 'hoodies_and_jumpers',
-  CASUAL_SHIRTS_AND_TOPS = 'casual_shirts_and_tops',
-  CASUAL_JACKETS = 'casual_jackets',
-  DRESSY_TOPS = 'dressy_tops',
-  CHILDREN = 'children',
-  SUITS = 'suits',
-  SHIRTS_AND_BLOUSES = 'shirts_and_blouses',
-  FOOTBALL_OR_SOCCER = 'football_or_soccer',
-  RETRO_FOOTBALL_OR_SOCCER = 'retro_football_or_soccer',
-  AMERICAN_SPORTS = 'american_sports',
-  OTHER_SPORTS_AND_HOBBIES = 'other_sports_and_hobbies',
-  MESSAGE = 'message',
-  GRAPHICS = 'graphics',
-  BIRTHDAY = 'birthday',
-  FESTIVE = 'festive',
-  OTHER_OCCASIONS = 'other_occasions',
-  JEANS_AND_CASUAL = 'jeans_and_casual',
-  FORMAL_LEGS = 'formal_legs',
-  SHORTS = 'shorts',
-  SKIRTS_AND_KILTS = 'skirts_and_kilts',
-  PLAIN = 'plain',
-  MINI_LEGS = 'mini_legs',
-  OTHER_LEGS = 'other_legs',
-  BLUE = 'blue',
-  GREY = 'grey',
-  WHITE = 'white',
-  TAN = 'tan',
-  GREEN = 'green',
-  PINK = 'pink',
-  PURPLE = 'purple',
-  ORANGE = 'orange',
-  FULL_LENGTH = 'full_length',
-  MEDIUM = 'medium',
-  MINI = 'mini',
-}
+export const ITEM_TAGS = {
+  SHORT: {
+    name: 'short',
+    metadata: {
+      i18n: {
+        en: 'Short',
+        vi: 'Ngắn',
+      },
+    },
+  },
+  MID_LENGTH: {
+    name: 'mid_length',
+    metadata: {
+      i18n: {
+        en: 'Mid Length',
+        vi: 'Độ dài trung bình',
+      },
+    },
+  },
+  LONG: {
+    name: 'long',
+    metadata: {
+      i18n: {
+        en: 'Long',
+        vi: 'Dài',
+      },
+    },
+  },
+  PONY_TAIL: {
+    name: 'pony_tail',
+    metadata: {
+      i18n: {
+        en: 'Pony Tail',
+        vi: 'Tóc đuôi ngựa',
+      },
+    },
+  },
+  PLAITS_AND_BRAIDS: {
+    name: 'plaits_and_braids',
+    metadata: {
+      i18n: {
+        en: 'Plaits and Braids',
+        vi: 'Tết tóc và bím tóc',
+      },
+    },
+  },
+  BUNS_AND_UP_DOCS: {
+    name: 'buns_and_up_docs',
+    metadata: {
+      i18n: {
+        en: 'Buns and Updos',
+        vi: 'Tóc búi và tóc vấn',
+      },
+    },
+  },
+  CURLY_AND_WAVY: {
+    name: 'curly_and_wavy',
+    metadata: {
+      i18n: {
+        en: 'Curly and Wavy',
+        vi: 'Xoăn và gợn sóng',
+      },
+    },
+  },
+  POINTY_EARS: {
+    name: 'pointy_ears',
+    metadata: {
+      i18n: {
+        en: 'Pointy Ears',
+        vi: 'Tai nhọn',
+      },
+    },
+  },
+  GREY_AND_WHITE: {
+    name: 'grey_and_white',
+    metadata: {
+      i18n: {
+        en: 'Grey and White',
+        vi: 'Xám và trắng',
+      },
+    },
+  },
+  BLONDE: {
+    name: 'blonde',
+    metadata: {
+      i18n: {
+        en: 'Blonde',
+        vi: 'Vàng',
+      },
+    },
+  },
+  GINGER: {
+    name: 'ginger',
+    metadata: {
+      i18n: {
+        en: 'Ginger',
+        vi: 'Đỏ cam',
+      },
+    },
+  },
+  RED: {
+    name: 'red',
+    metadata: {
+      i18n: {
+        en: 'Red',
+        vi: 'Đỏ',
+      },
+    },
+  },
+  BROWN: {
+    name: 'brown',
+    metadata: {
+      i18n: {
+        en: 'Brown',
+        vi: 'Nâu',
+      },
+    },
+  },
+  BLACK: {
+    name: 'black',
+    metadata: {
+      i18n: {
+        en: 'Black',
+        vi: 'Đen',
+      },
+    },
+  },
+  BRIGHT: {
+    name: 'bright',
+    metadata: {
+      i18n: {
+        en: 'Bright',
+        vi: 'Sáng',
+      },
+    },
+  },
+  HOODIES_AND_JUMPERS: {
+    name: 'hoodies_and_jumpers',
+    metadata: {
+      i18n: {
+        en: 'Hoodies and Jumpers',
+        vi: 'Áo hoodie và áo len',
+      },
+    },
+  },
+  CASUAL_SHIRTS_AND_TOPS: {
+    name: 'casual_shirts_and_tops',
+    metadata: {
+      i18n: {
+        en: 'Casual Shirts and Tops',
+        vi: 'Áo sơ mi và áo thun thường ngày',
+      },
+    },
+  },
+  CASUAL_JACKETS: {
+    name: 'casual_jackets',
+    metadata: {
+      i18n: {
+        en: 'Casual Jackets',
+        vi: 'Áo khoác thường ngày',
+      },
+    },
+  },
+  DRESSY_TOPS: {
+    name: 'dressy_tops',
+    metadata: {
+      i18n: {
+        en: 'Dressy Tops',
+        vi: 'Áo kiểu',
+      },
+    },
+  },
+  CHILDREN: {
+    name: 'children',
+    metadata: {
+      i18n: {
+        en: 'Children',
+        vi: 'Trẻ em',
+      },
+    },
+  },
+  SUITS: {
+    name: 'suits',
+    metadata: {
+      i18n: {
+        en: 'Suits',
+        vi: 'Bộ vest',
+      },
+    },
+  },
+  SHIRTS_AND_BLOUSES: {
+    name: 'shirts_and_blouses',
+    metadata: {
+      i18n: {
+        en: 'Shirts and Blouses',
+        vi: 'Áo sơ mi và áo kiểu',
+      },
+    },
+  },
+  FOOTBALL_OR_SOCCER: {
+    name: 'football_or_soccer',
+    metadata: {
+      i18n: {
+        en: 'Football or Soccer',
+        vi: 'Bóng đá',
+      },
+    },
+  },
+  RETRO_FOOTBALL_OR_SOCCER: {
+    name: 'retro_football_or_soccer',
+    metadata: {
+      i18n: {
+        en: 'Retro Football or Soccer',
+        vi: 'Bóng đá cổ điển',
+      },
+    },
+  },
+  AMERICAN_SPORTS: {
+    name: 'american_sports',
+    metadata: {
+      i18n: {
+        en: 'American Sports',
+        vi: 'Thể thao Mỹ',
+      },
+    },
+  },
+  OTHER_SPORTS_AND_HOBBIES: {
+    name: 'other_sports_and_hobbies',
+    metadata: {
+      i18n: {
+        en: 'Other Sports and Hobbies',
+        vi: 'Thể thao và sở thích khác',
+      },
+    },
+  },
 
-export enum APPEARANCE_CATEGORIES {
-  STYLE = 'style',
-  HAIR_COLOUR = 'hair_colour',
-  HATS = 'hats',
-  STANDARD = 'standard',
-  GLASSES = 'glasses',
-  FACIAL_HAIR = 'facial_hair',
-  FEMININE = 'feminine',
-  CHILDREN = 'children',
-  NOVELTY = 'novelty',
-  CASUAL = 'casual',
-  FORMAL = 'formal',
-  ROMANTIC = 'romantic',
-  JOBS = 'jobs',
-  SPORTS_AND_HOBBIES = 'sports_and_hobbies',
-  MESSAGE_AND_GRAPHICS = 'message_and_graphics',
-  RETRO_AND_ALT = 'retro_and_alt',
-  SCHOOL_AND_UNI = 'school_and_uni',
-  WEDDING = 'wedding',
-  OCCASIONS = 'occasions',
-  COLOUR = 'colour',
-  SIZE = 'size',
-}
+  MESSAGE: {
+    name: 'message',
+    metadata: {
+      i18n: {
+        en: 'Message',
+        vi: 'Tin nhắn',
+      },
+    },
+  },
+  GRAPHICS: {
+    name: 'graphics',
+    metadata: {
+      i18n: {
+        en: 'Graphics',
+        vi: 'Đồ họa',
+      },
+    },
+  },
+  BIRTHDAY: {
+    name: 'birthday',
+    metadata: {
+      i18n: {
+        en: 'Birthday',
+        vi: 'Sinh nhật',
+      },
+    },
+  },
+  FESTIVE: {
+    name: 'festive',
+    metadata: {
+      i18n: {
+        en: 'Festive',
+        vi: 'Lễ hội',
+      },
+    },
+  },
+  OTHER_OCCASIONS: {
+    name: 'other_occasions',
+    metadata: {
+      i18n: {
+        en: 'Other Occasions',
+        vi: 'Dịp khác',
+      },
+    },
+  },
+  JEANS_AND_CASUAL: {
+    name: 'jeans_and_casual',
+    metadata: {
+      i18n: {
+        en: 'Jeans and Casual',
+        vi: 'Quần jeans và Casual',
+      },
+    },
+  },
+  FORMAL_LEGS: {
+    name: 'formal_legs',
+    metadata: {
+      i18n: {
+        en: 'Formal Legs',
+        vi: 'Trang phục chân trang trọng',
+      },
+    },
+  },
+  SHORTS: {
+    name: 'shorts',
+    metadata: {
+      i18n: {
+        en: 'Shorts',
+        vi: 'Quần short',
+      },
+    },
+  },
+  SKIRTS_AND_KILTS: {
+    name: 'skirts_and_kilts',
+    metadata: {
+      i18n: {
+        en: 'Skirts and Kilts',
+        vi: 'Váy và Kilt',
+      },
+    },
+  },
+  PLAIN: {
+    name: 'plain',
+    metadata: {
+      i18n: {
+        en: 'Plain',
+        vi: 'Trơn',
+      },
+    },
+  },
+  MINI_LEGS: {
+    name: 'mini_legs',
+    metadata: {
+      i18n: {
+        en: 'Mini Legs',
+        vi: 'Chân ngắn',
+      },
+    },
+  },
+  OTHER_LEGS: {
+    name: 'other_legs',
+    metadata: {
+      i18n: {
+        en: 'Other Legs',
+        vi: 'Chân khác',
+      },
+    },
+  },
+  BLUE: {
+    name: 'blue',
+    metadata: {
+      i18n: {
+        en: 'Blue',
+        vi: 'Xanh dương',
+      },
+    },
+  },
+  GREY: {
+    name: 'grey',
+    metadata: {
+      i18n: {
+        en: 'Grey',
+        vi: 'Xám',
+      },
+    },
+  },
+  WHITE: {
+    name: 'white',
+    metadata: {
+      i18n: {
+        en: 'White',
+        vi: 'Trắng',
+      },
+    },
+  },
+  TAN: {
+    name: 'tan',
+    metadata: {
+      i18n: {
+        en: 'Tan',
+        vi: 'Màu tan',
+      },
+    },
+  },
+  GREEN: {
+    name: 'green',
+    metadata: {
+      i18n: {
+        en: 'Green',
+        vi: 'Xanh lá',
+      },
+    },
+  },
+  PINK: {
+    name: 'pink',
+    metadata: {
+      i18n: {
+        en: 'Pink',
+        vi: 'Hồng',
+      },
+    },
+  },
+  PURPLE: {
+    name: 'purple',
+    metadata: {
+      i18n: {
+        en: 'Purple',
+        vi: 'Tím',
+      },
+    },
+  },
+  ORANGE: {
+    name: 'orange',
+    metadata: {
+      i18n: {
+        en: 'Orange',
+        vi: 'Cam',
+      },
+    },
+  },
+  FULL_LENGTH: {
+    name: 'full_length',
+    metadata: {
+      i18n: {
+        en: 'Full Length',
+        vi: 'Dài',
+      },
+    },
+  },
+  MEDIUM: {
+    name: 'medium',
+    metadata: {
+      i18n: {
+        en: 'Medium',
+        vi: 'Trung bình',
+      },
+    },
+  },
+  MINI: {
+    name: 'mini',
+    metadata: {
+      i18n: {
+        en: 'Mini',
+        vi: 'Ngắn',
+      },
+    },
+  },
+  FOOD: {
+    name: 'food',
+    metadata: {
+      i18n: {
+        en: 'Food',
+        vi: 'Thức ăn',
+      },
+    },
+  },
+  DRINK: {
+    name: 'drink',
+    metadata: {
+      i18n: {
+        en: 'Drink',
+        vi: 'Đồ uống',
+      },
+    },
+  },
+  KITCHEN: {
+    name: 'kitchen',
+    metadata: {
+      i18n: {
+        en: 'Kitchen',
+        vi: 'Nhà bếp',
+      },
+    },
+  },
+  MOTHER_AND_FATHER_DAY: {
+    name: 'mother_and_father_day',
+    metadata: {
+      i18n: {
+        en: 'Mother and Father Day',
+        vi: 'Ngày của Mẹ và Cha',
+      },
+    },
+  },
+  WEDDING: {
+    name: 'wedding',
+    metadata: {
+      i18n: {
+        en: 'Wedding',
+        vi: 'Đám cưới',
+      },
+    },
+  },
+  NEW_BABY: {
+    name: 'new_baby',
+    metadata: {
+      i18n: {
+        en: 'New Baby',
+        vi: 'Em bé mới',
+      },
+    },
+  },
+  HALLOWEEN: {
+    name: 'halloween',
+    metadata: {
+      i18n: {
+        en: 'Halloween',
+        vi: 'Halloween',
+      },
+    },
+  },
+  CATS: {
+    name: 'cats',
+    metadata: {
+      i18n: {
+        en: 'Cats',
+        vi: 'Mèo',
+      },
+    },
+  },
+  DOGS: {
+    name: 'dogs',
+    metadata: {
+      i18n: {
+        en: 'Dogs',
+        vi: 'Chó',
+      },
+    },
+  },
+  OTHER_ANIMALS: {
+    name: 'other_animals',
+    metadata: {
+      i18n: {
+        en: 'Other Animals',
+        vi: 'Động vật khác',
+      },
+    },
+  },
+  ANIMAL_ACCESSORIES: {
+    name: 'animal_accessories',
+    metadata: {
+      i18n: {
+        en: 'Animal Accessories',
+        vi: 'Phụ kiện động vật',
+      },
+    },
+  },
+  BAGS: {
+    name: 'bags',
+    metadata: {
+      i18n: {
+        en: 'Bags',
+        vi: 'Túi',
+      },
+    },
+  },
+  TECH: {
+    name: 'tech',
+    metadata: {
+      i18n: {
+        en: 'Tech',
+        vi: 'Công nghệ',
+      },
+    },
+  },
+  MONEY_AND_ID: {
+    name: 'money_and_id',
+    metadata: {
+      i18n: {
+        en: 'Money and ID',
+        vi: 'Tiền và ID',
+      },
+    },
+  },
+  BEAUTY_FASHION_AND_TATTOOS: {
+    name: 'beauty_fashion_and_tattoos',
+    metadata: {
+      i18n: {
+        en: 'Beauty Fashion and Tattoos',
+        vi: 'Thời trang làm đẹp và hình xăm',
+      },
+    },
+  },
+  HEALTH_AND_DISABILITY: {
+    name: 'health_and_disability',
+    metadata: {
+      i18n: {
+        en: 'Health and Disability',
+        vi: 'Sức khỏe và khuyết tật',
+      },
+    },
+  },
+  LONG_BEARDS: {
+    name: 'long_beards',
+    metadata: {
+      i18n: {
+        en: 'Long Beards',
+        vi: 'Râu dài',
+      },
+    },
+  },
+  GARDEN: {
+    name: 'garden',
+    metadata: {
+      i18n: {
+        en: 'Garden',
+        vi: 'Vườn',
+      },
+    },
+  },
+  POSTERS: {
+    name: 'posters',
+    metadata: {
+      i18n: {
+        en: 'Posters',
+        vi: 'Áp phích',
+      },
+    },
+  },
+  OTHER_HOME: {
+    name: 'other_home',
+    metadata: {
+      i18n: {
+        en: 'Other Home',
+        vi: 'Nhà khác',
+      },
+    },
+  },
+  SCHOOL: {
+    name: 'school',
+    metadata: {
+      i18n: {
+        en: 'School',
+        vi: 'Trường học',
+      },
+    },
+  },
+  TOOLS: {
+    name: 'tools',
+    metadata: {
+      i18n: {
+        en: 'Tools',
+        vi: 'Công cụ',
+      },
+    },
+  },
+  MEDICAL: {
+    name: 'medical',
+    metadata: {
+      i18n: {
+        en: 'Medical',
+        vi: 'Y tế',
+      },
+    },
+  },
+  OTHER_WORK: {
+    name: 'other_work',
+    metadata: {
+      i18n: {
+        en: 'Other Work',
+        vi: 'Công việc khác',
+      },
+    },
+  },
+  GAMING_AND_TECH: {
+    name: 'gaming_and_tech',
+    metadata: {
+      i18n: {
+        en: 'Gaming and Tech',
+        vi: 'Chơi game và công nghệ',
+      },
+    },
+  },
+  SPORTS: {
+    name: 'sports',
+    metadata: {
+      i18n: {
+        en: 'Sports',
+        vi: 'Thể thao',
+      },
+    },
+  },
+  TOYS_GAMES_AND_BLOCKS: {
+    name: 'toys_games_and_blocks',
+    metadata: {
+      i18n: {
+        en: 'Toys Games and Blocks',
+        vi: 'Đồ chơi trò chơi và khối',
+      },
+    },
+  },
+  MUSIC: {
+    name: 'music',
+    metadata: {
+      i18n: {
+        en: 'Music',
+        vi: 'Âm nhạc',
+      },
+    },
+  },
+  OTHER_HOBBIES: {
+    name: 'other_hobbies',
+    metadata: {
+      i18n: {
+        en: 'Other Hobbies',
+        vi: 'Sở thích khác',
+      },
+    },
+  },
+  SCIFI: {
+    name: 'scifi',
+    metadata: {
+      i18n: {
+        en: 'SciFi',
+        vi: 'Khoa học viễn tưởng',
+      },
+    },
+  },
+  FANTASY: {
+    name: 'fantasy',
+    metadata: {
+      i18n: {
+        en: 'Fantasy',
+        vi: 'Fantasy',
+      },
+    },
+  },
+  MAGIC: {
+    name: 'magic',
+    metadata: {
+      i18n: {
+        en: 'Magic',
+        vi: 'Ma thuật',
+      },
+    },
+  },
+  RETRO_MUSIC_AND_TECH: {
+    name: 'retro_music_and_tech',
+    metadata: {
+      i18n: {
+        en: 'Retro Music and Tech',
+        vi: 'Nhạc và công nghệ retro',
+      },
+    },
+  },
+  OTHER_RETRO: {
+    name: 'other_retro',
+    metadata: {
+      i18n: {
+        en: 'Other Retro',
+        vi: 'Retro khác',
+      },
+    },
+  },
+  ANCIENT: {
+    name: 'ancient',
+    metadata: {
+      i18n: {
+        en: 'Ancient',
+        vi: 'Cổ đại',
+      },
+    },
+  },
+  SWORDS_AND_KNIVES: {
+    name: 'swords_and_knives',
+    metadata: {
+      i18n: {
+        en: 'Swords and Knives',
+        vi: 'Kiếm và dao',
+      },
+    },
+  },
+  GUNS: {
+    name: 'guns',
+    metadata: {
+      i18n: {
+        en: 'Guns',
+        vi: 'Súng',
+      },
+    },
+  },
+  OTHER_WEAPONS: {
+    name: 'other_weapons',
+    metadata: {
+      i18n: {
+        en: 'Other Weapons',
+        vi: 'Vũ khí khác',
+      },
+    },
+  },
+  SHIELDS_AND_HELMETS: {
+    name: 'shields_and_helmets',
+    metadata: {
+      i18n: {
+        en: 'Shields and Helmets',
+        vi: 'Khiên và mũ bảo hiểm',
+      },
+    },
+  },
+  STYLE: {
+    name: 'style',
+    metadata: {
+      i18n: {
+        en: 'Style',
+        vi: 'Phong cách',
+      },
+    },
+  },
+  HAIR_COLOUR: {
+    name: 'hair_colour',
+    metadata: {
+      i18n: {
+        en: 'Hair Colour',
+        vi: 'Màu tóc',
+      },
+    },
+  },
+  HATS: {
+    name: 'hats',
+    metadata: {
+      i18n: {
+        en: 'Hats',
+        vi: 'Mũ',
+      },
+    },
+  },
+  STANDARD: {
+    name: 'standard',
+    metadata: {
+      i18n: {
+        en: 'Standard',
+        vi: 'Tiêu chuẩn',
+      },
+    },
+  },
+  GLASSES: {
+    name: 'glasses',
+    metadata: {
+      i18n: {
+        en: 'Glasses',
+        vi: 'Kính',
+      },
+    },
+  },
+  FACIAL_HAIR: {
+    name: 'facial_hair',
+    metadata: {
+      i18n: {
+        en: 'Facial Hair',
+        vi: 'Râu mặt',
+      },
+    },
+  },
+  FEMININE: {
+    name: 'feminine',
+    metadata: {
+      i18n: {
+        en: 'Feminine',
+        vi: 'Nữ tính',
+      },
+    },
+  },
+  NOVELTY: {
+    name: 'novelty',
+    metadata: {
+      i18n: {
+        en: 'Novelty',
+        vi: 'Mới lạ',
+      },
+    },
+  },
+  CASUAL: {
+    name: 'casual',
+    metadata: {
+      i18n: {
+        en: 'Casual',
+        vi: 'Thường ngày',
+      },
+    },
+  },
+  FORMAL: {
+    name: 'formal',
+    metadata: {
+      i18n: {
+        en: 'Formal',
+        vi: 'Trang trọng',
+      },
+    },
+  },
+  ROMANTIC: {
+    name: 'romantic',
+    metadata: {
+      i18n: {
+        en: 'Romantic',
+        vi: 'Lãng mạn',
+      },
+    },
+  },
+  JOBS: {
+    name: 'jobs',
+    metadata: {
+      i18n: {
+        en: 'Jobs',
+        vi: 'Công việc',
+      },
+    },
+  },
+  SPORTS_AND_HOBBIES: {
+    name: 'sports_and_hobbies',
+    metadata: {
+      i18n: {
+        en: 'Sports and Hobbies',
+        vi: 'Thể thao và sở thích',
+      },
+    },
+  },
+  MESSAGE_AND_GRAPHICS: {
+    name: 'message_and_graphics',
+    metadata: {
+      i18n: {
+        en: 'Message and Graphics',
+        vi: 'Tin nhắn và đồ họa',
+      },
+    },
+  },
+  RETRO_AND_ALT: {
+    name: 'retro_and_alt',
+    metadata: {
+      i18n: {
+        en: 'Retro and Alt',
+        vi: 'Retro và Alt',
+      },
+    },
+  },
+  SCHOOL_AND_UNI: {
+    name: 'school_and_uni',
+    metadata: {
+      i18n: {
+        en: 'School and Uni',
+        vi: 'Trường học và đại học',
+      },
+    },
+  },
+  OCCASIONS: {
+    name: 'occasions',
+    metadata: {
+      i18n: {
+        en: 'Occasions',
+        vi: 'Dịp',
+      },
+    },
+  },
+  COLOUR: {
+    name: 'colour',
+    metadata: {
+      i18n: {
+        en: 'Colour',
+        vi: 'Màu sắc',
+      },
+    },
+  },
+  SIZE: {
+    name: 'size',
+    metadata: {
+      i18n: {
+        en: 'Size',
+        vi: 'Kích thước',
+      },
+    },
+  },
+  FOOD_AND_DRINK: {
+    name: 'food_and_drink',
+    metadata: {
+      i18n: {
+        en: 'Food and Drink',
+        vi: 'Thức ăn và đồ uống',
+      },
+    },
+  },
+  BABIES: {
+    name: 'babies',
+    metadata: {
+      i18n: {
+        en: 'Babies',
+        vi: 'Em bé',
+      },
+    },
+  },
+  ANIMALS: {
+    name: 'animals',
+    metadata: {
+      i18n: {
+        en: 'Animals',
+        vi: 'Động vật',
+      },
+    },
+  },
+  DAILY_USE: {
+    name: 'daily_use',
+    metadata: {
+      i18n: {
+        en: 'Daily Use',
+        vi: 'Sử dụng hàng ngày',
+      },
+    },
+  },
+  HOME_AND_GARDEN: {
+    name: 'home_and_garden',
+    metadata: {
+      i18n: {
+        en: 'Home and Garden',
+        vi: 'Nhà và vườn',
+      },
+    },
+  },
+  WORK_AND_SCHOOL: {
+    name: 'work_and_school',
+    metadata: {
+      i18n: {
+        en: 'Work and School',
+        vi: 'Công việc và trường học',
+      },
+    },
+  },
+  HOBBIES_AND_ACTIVITIES: {
+    name: 'hobbies_and_activities',
+    metadata: {
+      i18n: {
+        en: 'Hobbies and Activities',
+        vi: 'Sở thích và hoạt động',
+      },
+    },
+  },
+  SCIFI_AND_FANTASY: {
+    name: 'scifi_and_fantasy',
+    metadata: {
+      i18n: {
+        en: 'SciFi and Fantasy',
+        vi: 'Khoa học viễn tưởng và Fantasy',
+      },
+    },
+  },
+  RETRO_AND_ANCIENT: {
+    name: 'retro_and_ancient',
+    metadata: {
+      i18n: {
+        en: 'Retro and Ancient',
+        vi: 'Retro và cổ đại',
+      },
+    },
+  },
+  WEAPONS: {
+    name: 'weapons',
+    metadata: {
+      i18n: {
+        en: 'Weapons',
+        vi: 'Vũ khí',
+      },
+    },
+  },
+  FLAGS_AND_CAPES: {
+    name: 'flags_and_capes',
+    metadata: {
+      i18n: {
+        en: 'Flags and Capes',
+        vi: 'Cờ và áo choàng',
+      },
+    },
+  },
+};
 
-export const DEFAULT_APPEARANCES: AppearanceSeed[] = [
+export const ITEM_CATEGORIES = {
+  HATS_AND_HAIR: {
+    name: 'hats_and_hair',
+    metadata: {
+      i18n: {
+        en: 'Hats and Hair',
+        vi: 'Mũ và Tóc',
+      },
+    },
+  },
+  HEADS: {
+    name: 'heads',
+    metadata: {
+      i18n: {
+        en: 'Heads',
+        vi: 'Đầu',
+      },
+    },
+  },
+  BODIES: {
+    name: 'bodies',
+    metadata: {
+      i18n: {
+        en: 'Bodies',
+        vi: 'Thân',
+      },
+    },
+  },
+  LEGS: {
+    name: 'legs',
+    metadata: {
+      i18n: {
+        en: 'Legs',
+        vi: 'Chân',
+      },
+    },
+  },
+  EXTRA_ACCESSORIES: {
+    name: 'extra_accessories',
+    metadata: {
+      i18n: {
+        en: 'Extra Accessories',
+        vi: 'Phụ kiện thêm',
+      },
+    },
+  },
+};
+
+export const DEFAULT_ITEMS: ItemSeed[] = [
   {
     name: 'Dark Brown Tousled',
-    type: APPEARANCE_TYPES.HATS_AND_HAIR,
-    categoryName: APPEARANCE_CATEGORIES.STYLE,
-    image: [{ url: 'hat_and_hair1.png' }],
-    tag: [APPEARANCE_TAGS.SHORT],
+    type: ITEM_TYPES.ITEM,
+    categoryName: ITEM_CATEGORIES.HATS_AND_HAIR.name,
+    image: { url: 'hat_and_hair1.png' },
+    tag: [ITEM_TAGS.SHORT.name],
+    metadata: {
+      i18n: {
+        en: 'Dark Brown Tousled',
+        vi: 'Tóc nâu sẫm rối',
+      },
+    },
   },
   {
     name: 'Cheesy Smile',
-    type: APPEARANCE_TYPES.HEADS,
-    categoryName: APPEARANCE_CATEGORIES.STANDARD,
-    image: [{ url: 'head1.png' }],
+    type: ITEM_TYPES.ITEM,
+    categoryName: ITEM_CATEGORIES.HATS_AND_HAIR.name,
+    image: { url: 'head1.png' },
+    tag: [],
+    metadata: {
+      i18n: {
+        en: 'Cheesy Smile',
+        vi: 'Nụ cười khoe răng',
+      },
+    },
   },
   {
     name: 'Hoodie',
-    type: APPEARANCE_TYPES.BODIES,
-    categoryName: APPEARANCE_CATEGORIES.CASUAL,
-    image: [{ url: 'body1.png' }],
-    tag: [APPEARANCE_TAGS.HOODIES_AND_JUMPERS],
+    type: ITEM_TYPES.ITEM,
+    categoryName: ITEM_CATEGORIES.BODIES.name,
+    image: { url: 'body1.png' },
+    tag: [ITEM_TAGS.HOODIES_AND_JUMPERS.name, ITEM_TAGS.CASUAL.name],
+    metadata: {
+      i18n: {
+        en: 'Hoodie',
+        vi: 'Áo hoodie',
+      },
+    },
   },
   {
     name: 'Navy Jeans',
-    type: APPEARANCE_TYPES.LEGS,
-    categoryName: APPEARANCE_CATEGORIES.STYLE,
-    image: [{ url: 'legs1.png' }],
-    tag: [APPEARANCE_TAGS.JEANS_AND_CASUAL],
+    type: ITEM_TYPES.ITEM,
+    categoryName: ITEM_CATEGORIES.LEGS.name,
+    image: { url: 'legs1.png' },
+    tag: [ITEM_TAGS.JEANS_AND_CASUAL.name, ITEM_TAGS.STYLE.name],
+    metadata: {
+      i18n: {
+        en: 'Navy Jeans',
+        vi: 'Quần jeans xanh đậm',
+      },
+    },
   },
-];
-
-export enum EXTRA_ACCESSORY_TAGS {
-  FOOD = 'food',
-  DRINK = 'drink',
-  KITCHEN = 'kitchen',
-  BIRTHDAY = 'birthday',
-  MOTHER_AND_FATHER_DAY = 'mother_and_father_day',
-  WEDDING = 'wedding',
-  NEW_BABY = 'new_baby',
-  HALLOWEEN = 'halloween',
-  FESTIVE = 'festive',
-  OTHER_OCCASIONS = 'other_occasions',
-  CATS = 'cats',
-  DOGS = 'dogs',
-  OTHER_ANIMALS = 'other_animals',
-  ANIMAL_ACCESSORIES = 'animal_accessories',
-  BAGS = 'bags',
-  TECH = 'tech',
-  MONEY_AND_ID = 'money_and_id',
-  BEAUTY_FASHION_AND_TATTOOS = 'beauty_fashion_and_tattoos',
-  HEALTH_AND_DISABILITY = 'health_and_disability',
-  LONG_BEARDS = 'long_beards',
-  GARDEN = 'garden',
-  POSTERS = 'posters',
-  OTHER_HOME = 'other_home',
-  SCHOOL = 'school',
-  TOOLS = 'tools',
-  MEDICAL = 'medical',
-  OTHER_WORK = 'other_work',
-  GAMING_AND_TECH = 'gaming_and_tech',
-  SPORTS = 'sports',
-  TOYS_GAMES_AND_BLOCKS = 'toys_games_and_blocks',
-  MUSIC = 'music',
-  OTHER_HOBBIES = 'other_hobbies',
-  SCIFI = 'scifi',
-  FANTASY = 'fantasy',
-  MAGIC = 'magic',
-  RETRO_MUSIC_AND_TECH = 'retro_music_and_tech',
-  OTHER_RETRO = 'other_retro',
-  ANCIENT = 'ancient',
-  SWORDS_AND_KNIVES = 'swords_and_knives',
-  GUNS = 'guns',
-  OTHER_WEAPONS = 'other_weapons',
-  SHIELDS_AND_HELMETS = 'shields_and_helmets',
-}
-
-export enum EXTRA_ACCESSORY_CATEGORIES {
-  FOOD_AND_DRINK = 'food_and_drink',
-  ROMANTIC = 'romantic',
-  OCCASIONS = 'occasions',
-  BABIES = 'babies',
-  ANIMALS = 'animals',
-  DAILY_USE = 'daily_use',
-  HOME_AND_GARDEN = 'home_and_garden',
-  WORK_AND_SCHOOL = 'work_and_school',
-  HOBBIES_AND_ACTIVITIES = 'hobbies_and_activities',
-  SCIFI_AND_FANTASY = 'scifi_and_fantasy',
-  RETRO_AND_ANCIENT = 'retro_and_ancient',
-  WEAPONS = 'weapons',
-  FLAGS_AND_CAPES = 'flags_and_capes',
-}
-
-export const DEFAULT_EXTRA_ACCESSORIES: ExtraAccessorySeed[] = [
   {
     name: 'Lego Croissant',
-    categoryName: EXTRA_ACCESSORY_CATEGORIES.FOOD_AND_DRINK,
-    image: [{ url: 'extra1.png' }],
-    tag: [EXTRA_ACCESSORY_TAGS.FOOD],
+    type: ITEM_TYPES.ITEM,
+    categoryName: ITEM_CATEGORIES.EXTRA_ACCESSORIES.name,
+    image: { url: 'extra1.png' },
+    tag: [ITEM_TAGS.FOOD.name],
+    metadata: {
+      i18n: {
+        en: 'Lego Croissant',
+        vi: 'Bánh sừng bò Lego',
+      },
+    },
   },
   {
     name: 'Tumbler Drinking Cup',
-    categoryName: EXTRA_ACCESSORY_CATEGORIES.FOOD_AND_DRINK,
-    image: [{ url: 'extra2.png' }],
-    tag: [EXTRA_ACCESSORY_TAGS.DRINK],
+    type: ITEM_TYPES.ITEM,
+    categoryName: ITEM_CATEGORIES.EXTRA_ACCESSORIES.name,
+    image: { url: 'extra2.png' },
+    tag: [ITEM_TAGS.DRINK.name, ITEM_TAGS.FOOD_AND_DRINK.name],
+    metadata: {
+      i18n: {
+        en: 'Tumbler Drinking Cup',
+        vi: 'Cốc nước mang đi',
+      },
+    },
   },
   {
     name: 'Lego Machete',
-    categoryName: EXTRA_ACCESSORY_CATEGORIES.WEAPONS,
-    image: [{ url: 'extra3.png' }],
-    tag: [EXTRA_ACCESSORY_TAGS.SWORDS_AND_KNIVES],
+    type: ITEM_TYPES.ITEM,
+    categoryName: ITEM_CATEGORIES.EXTRA_ACCESSORIES.name,
+    image: { url: 'extra3.png' },
+    tag: [ITEM_TAGS.SWORDS_AND_KNIVES.name, ITEM_TAGS.WEAPONS.name],
+    metadata: {
+      i18n: {
+        en: 'Lego Machete',
+        vi: 'Dao rựa Lego',
+      },
+    },
   },
   {
     name: 'Lego Sci Fi Gun',
-    categoryName: EXTRA_ACCESSORY_CATEGORIES.WEAPONS,
-    image: [{ url: 'extra4.png' }],
-    tag: [EXTRA_ACCESSORY_TAGS.GUNS],
+    type: ITEM_TYPES.ITEM,
+    categoryName: ITEM_CATEGORIES.EXTRA_ACCESSORIES.name,
+    image: { url: 'extra4.png' },
+    tag: [ITEM_TAGS.GUNS.name, ITEM_TAGS.WEAPONS.name],
+    metadata: {
+      i18n: {
+        en: 'Lego Sci Fi Gun',
+        vi: 'Súng viễn tưởng Lego',
+      },
+    },
   },
   {
     name: 'Lego Laptop',
-    categoryName: EXTRA_ACCESSORY_CATEGORIES.WORK_AND_SCHOOL,
-    image: [{ url: 'extra5.png' }],
-    tag: [EXTRA_ACCESSORY_TAGS.SCHOOL],
+    type: ITEM_TYPES.ITEM,
+    categoryName: ITEM_CATEGORIES.EXTRA_ACCESSORIES.name,
+    image: { url: 'extra5.png' },
+    tag: [ITEM_TAGS.SCHOOL.name, ITEM_TAGS.WORK_AND_SCHOOL.name],
+    metadata: {
+      i18n: {
+        en: 'Lego Laptop',
+        vi: 'Laptop Lego',
+      },
+    },
   },
 ];
 

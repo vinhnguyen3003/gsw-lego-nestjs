@@ -9,8 +9,8 @@ import {
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 
-import { AppearanceDocument } from '@modules/appearance/appearance.model';
-import { AppearanceService } from '@modules/appearance/appearance.service';
+import { ItemDocument } from '@modules/item/item.model';
+import { ItemService } from '@modules/item/item.service';
 
 import {
   APP_ACTION,
@@ -41,15 +41,15 @@ export class CharacterService extends BaseCRUDService {
     @Inject(INJECTION_TOKEN.AUDIT_SERVICE)
     protected auditService: AuditService,
 
-    protected appearanceService: AppearanceService,
+    protected itemService: ItemService,
   ) {
     super(model);
   }
 
-  public async populateAppearanceData(metadata: CharacterMetadata) {
+  public async populateItemData(metadata: CharacterMetadata) {
     if (!metadata) return [];
 
-    const appearanceIds = [
+    const itemIds = [
       metadata.skinId,
       metadata.headId,
       metadata.legsId,
@@ -58,32 +58,32 @@ export class CharacterService extends BaseCRUDService {
       metadata.extraAccessoryId,
     ].filter(Boolean);
 
-    if (appearanceIds.length === 0) return [];
+    if (itemIds.length === 0) return [];
 
-    const appearances: AppearanceDocument[] =
-      await this.appearanceService.getAll(
-        {
-          _id: { $in: appearanceIds },
+    const items: ItemDocument[] = await this.itemService.getAll(
+      {
+        _id: { $in: itemIds },
+      },
+      {
+        select: {
+          id: 1,
+          name: 1,
+          image: 1,
+          type: 1,
+          metadata: 1,
         },
-        {
-          select: {
-            id: 1,
-            name: 1,
-            image: 1,
-            type: 1,
-          },
-        },
-      );
+      },
+    );
 
-    const appearanceMap = new Map(appearances.map((app) => [app.id, app]));
+    const itemMap = new Map(items.map((app) => [app.id, app]));
 
     return [
-      appearanceMap.get(metadata.skinId),
-      appearanceMap.get(metadata.headId),
-      appearanceMap.get(metadata.legsId),
-      appearanceMap.get(metadata.hatAndHairId),
-      appearanceMap.get(metadata.bodyId),
-      appearanceMap.get(metadata.extraAccessoryId),
+      itemMap.get(metadata.skinId),
+      itemMap.get(metadata.headId),
+      itemMap.get(metadata.legsId),
+      itemMap.get(metadata.hatAndHairId),
+      itemMap.get(metadata.bodyId),
+      itemMap.get(metadata.extraAccessoryId),
     ].filter(Boolean);
   }
 
@@ -182,7 +182,7 @@ export class CharacterService extends BaseCRUDService {
         return generateForbiddenResult('permission denied');
       }
 
-      await this.deleteById(characterId);
+      await this.forceDeleteById(characterId);
 
       return {
         success: true,
@@ -223,15 +223,13 @@ export class CharacterService extends BaseCRUDService {
         return generateForbiddenResult('permission denied');
       }
 
-      const appearances = await this.populateAppearanceData(
-        existingCharacter.metadata,
-      );
+      const items = await this.populateItemData(existingCharacter.metadata);
 
       return {
         success: true,
         data: {
           ...existingCharacter.toObject(),
-          appearances,
+          items,
         },
       };
     } catch (error) {

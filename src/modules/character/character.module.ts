@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 
-import { AppearanceModule } from '@modules/appearance/appearance.module';
+import { ItemModule } from '@modules/item/item.module';
 import { UserModule } from '@modules/user/user.module';
 
 import { CharacterController } from './character.controller';
@@ -17,7 +17,7 @@ import { CharacterService } from './character.service';
       },
     ]),
     UserModule,
-    AppearanceModule,
+    ItemModule,
   ],
   providers: [CharacterService],
   exports: [CharacterService],

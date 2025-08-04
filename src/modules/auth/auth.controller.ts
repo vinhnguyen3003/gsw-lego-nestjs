@@ -16,14 +16,12 @@ import {
   ENV_KEY,
   ERR_CODE,
   GATEWAYS_ACCOUNT,
-  MAX_SEND_EMAIL_RECORDS_PER_MINUTE,
   URL_PREFIX,
 } from '@shared/constants';
 import { LogId } from '@shared/decorators/logging';
 import { RequestUser } from '@shared/decorators/request-user';
 import { AuthGuard } from '@shared/guards/auth.guard';
 import { UseCallQueue } from '@shared/interceptors/call-queue.interceptor';
-import { ApplyRateLimiting } from '@shared/interceptors/rate-limiting.interceptor';
 import { UserAuthProfile } from '@shared/types';
 import {
   generateBadRequestResult,
@@ -149,7 +147,7 @@ export class AuthController {
   }
 
   @Post('forgot-password')
-  @ApplyRateLimiting(MAX_SEND_EMAIL_RECORDS_PER_MINUTE)
+  // @ApplyRateLimiting(MAX_SEND_EMAIL_RECORDS_PER_MINUTE)
   @ApiOperation({ summary: 'user forgot password' })
   public async forgotPassword(
     @LogId() logId: string,
@@ -170,7 +168,7 @@ export class AuthController {
   }
 
   @Post('change-password')
-  @ApplyRateLimiting(5)
+  // @ApplyRateLimiting(5)
   @UseGuards(AuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'user change password' })
@@ -210,7 +208,7 @@ export class AuthController {
   }
 
   @Post('resend-email')
-  @ApplyRateLimiting(MAX_SEND_EMAIL_RECORDS_PER_MINUTE)
+  // @ApplyRateLimiting(MAX_SEND_EMAIL_RECORDS_PER_MINUTE)
   @ApiOperation({ summary: 'resend email' })
   public async resendEmail(@Body() dto: ResendEmailDTO): Promise<HttpResponse> {
     const user: UserDocument = await this.userService.getOne({
@@ -260,7 +258,7 @@ export class AuthController {
   }
 
   @Post('verify-email')
-  @ApplyRateLimiting(1)
+  // @ApplyRateLimiting(1)
   @ApiOperation({ summary: 'verify email' })
   public async verifyAccount(
     @Body() dto: verifyAccountDTO,
