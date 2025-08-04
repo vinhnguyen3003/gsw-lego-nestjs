@@ -1,10 +1,6 @@
 import { Request } from 'express';
 
-import {
-  APPEARANCE_CATEGORIES,
-  APPEARANCE_TYPES,
-  EXTRA_ACCESSORY_CATEGORIES,
-} from './constants';
+import { ITEM_TYPES } from './constants';
 
 export interface UserAuthProfile {
   id: string;
@@ -40,27 +36,11 @@ export interface AppRequest extends Request {
   partner: any;
 }
 
-export interface AppearanceSeed {
+export interface ItemSeed {
   name: string;
-  type: (typeof APPEARANCE_TYPES)[keyof typeof APPEARANCE_TYPES];
-  categoryName: (typeof APPEARANCE_CATEGORIES)[keyof typeof APPEARANCE_CATEGORIES];
-  image: { url: string }[];
-  tag?: string[];
-  metadata?: Record<string, any>;
-}
-
-export interface ExtraAccessorySeed {
-  name: string;
-  categoryName: (typeof EXTRA_ACCESSORY_CATEGORIES)[keyof typeof EXTRA_ACCESSORY_CATEGORIES];
-  image: { url: string }[];
-  tag?: string[];
-  metadata?: Record<string, any>;
-}
-
-export interface ExtraAccessorySeed {
-  name: string;
-  categoryName: (typeof EXTRA_ACCESSORY_CATEGORIES)[keyof typeof EXTRA_ACCESSORY_CATEGORIES];
-  image: { url: string }[];
+  type: (typeof ITEM_TYPES)[keyof typeof ITEM_TYPES];
+  categoryName: string;
+  image: { url: string };
   tag?: string[];
   metadata?: Record<string, any>;
 }

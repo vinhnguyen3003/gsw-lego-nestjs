@@ -1,19 +1,21 @@
-import { Transform, Type } from 'class-transformer';
+import { Transform } from 'class-transformer';
 import {
   IsAlphanumeric,
   IsArray,
   IsEnum,
+  IsIn,
   IsOptional,
-  IsString,
 } from 'class-validator';
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { APPEARANCE_TAGS, APPEARANCE_TYPES } from '@shared/constants';
+import { ITEM_TAGS, ITEM_TYPES } from '@shared/constants';
 import { TrimAndLowercase } from '@shared/decorators/sanitize-input';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
 
-export class PaginateAppearancesDTO extends PaginatedDateTimeDTO {
+const VALID_TAG_NAMES = Object.values(ITEM_TAGS).map((tag) => tag.name);
+
+export class PaginateItemsDTO extends PaginatedDateTimeDTO {
   protected parseFilters(): void {
     super.parseFilters();
 
@@ -35,27 +37,26 @@ export class PaginateAppearancesDTO extends PaginatedDateTimeDTO {
   }
 
   @ApiProperty({
-    description: 'The type of appearance',
-    enum: APPEARANCE_TYPES,
+    description: 'The type of item',
+    enum: ITEM_TYPES,
   })
-  @IsEnum(APPEARANCE_TYPES)
-  type: APPEARANCE_TYPES;
+  @IsEnum(ITEM_TYPES)
+  type: ITEM_TYPES;
 
   @ApiPropertyOptional({
-    description: 'The category id of the appearance',
+    description: 'The category id of the item',
   })
   @IsOptional()
   @IsAlphanumeric()
   categoryId: string;
 
   @ApiPropertyOptional({
-    description: 'The tags of the appearance',
-    enum: APPEARANCE_TAGS,
+    description: 'The tags of the item',
   })
   @IsOptional()
   @IsArray()
   @Transform(({ value }) => value.split(','))
-  @IsEnum(APPEARANCE_TAGS, { each: true })
+  @IsIn(VALID_TAG_NAMES, { each: true })
   @TrimAndLowercase({ each: true })
-  tags: APPEARANCE_TAGS[];
+  tags: string[];
 }
