@@ -1251,8 +1251,8 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
     type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.HATS_AND_HAIR.name,
     image: {
-      thumbnail: `${imageURL}/hats-and-hair/362426_0_thumbnail.png`,
-      display: `${imageURL}/hats-and-hair/362426_0.png`,
+      thumbnail: '/hats-and-hair/362426_0_thumbnail.png',
+      display: '/hats-and-hair/362426_0.png',
     },
     tag: [ITEM_TAGS.SHORT.name],
     metadata: {
@@ -1267,8 +1267,8 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
     type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.HATS_AND_HAIR.name,
     image: {
-      thumbnail: `${imageURL}/hats-and-hair/383321_0_thumbnail.png`,
-      display: `${imageURL}/hats-and-hair/383321_0.png`,
+      thumbnail: '/hats-and-hair/383321_0_thumbnail.png',
+      display: '/hats-and-hair/383321_0.png',
     },
     tag: [],
     metadata: {
@@ -1283,8 +1283,8 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
     type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.BODIES.name,
     image: {
-      thumbnail: `${imageURL}/torsos/4275461_0_thumbnail.png`,
-      display: `${imageURL}/torsos/4275461_0.png`,
+      thumbnail: '/torsos/4275461_0_thumbnail.png',
+      display: '/torsos/4275461_0.png',
     },
     tag: [ITEM_TAGS.HOODIES_AND_JUMPERS.name, ITEM_TAGS.CASUAL.name],
     metadata: {
@@ -1299,8 +1299,8 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
     type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.LEGS.name,
     image: {
-      thumbnail: `${imageURL}/torsos/4275815_0_thumbnail.png`,
-      display: `${imageURL}/torsos/4275815_0.png`,
+      thumbnail: '/torsos/4275815_0_thumbnail.png',
+      display: '/torsos/4275815_0.png',
     },
     tag: [ITEM_TAGS.JEANS_AND_CASUAL.name, ITEM_TAGS.STYLE.name],
     metadata: {
@@ -1315,8 +1315,8 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
     type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.EXTRA_ACCESSORIES.name,
     image: {
-      thumbnail: `${imageURL}/extras/383526_0_thumbnail.png`,
-      display: `${imageURL}/extras/383526_0.png`,
+      thumbnail: '/extras/383526_0_thumbnail.png',
+      display: '/extras/383526_0.png',
     },
     tag: [ITEM_TAGS.FOOD.name],
     metadata: {
@@ -1331,8 +1331,8 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
     type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.EXTRA_ACCESSORIES.name,
     image: {
-      thumbnail: `${imageURL}/heads/9336_0_thumbnail.png`,
-      display: `${imageURL}/heads/9336_0.png`,
+      thumbnail: '/heads/9336_0_thumbnail.png',
+      display: '/heads/9336_0.png',
     },
     tag: [ITEM_TAGS.DRINK.name, ITEM_TAGS.FOOD_AND_DRINK.name],
     metadata: {
@@ -1347,8 +1347,8 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
     type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.EXTRA_ACCESSORIES.name,
     image: {
-      thumbnail: `${imageURL}/heads/4261301_0_thumbnail.png`,
-      display: `${imageURL}/heads/4261301_0.png`,
+      thumbnail: '/heads/4261301_0_thumbnail.png',
+      display: '/heads/4261301_0.png',
     },
     tag: [ITEM_TAGS.SWORDS_AND_KNIVES.name, ITEM_TAGS.WEAPONS.name],
     metadata: {
@@ -1363,8 +1363,8 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
     type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.EXTRA_ACCESSORIES.name,
     image: {
-      thumbnail: `${imageURL}/extras/400626_0_thumbnail.png`,
-      display: `${imageURL}/extras/400626_0.png`,
+      thumbnail: '/extras/400626_0_thumbnail.png',
+      display: '/extras/400626_0.png',
     },
     tag: [ITEM_TAGS.GUNS.name, ITEM_TAGS.WEAPONS.name],
     metadata: {
@@ -1379,8 +1379,8 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
     type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.EXTRA_ACCESSORIES.name,
     image: {
-      thumbnail: `${imageURL}/extras/389921_0_thumbnail.png`,
-      display: `${imageURL}/extras/389921_0.png`,
+      thumbnail: '/extras/389921_0_thumbnail.png',
+      display: '/extras/389921_0.png',
     },
     tag: [ITEM_TAGS.SCHOOL.name, ITEM_TAGS.WORK_AND_SCHOOL.name],
     metadata: {
