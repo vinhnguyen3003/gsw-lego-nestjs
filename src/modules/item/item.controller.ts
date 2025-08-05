@@ -19,7 +19,16 @@ export class ItemController {
   public async paginateItems(
     @Query() dto: PaginateItemsDTO,
   ): Promise<HttpResponse> {
+    let sortByLanguage = null;
+
+    if (dto.languageCode && dto.orderCode) {
+      sortByLanguage = {
+        [`metadata.i18n.${dto.languageCode}`]: dto.orderCode,
+      };
+    }
+
     const paginateResult = await this.itemService.paginate(dto, {
+      sort: sortByLanguage ?? {},
       select: {
         id: 1,
         name: 1,

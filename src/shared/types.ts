@@ -40,7 +40,7 @@ export interface ItemSeed {
   name: string;
   type: (typeof ITEM_TYPES)[keyof typeof ITEM_TYPES];
   categoryName: string;
-  image: { url: string };
+  image: { thumbnail: string; display: string };
   tag?: string[];
   metadata?: Record<string, any>;
 }
