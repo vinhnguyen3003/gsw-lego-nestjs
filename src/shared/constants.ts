@@ -1246,7 +1246,7 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
     name: 'Dark Brown Tousled',
     type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.HATS_AND_HAIR.name,
-    image: { url: 'hat_and_hair1.png' },
+    image: { thumbnail: 'hat_and_hair.png', display: 'test.png' },
     tag: [ITEM_TAGS.SHORT.name],
     metadata: {
       i18n: {
@@ -1259,7 +1259,7 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
     name: 'Cheesy Smile',
     type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.HATS_AND_HAIR.name,
-    image: { url: 'head1.png' },
+    image: { thumbnail: 'head.png', display: 'test.png' },
     tag: [],
     metadata: {
       i18n: {
@@ -1272,7 +1272,7 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
     name: 'Hoodie',
     type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.BODIES.name,
-    image: { url: 'body1.png' },
+    image: { thumbnail: 'body.png', display: 'test.png' },
     tag: [ITEM_TAGS.HOODIES_AND_JUMPERS.name, ITEM_TAGS.CASUAL.name],
     metadata: {
       i18n: {
@@ -1285,7 +1285,7 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
     name: 'Navy Jeans',
     type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.LEGS.name,
-    image: { url: 'legs1.png' },
+    image: { thumbnail: 'legs.png', display: 'test.png' },
     tag: [ITEM_TAGS.JEANS_AND_CASUAL.name, ITEM_TAGS.STYLE.name],
     metadata: {
       i18n: {
@@ -1298,7 +1298,7 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
     name: 'Lego Croissant',
     type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.EXTRA_ACCESSORIES.name,
-    image: { url: 'extra1.png' },
+    image: { thumbnail: 'extra_accessory_5.png', display: 'test.png' },
     tag: [ITEM_TAGS.FOOD.name],
     metadata: {
       i18n: {
@@ -1311,7 +1311,7 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
     name: 'Tumbler Drinking Cup',
     type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.EXTRA_ACCESSORIES.name,
-    image: { url: 'extra2.png' },
+    image: { thumbnail: 'extra_accessory_4.png', display: 'test.png' },
     tag: [ITEM_TAGS.DRINK.name, ITEM_TAGS.FOOD_AND_DRINK.name],
     metadata: {
       i18n: {
@@ -1324,7 +1324,7 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
     name: 'Lego Machete',
     type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.EXTRA_ACCESSORIES.name,
-    image: { url: 'extra3.png' },
+    image: { thumbnail: 'extra_accessory_3.png', display: 'test.png' },
     tag: [ITEM_TAGS.SWORDS_AND_KNIVES.name, ITEM_TAGS.WEAPONS.name],
     metadata: {
       i18n: {
@@ -1337,7 +1337,7 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
     name: 'Lego Sci Fi Gun',
     type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.EXTRA_ACCESSORIES.name,
-    image: { url: 'extra4.png' },
+    image: { thumbnail: 'extra_accessory_2.png', display: 'test.png' },
     tag: [ITEM_TAGS.GUNS.name, ITEM_TAGS.WEAPONS.name],
     metadata: {
       i18n: {
@@ -1350,7 +1350,7 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
     name: 'Lego Laptop',
     type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.EXTRA_ACCESSORIES.name,
-    image: { url: 'extra5.png' },
+    image: { thumbnail: 'extra_accessory_1.png', display: 'test.png' },
     tag: [ITEM_TAGS.SCHOOL.name, ITEM_TAGS.WORK_AND_SCHOOL.name],
     metadata: {
       i18n: {
@@ -1369,3 +1369,8 @@ export const createDefaultMetadata = (): CharacterMetadata => ({
   bodyId: null,
   extraAccessoryId: null,
 });
+
+export enum LANGUAGE_CODE {
+  EN = 'en',
+  VI = 'vi',
+}
