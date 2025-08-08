@@ -1,4 +1,4 @@
-import { HydratedDocument } from 'mongoose';
+import { HydratedDocument, SchemaTypes } from 'mongoose';
 
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
@@ -57,6 +57,11 @@ export class User {
     type: String,
   })
   country: string;
+
+  @Prop({
+    type: SchemaTypes.Mixed,
+  })
+  metadata: Record<string, any>;
 
   @Prop({
     type: String,

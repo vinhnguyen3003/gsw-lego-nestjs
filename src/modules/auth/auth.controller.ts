@@ -16,12 +16,16 @@ import {
   ENV_KEY,
   ERR_CODE,
   GATEWAYS_ACCOUNT,
+  MAX_SEND_EMAIL_RECORDS_PER_MINUTE,
+  SOCIAL_TYPE,
   URL_PREFIX,
 } from '@shared/constants';
 import { LogId } from '@shared/decorators/logging';
 import { RequestUser } from '@shared/decorators/request-user';
 import { AuthGuard } from '@shared/guards/auth.guard';
 import { UseCallQueue } from '@shared/interceptors/call-queue.interceptor';
+import { ApplyRateLimiting } from '@shared/interceptors/rate-limiting.interceptor';
+import { GoogleService } from '@shared/services/google.service';
 import { UserAuthProfile } from '@shared/types';
 import {
   generateBadRequestResult,
@@ -33,10 +37,11 @@ import { extractPublicUserInfo } from '@shared/utils/user';
 import {
   ChangePasswordDTO,
   ForgotPasswordDTO,
+  GoogleLoginDTO,
   LoginDTO,
   RegisterDTO,
   ResendEmailDTO,
-  verifyAccountDTO,
+  VerifyAccountDTO,
 } from './auth.dto';
 import { AuthService } from './auth.service';
 
@@ -49,6 +54,7 @@ export class AuthController {
     protected userService: UserService,
     protected configService: ConfigService,
     protected commGatewayService: CommGatewayService,
+    protected googleService: GoogleService,
   ) {}
 
   protected get verifyUrl(): string {
@@ -261,7 +267,7 @@ export class AuthController {
   // @ApplyRateLimiting(1)
   @ApiOperation({ summary: 'verify email' })
   public async verifyAccount(
-    @Body() dto: verifyAccountDTO,
+    @Body() dto: VerifyAccountDTO,
   ): Promise<HttpResponse> {
     const user = await this.userService.getOne({ token: dto.token });
 
@@ -284,13 +290,74 @@ export class AuthController {
       token: null,
     });
 
-    const access_token = await this.jwtService.signAsync({ id: user.id });
+    return {
+      success: true,
+      data: {
+        access_token: await this.jwtService.signAsync({ id: user.id }),
+        user: extractPublicUserInfo(user),
+      },
+    };
+  }
+
+  @Post('google/login')
+  @ApiOperation({ summary: 'login with google' })
+  public async loginGoogle(@Body() body: GoogleLoginDTO) {
+    const verifyResult = await this.googleService.verify(body.credential);
+
+    if (!verifyResult?.success)
+      return generateBadRequestResult(
+        'google invalid credential',
+        ERR_CODE.GOOGLE_INVALID_CREDENTIAL,
+      );
+
+    const { sub, family_name, email, given_name } = verifyResult.data;
+
+    let user = await this.userService.getOne({
+      metadata: {
+        socialType: SOCIAL_TYPE.GOOGLE,
+        socialId: sub,
+      },
+    });
+
+    if (!user) {
+      const foundUserByEmail = await this.userService.getOne({ email: email });
+
+      if (foundUserByEmail) {
+        return generateConflictResult(
+          'email already existed',
+          ERR_CODE.EMAIL_ALREADY_EXISTED,
+        );
+      }
+
+      const rd = Math.floor(Math.random() * 1e6)
+        .toString()
+        .padStart(6, '0');
+
+      const username =
+        email
+          .split('@')[0]
+          .toLowerCase()
+          .replace(/[^a-zA-Z0-9 ]/g, '_') + `_gg_${rd}`;
+
+      user = await this.userService.create({
+        metadata: {
+          socialType: SOCIAL_TYPE.GOOGLE,
+          socialId: sub,
+        },
+        username,
+        email,
+        token: 'null',
+        isVerified: true,
+        firstName: given_name,
+        lastName: family_name,
+      });
+    }
 
     return {
       success: true,
       data: {
-        access_token,
-        user: extractPublicUserInfo(user),
+        access_token: await this.jwtService.signAsync({ id: user.id }),
+        user,
       },
     };
   }
