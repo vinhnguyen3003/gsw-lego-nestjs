@@ -3,7 +3,7 @@ import {
   AuditService,
   ErrorLog,
   RedisService,
-  objectHelper,
+  scripts,
 } from 'mvc-common-toolkit';
 import {
   Observable,
@@ -32,11 +32,13 @@ import { Reflector } from '@nestjs/core';
 import {
   APP_ACTION,
   CALL_QUEUE_EXPIRATION_SECS,
+  CALL_QUEUE_SAFE_THRESHOLD,
   DEFAULT_MAX_CONCURRENT_CALL,
   ENV_KEY,
   HEADER_KEY,
   INJECTION_TOKEN,
   METADATA_KEY,
+  SPAM_BAN_EXPIRAION_SECS,
   USER_SPAM_LIMIT_BEFORE_BAN,
 } from '@shared/constants';
 
@@ -64,7 +66,7 @@ export class CallQueueInterceptor implements NestInterceptor {
   ): Promise<Observable<any>> {
     const appName = this.configService.get(
       ENV_KEY.SERVICE_NAME,
-      'lego_backend',
+      'lego-gsw-backend',
     );
     const httpReq: any = ctx.switchToHttp().getRequest();
     const logId = httpReq.headers[HEADER_KEY.LOG_ID];
@@ -81,9 +83,11 @@ export class CallQueueInterceptor implements NestInterceptor {
     const userId = user.id;
 
     const routeIdentifier = `${appName}:${userId}:${method}:${reqUrl}`;
-    const userBanCacheKey = `${appName}:user-spam-api-ban:${userId}`;
-    const isUserBanned = await this.cacheEngine.getNumber(userBanCacheKey);
-    if (isUserBanned > 0) {
+    const userSpamCountCacheKey = `${appName}:user-spam-api-ban:${userId}`;
+    const userSpamCount = await this.cacheEngine.getNumber(
+      userSpamCountCacheKey,
+    );
+    if (userSpamCount >= USER_SPAM_LIMIT_BEFORE_BAN) {
       this.logger.warn(
         `user ${user.id} is banned for excessive API calls. Path: ${routeIdentifier}`,
       );
@@ -97,11 +101,24 @@ export class CallQueueInterceptor implements NestInterceptor {
       this.reflector.get(METADATA_KEY.MAX_CONCURRENCY_CALL, ctx.getHandler()) ||
       DEFAULT_MAX_CONCURRENT_CALL;
 
-    const newValue = await this.cacheEngine.incrBy(cacheKey, 1, {
-      // Resets TTL for every incr/decr
-      policy: undefined,
-      value: CALL_QUEUE_EXPIRATION_SECS,
-    });
+    // Incrby and ensure TTL is Set. If it's already set, but below threshold, renew it
+    const [newValue] = await this.cacheEngine.multiEval([
+      [
+        scripts.luaScripts.IncrByAndEnsureTTLIsSet,
+        1,
+        cacheKey,
+        1,
+        CALL_QUEUE_EXPIRATION_SECS,
+      ],
+      [
+        scripts.luaScripts.RefreshTTLIfBelowThreshold,
+        1,
+        cacheKey,
+        CALL_QUEUE_SAFE_THRESHOLD,
+        CALL_QUEUE_EXPIRATION_SECS,
+      ],
+    ]);
+
     if (newValue > maxConcurrencyCall) {
       this.logger.warn(
         `user ${user.id} exceeded concurrency limit for path ${routeIdentifier}`,
@@ -116,12 +133,15 @@ export class CallQueueInterceptor implements NestInterceptor {
       );
 
       await this.cacheEngine.decrBy(cacheKey, 1);
-      const newBanCacheKey = await this.cacheEngine.incrBy(userBanCacheKey, 1, {
-        policy: undefined,
-        value: 5 * 60,
-      });
+      const newBanValue = (await this.cacheEngine.eval(
+        scripts.luaScripts.IncrByAndEnsureTTLIsSet,
+        1,
+        userSpamCountCacheKey,
+        1,
+        SPAM_BAN_EXPIRAION_SECS,
+      )) as number;
 
-      if (newBanCacheKey >= USER_SPAM_LIMIT_BEFORE_BAN) {
+      if (newBanValue >= USER_SPAM_LIMIT_BEFORE_BAN) {
         this.logger.warn(
           `user ${user.id} is banned for 5 minutes due to excessive API calls`,
         );

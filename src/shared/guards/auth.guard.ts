@@ -10,10 +10,11 @@ import {
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 
-import { User } from '@modules/user/user.model';
+import { UserDocument } from '@modules/user/user.model';
 import { UserService } from '@modules/user/user.service';
 
 import { ENTITY_STATUS, INJECTION_TOKEN } from '@shared/constants';
+import { extractPublicUserInfo } from '@shared/utils/user';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -36,14 +37,13 @@ export class AuthGuard implements CanActivate {
 
     try {
       const payload = await this.jwtService.verifyAsync(token);
-      const user: User = await this.userService.getById(payload.id);
+      const user: UserDocument = await this.userService.getById(payload.id);
 
       if (!user || user.status !== ENTITY_STATUS.ACTIVE) {
         throw new UnauthorizedException();
       }
 
-      request.user = payload;
-      request.activeUser = user;
+      request.activeUser = extractPublicUserInfo(user);
     } catch {
       throw new UnauthorizedException();
     }

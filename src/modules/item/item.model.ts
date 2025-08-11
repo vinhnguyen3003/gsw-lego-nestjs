@@ -13,11 +13,13 @@ export class Item {
   @Prop({
     type: String,
     required: true,
+    index: true,
   })
   type: string;
 
   @Prop({
     type: String,
+    index: true,
   })
   categoryId: string;
 

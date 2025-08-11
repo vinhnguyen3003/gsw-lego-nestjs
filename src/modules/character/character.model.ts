@@ -15,6 +15,7 @@ export class Character {
   @Prop({
     type: String,
     required: true,
+    index: true,
   })
   userId: string;
 

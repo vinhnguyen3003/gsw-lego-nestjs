@@ -140,11 +140,11 @@ export class AuthController {
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'get user info' })
   public async whoami(
-    @RequestUser() user: UserDocument,
+    @RequestUser() user: UserAuthProfile,
   ): Promise<HttpResponse> {
     return {
       success: true,
-      data: extractPublicUserInfo(user),
+      data: user,
     };
   }
 
@@ -170,17 +170,23 @@ export class AuthController {
   }
 
   @Post('change-password')
-  @ApplyRateLimiting(5)
+  @ApplyRateLimiting(2)
   @UseGuards(AuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'user change password' })
   public async changePassword(
-    @RequestUser() user: UserAuthProfile & { password: string },
+    @RequestUser() user: UserAuthProfile,
     @Body() dto: ChangePasswordDTO,
   ): Promise<HttpResponse> {
+    const foundUser: UserDocument = await this.userService.getById(user.id);
+
+    if (!foundUser) {
+      return generateNotFoundResult('user not found');
+    }
+
     const isOldPasswordValid = await bcryptHelper.compare(
       dto.oldPassword,
-      user.password,
+      foundUser.password,
     );
 
     if (!isOldPasswordValid) {
