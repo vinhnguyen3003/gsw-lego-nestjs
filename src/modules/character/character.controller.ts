@@ -18,6 +18,7 @@ import { UserDocument } from '@modules/user/user.model';
 import { RequestUser } from '@shared/decorators/request-user';
 import { AuthGuard } from '@shared/guards/auth.guard';
 import { UseCallQueue } from '@shared/interceptors/call-queue.interceptor';
+import { ApplyRateLimiting } from '@shared/interceptors/rate-limiting.interceptor';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
 
 import {
@@ -102,7 +103,7 @@ export class CharacterController {
 
   @Get('print')
   @ApiOperation({ summary: 'print character' })
-  // @ApplyRateLimiting(10)
+  @ApplyRateLimiting(10)
   public printCharacter(
     @RequestUser() user: UserDocument,
     @Query() character: CharacterIdDTO,
