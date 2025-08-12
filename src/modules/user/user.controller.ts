@@ -6,11 +6,10 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { RequestUser } from '@shared/decorators/request-user';
 import { AuthGuard } from '@shared/guards/auth.guard';
 import { UseCallQueue } from '@shared/interceptors/call-queue.interceptor';
-import { ApplyRateLimiting } from '@shared/interceptors/rate-limiting.interceptor';
+import { UserAuthProfile } from '@shared/types';
 import { extractPublicUserInfo } from '@shared/utils/user';
 
 import { UpdateUserDTO } from './user.dto';
-import { UserDocument } from './user.model';
 import { UserService } from './user.service';
 
 @ApiTags('Users')
@@ -21,10 +20,10 @@ export class UserController {
   constructor(protected userService: UserService) {}
 
   @ApiOperation({ summary: 'update user by id' })
-  @UseCallQueue(5)
+  @UseCallQueue()
   @Put()
   public async update(
-    @RequestUser() user: UserDocument,
+    @RequestUser() user: UserAuthProfile,
     @Body() dto: UpdateUserDTO,
   ): Promise<HttpResponse> {
     const updateResult = await this.userService.updateUserById(user.id, dto);

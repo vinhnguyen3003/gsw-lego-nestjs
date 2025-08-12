@@ -1,8 +1,8 @@
 import { Request } from 'express';
 import {
+  CacheScriptEvaluator,
   CacheService,
-  SET_CACHE_POLICY,
-  SET_EXPIRE_POLICY,
+  scripts,
 } from 'mvc-common-toolkit';
 import { Observable, throwError } from 'rxjs';
 
@@ -29,7 +29,7 @@ export class RateLimitingInterceptor implements NestInterceptor {
     protected reflector: Reflector,
 
     @Inject(INJECTION_TOKEN.REDIS_SERVICE)
-    protected cacheService: CacheService,
+    protected cacheService: CacheService & CacheScriptEvaluator,
   ) {}
 
   public async intercept(
@@ -46,10 +46,11 @@ export class RateLimitingInterceptor implements NestInterceptor {
     const method = context.switchToHttp().getRequest().method;
 
     const key = `route_rate_limiting:${endpoint}:${method}:${requestIp}`;
-    const userReqCount = await this.cacheService.incrBy(key, 1, {
-      policy: SET_EXPIRE_POLICY.IF_NOT_EXISTS,
-      value: 60,
-    });
+    const userReqCount = await this.cacheService.eval(
+      scripts.luaScripts.IncrByAndSetTTLIfNotExists,
+      1,
+      [key, 1, 60],
+    );
 
     if (userReqCount > rateLimit) {
       return throwError(() => {

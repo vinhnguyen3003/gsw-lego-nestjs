@@ -13,12 +13,12 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { UserDocument } from '@modules/user/user.model';
-
 import { RequestUser } from '@shared/decorators/request-user';
 import { AuthGuard } from '@shared/guards/auth.guard';
 import { UseCallQueue } from '@shared/interceptors/call-queue.interceptor';
+import { ApplyRateLimiting } from '@shared/interceptors/rate-limiting.interceptor';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
+import { UserAuthProfile } from '@shared/types';
 
 import {
   CharacterIdDTO,
@@ -38,7 +38,7 @@ export class CharacterController {
   @UseCallQueue()
   @ApiOperation({ summary: 'create new character' })
   public createNewCharacter(
-    @RequestUser() user: UserDocument,
+    @RequestUser() user: UserAuthProfile,
     @Body() dto: CreateCharacterDTO,
   ): Promise<HttpResponse> {
     return this.characterService.createNewCharacter(user.id, dto);
@@ -47,7 +47,7 @@ export class CharacterController {
   @Get()
   @ApiOperation({ summary: 'get all characters by userId' })
   public async getAllCharactersByUserId(
-    @RequestUser() user: UserDocument,
+    @RequestUser() user: UserAuthProfile,
     @Query() dto: PaginatedDateTimeDTO,
   ): Promise<HttpResponse> {
     dto.addFilter({ userId: user.id });
@@ -79,7 +79,7 @@ export class CharacterController {
   public updateCharacter(
     @Param() character: CharacterIdDTO,
     @Body() dto: UpdateCharacterDTO,
-    @RequestUser() user: UserDocument,
+    @RequestUser() user: UserAuthProfile,
   ): Promise<HttpResponse> {
     return this.characterService.updateCharacter(
       character.characterId,
@@ -89,9 +89,10 @@ export class CharacterController {
   }
 
   @Delete(':characterId')
+  @UseCallQueue()
   @ApiOperation({ summary: 'delete character' })
   public deleteCharacter(
-    @RequestUser() user: UserDocument,
+    @RequestUser() user: UserAuthProfile,
     @Param() character: CharacterIdDTO,
   ): Promise<HttpResponse> {
     return this.characterService.deleteCharacter(
@@ -102,9 +103,9 @@ export class CharacterController {
 
   @Get('print')
   @ApiOperation({ summary: 'print character' })
-  // @ApplyRateLimiting(10)
+  @ApplyRateLimiting(10)
   public printCharacter(
-    @RequestUser() user: UserDocument,
+    @RequestUser() user: UserAuthProfile,
     @Query() character: CharacterIdDTO,
   ): Promise<HttpResponse> {
     return this.characterService.printCharacter(user.id, character.characterId);

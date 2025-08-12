@@ -144,16 +144,16 @@ export class AuthController {
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'get user info' })
   public async whoami(
-    @RequestUser() user: UserDocument,
+    @RequestUser() user: UserAuthProfile,
   ): Promise<HttpResponse> {
     return {
       success: true,
-      data: extractPublicUserInfo(user),
+      data: user,
     };
   }
 
   @Post('forgot-password')
-  // @ApplyRateLimiting(MAX_SEND_EMAIL_RECORDS_PER_MINUTE)
+  @ApplyRateLimiting(MAX_SEND_EMAIL_RECORDS_PER_MINUTE)
   @ApiOperation({ summary: 'user forgot password' })
   public async forgotPassword(
     @LogId() logId: string,
@@ -174,17 +174,23 @@ export class AuthController {
   }
 
   @Post('change-password')
-  // @ApplyRateLimiting(5)
+  @ApplyRateLimiting(2)
   @UseGuards(AuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'user change password' })
   public async changePassword(
-    @RequestUser() user: UserAuthProfile & { password: string },
+    @RequestUser() user: UserAuthProfile,
     @Body() dto: ChangePasswordDTO,
   ): Promise<HttpResponse> {
+    const foundUser: UserDocument = await this.userService.getById(user.id);
+
+    if (!foundUser) {
+      return generateNotFoundResult('user not found');
+    }
+
     const isOldPasswordValid = await bcryptHelper.compare(
       dto.oldPassword,
-      user.password,
+      foundUser.password,
     );
 
     if (!isOldPasswordValid) {
@@ -214,7 +220,7 @@ export class AuthController {
   }
 
   @Post('resend-email')
-  // @ApplyRateLimiting(MAX_SEND_EMAIL_RECORDS_PER_MINUTE)
+  @ApplyRateLimiting(MAX_SEND_EMAIL_RECORDS_PER_MINUTE)
   @ApiOperation({ summary: 'resend email' })
   public async resendEmail(@Body() dto: ResendEmailDTO): Promise<HttpResponse> {
     const user: UserDocument = await this.userService.getOne({
@@ -264,7 +270,7 @@ export class AuthController {
   }
 
   @Post('verify-email')
-  // @ApplyRateLimiting(1)
+  @ApplyRateLimiting(1)
   @ApiOperation({ summary: 'verify email' })
   public async verifyAccount(
     @Body() dto: VerifyAccountDTO,
