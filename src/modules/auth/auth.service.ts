@@ -311,8 +311,8 @@ export class AuthService {
       }
 
       return generateForbiddenResult(
-        'password or username invalid',
-        ERR_CODE.PASSWORD_OR_USERNAME_INVALID,
+        'password or username incorrect',
+        ERR_CODE.PASSWORD_OR_USERNAME_INCORRECT,
       );
     }
 
