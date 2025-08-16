@@ -53,3 +53,34 @@ export interface CharacterMetadata {
   bodyId: string;
   extraAccessoryId: string;
 }
+
+export interface UserAuthSocialProfile {
+  provider: string;
+  providerUserId: string;
+  email: string;
+  firstName?: string;
+  lastName?: string;
+  accessToken?: string;
+  refreshToken?: string;
+}
+
+export interface ItemCategory {
+  name: string;
+  metadata: {
+    i18n: {
+      en: string;
+      vi: string;
+    };
+  };
+}
+
+export interface ItemTag {
+  name: string;
+  metadata: {
+    i18n: {
+      en: string;
+      vi: string;
+    };
+  };
+  categoryName: string[];
+}

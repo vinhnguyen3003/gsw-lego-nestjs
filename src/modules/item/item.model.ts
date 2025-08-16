@@ -18,10 +18,10 @@ export class Item {
   type: string;
 
   @Prop({
-    type: String,
+    type: [String],
     index: true,
   })
-  categoryId: string;
+  categoryId: string[];
 
   @Prop({ type: [String] })
   tag: string[];
