@@ -101,13 +101,16 @@ export class CharacterController {
     );
   }
 
-  @Get('print')
-  @ApiOperation({ summary: 'print character' })
+  @Get('details')
+  @ApiOperation({ summary: 'view character details' })
   @ApplyRateLimiting(10)
-  public printCharacter(
+  public viewCharacterDetails(
     @RequestUser() user: UserAuthProfile,
     @Query() character: CharacterIdDTO,
   ): Promise<HttpResponse> {
-    return this.characterService.printCharacter(user.id, character.characterId);
+    return this.characterService.viewCharacterDetails(
+      user.id,
+      character.characterId,
+    );
   }
 }

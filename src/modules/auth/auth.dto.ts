@@ -1,6 +1,7 @@
 import {
   IsAlphanumeric,
   IsEmail,
+  IsEnum,
   IsOptional,
   IsString,
   IsStrongPassword,
@@ -9,9 +10,9 @@ import {
 } from 'class-validator';
 import { OperationResult, stringUtils } from 'mvc-common-toolkit';
 
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { ERR_CODE } from '@shared/constants';
+import { ERR_CODE, SOCIAL_PROVIDER } from '@shared/constants';
 import {
   OnlyTextAndNumbers,
   TrimAndLowercase,
@@ -166,4 +167,20 @@ export class CheckValidationDTO {
   @TrimAndLowercase()
   @OnlyTextAndNumbers()
   username: string;
+}
+
+export class SocialAccountDTO {
+  @ApiProperty({
+    enum: SOCIAL_PROVIDER,
+    description: 'The name of provider',
+  })
+  @IsEnum(SOCIAL_PROVIDER)
+  provider: string;
+
+  @ApiPropertyOptional({
+    description: 'The code from provider',
+  })
+  @IsOptional()
+  @IsString()
+  code: string;
 }
