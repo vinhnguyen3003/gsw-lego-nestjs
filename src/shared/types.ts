@@ -50,6 +50,16 @@ export interface CharacterMetadata {
   extraAccessoryId: string;
 }
 
+export interface UserAuthSocialProfile {
+  provider: string;
+  providerUserId: string;
+  email: string;
+  firstName?: string;
+  lastName?: string;
+  accessToken?: string;
+  refreshToken?: string;
+}
+
 export interface ItemCategory {
   name: string;
   metadata: {

@@ -1,6 +1,5 @@
 import { Transform } from 'class-transformer';
 import {
-  IsAlphanumeric,
   IsArray,
   IsEnum,
   IsIn,
@@ -38,9 +37,9 @@ export class PaginateItemsDTO extends SortByLanguageDTO {
   protected parseFilters(): void {
     super.parseFilters();
 
-    if (this.categoryId) {
+    if (this.categoryIds && this.categoryIds.length > 0) {
       this.addFilter({
-        categoryId: this.categoryId,
+        categoryId: { $in: this.categoryIds },
       });
     }
 
@@ -52,11 +51,13 @@ export class PaginateItemsDTO extends SortByLanguageDTO {
   }
 
   @ApiPropertyOptional({
-    description: 'The category id of the item',
+    description: 'The category ids of the item',
   })
   @IsOptional()
-  @IsAlphanumeric()
-  categoryId: string;
+  @IsArray()
+  @Transform(({ value }) => value.split(','))
+  @TrimAndLowercase({ each: true })
+  categoryIds: string[];
 
   @ApiPropertyOptional({
     description: 'The tags of the item',

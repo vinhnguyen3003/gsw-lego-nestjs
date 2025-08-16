@@ -1,6 +1,6 @@
 import { HttpResponse, bcryptHelper, stringUtils } from 'mvc-common-toolkit';
 
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -38,6 +38,7 @@ import {
   LoginDTO,
   RegisterDTO,
   ResendEmailDTO,
+  SocialAccountDTO,
   verifyAccountDTO,
 } from './auth.dto';
 import { AuthService } from './auth.service';
@@ -300,6 +301,53 @@ export class AuthController {
         access_token,
         user: extractPublicUserInfo(user),
       },
+    };
+  }
+
+  @Get('login/social')
+  @ApiOperation({ summary: 'Get provider URL for social login' })
+  public async getSocialLoginProviderUrl(
+    @Query() dto: SocialAccountDTO,
+  ): Promise<HttpResponse> {
+    const response = await this.authService.getSocialLoginProviderUrl(
+      dto.provider,
+    );
+
+    if (!response.success) {
+      return response;
+    }
+
+    return {
+      success: true,
+      data: response.data,
+    };
+  }
+
+  @Get('login/social/callback')
+  @ApiOperation({ summary: 'Handle provider callback for social login' })
+  public async handleSocialCallback(
+    @Query() dto: SocialAccountDTO,
+  ): Promise<HttpResponse> {
+    const callbackResponse = await this.authService.socialLoginCallback(
+      dto.provider,
+      dto.code,
+    );
+
+    if (!callbackResponse.success) {
+      return callbackResponse;
+    }
+
+    const response = await this.authService.loginOrCreateSocialAccount(
+      callbackResponse.data,
+    );
+
+    if (!response.success) {
+      return response;
+    }
+
+    return {
+      success: true,
+      data: response.data,
     };
   }
 }
