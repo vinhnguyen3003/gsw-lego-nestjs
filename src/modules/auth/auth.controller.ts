@@ -1,6 +1,6 @@
 import { HttpResponse, bcryptHelper, stringUtils } from 'mvc-common-toolkit';
 
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -17,7 +17,6 @@ import {
   ERR_CODE,
   GATEWAYS_ACCOUNT,
   MAX_SEND_EMAIL_RECORDS_PER_MINUTE,
-  SOCIAL_TYPE,
   URL_PREFIX,
 } from '@shared/constants';
 import { LogId } from '@shared/decorators/logging';
@@ -25,7 +24,6 @@ import { RequestUser } from '@shared/decorators/request-user';
 import { AuthGuard } from '@shared/guards/auth.guard';
 import { UseCallQueue } from '@shared/interceptors/call-queue.interceptor';
 import { ApplyRateLimiting } from '@shared/interceptors/rate-limiting.interceptor';
-import { GoogleService } from '@shared/services/google.service';
 import { UserAuthProfile } from '@shared/types';
 import {
   generateBadRequestResult,
@@ -37,10 +35,10 @@ import { extractPublicUserInfo } from '@shared/utils/user';
 import {
   ChangePasswordDTO,
   ForgotPasswordDTO,
-  GoogleLoginDTO,
   LoginDTO,
   RegisterDTO,
   ResendEmailDTO,
+  SocialAccountDTO,
   VerifyAccountDTO,
 } from './auth.dto';
 import { AuthService } from './auth.service';
@@ -54,7 +52,6 @@ export class AuthController {
     protected userService: UserService,
     protected configService: ConfigService,
     protected commGatewayService: CommGatewayService,
-    protected googleService: GoogleService,
   ) {}
 
   protected get verifyUrl(): string {
@@ -305,66 +302,50 @@ export class AuthController {
     };
   }
 
-  @Post('google/login')
-  @ApiOperation({ summary: 'login with google' })
-  public async loginGoogle(@Body() body: GoogleLoginDTO) {
-    const verifyResult = await this.googleService.verify(body.credential);
+  @Get('login/social')
+  @ApiOperation({ summary: 'Get provider URL for social login' })
+  public async getSocialLoginProviderUrl(
+    @Query() dto: SocialAccountDTO,
+  ): Promise<HttpResponse> {
+    const response = await this.authService.getSocialLoginProviderUrl(
+      dto.provider,
+    );
 
-    if (!verifyResult?.success)
-      return generateBadRequestResult(
-        'google invalid credential',
-        ERR_CODE.GOOGLE_INVALID_CREDENTIAL,
-      );
-
-    const { sub, family_name, email, given_name } = verifyResult.data;
-
-    let user = await this.userService.getOne({
-      metadata: {
-        socialType: SOCIAL_TYPE.GOOGLE,
-        socialId: sub,
-      },
-    });
-
-    if (!user) {
-      const foundUserByEmail = await this.userService.getOne({ email: email });
-
-      if (foundUserByEmail) {
-        return generateConflictResult(
-          'email already existed',
-          ERR_CODE.EMAIL_ALREADY_EXISTED,
-        );
-      }
-
-      const rd = Math.floor(Math.random() * 1e6)
-        .toString()
-        .padStart(6, '0');
-
-      const username =
-        email
-          .split('@')[0]
-          .toLowerCase()
-          .replace(/[^a-zA-Z0-9 ]/g, '_') + `_gg_${rd}`;
-
-      user = await this.userService.create({
-        metadata: {
-          socialType: SOCIAL_TYPE.GOOGLE,
-          socialId: sub,
-        },
-        username,
-        email,
-        token: 'null',
-        isVerified: true,
-        firstName: given_name,
-        lastName: family_name,
-      });
+    if (!response.success) {
+      return response;
     }
 
     return {
       success: true,
-      data: {
-        access_token: await this.jwtService.signAsync({ id: user.id }),
-        user,
-      },
+      data: response.data,
+    };
+  }
+
+  @Get('login/social/callback')
+  @ApiOperation({ summary: 'Handle provider callback for social login' })
+  public async handleSocialCallback(
+    @Query() dto: SocialAccountDTO,
+  ): Promise<HttpResponse> {
+    const callbackResponse = await this.authService.socialLoginCallback(
+      dto.provider,
+      dto.code,
+    );
+
+    if (!callbackResponse.success) {
+      return callbackResponse;
+    }
+
+    const response = await this.authService.loginOrCreateSocialAccount(
+      callbackResponse.data,
+    );
+
+    if (!response.success) {
+      return response;
+    }
+
+    return {
+      success: true,
+      data: response.data,
     };
   }
 }

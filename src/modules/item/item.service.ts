@@ -42,37 +42,46 @@ export class ItemService extends BaseCRUDService implements OnModuleInit {
       }),
     ]);
 
-    const seeds = [
-      {
-        count: categoryCount,
-        data: ITEM_CATEGORIES,
+    if (categoryCount === 0) {
+      this.logger.warn('Initializing default categories...');
+
+      const categories = Object.values(ITEM_CATEGORIES).map((item) => ({
+        name: item.name,
         type: ITEM_TYPES.CATEGORY,
-      },
-      { count: tagCount, data: ITEM_TAGS, type: ITEM_TYPES.TAG },
-    ];
+        metadata: item.metadata,
+      }));
 
-    for (const { count, data: data, type } of seeds) {
-      if (count === 0) {
-        this.logger.warn('Initializing default categories and tags...');
+      await this.bulkCreate(categories);
+      this.logger.log('Default categories initialized.');
+    }
 
-        const items = Object.values(data).map((item) => ({
+    const categories: any[] = await this.getAll({
+      type: ITEM_TYPES.CATEGORY,
+    });
+    const categoryMap = new Map(categories.map((c) => [c.name, c.id]));
+
+    if (tagCount === 0) {
+      this.logger.warn('Initializing default tags...');
+
+      const tags = Object.values(ITEM_TAGS).map((item) => {
+        const categoryIds = (item.categoryName || [])
+          .map((name) => categoryMap.get(name))
+          .filter(Boolean);
+
+        return {
           name: item.name,
-          type,
+          type: ITEM_TYPES.TAG,
           metadata: item.metadata,
-        }));
+          categoryId: categoryIds,
+        };
+      });
 
-        await this.bulkCreate(items);
-
-        this.logger.log('Default categories and tags initialized.');
-      }
+      await this.bulkCreate(tags);
+      this.logger.log('Default tags initialized.');
     }
 
     if (itemCount === 0) {
-      const categories: any[] = await this.getAll({
-        type: ITEM_TYPES.CATEGORY,
-      });
-
-      const categoryMap = new Map(categories.map((c) => [c.name, c.id]));
+      this.logger.warn('Initializing default items...');
 
       const itemDocs = DEFAULT_ITEMS.map((a) => ({
         image: a.image,

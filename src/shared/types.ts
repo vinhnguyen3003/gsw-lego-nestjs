@@ -54,21 +54,33 @@ export interface CharacterMetadata {
   extraAccessoryId: string;
 }
 
-export interface GoogleUserPayload {
-  iss: string;
-  azp: string;
-  aud: string;
-  sub: string;
-  hd: string;
+export interface UserAuthSocialProfile {
+  provider: string;
+  providerUserId: string;
   email: string;
-  email_verified: boolean;
-  nbf: number;
+  firstName?: string;
+  lastName?: string;
+  accessToken?: string;
+  refreshToken?: string;
+}
+
+export interface ItemCategory {
   name: string;
-  picture: string;
-  given_name: string;
-  family_name: string;
-  locale: string;
-  iat: number;
-  exp: number;
-  jti: string;
+  metadata: {
+    i18n: {
+      en: string;
+      vi: string;
+    };
+  };
+}
+
+export interface ItemTag {
+  name: string;
+  metadata: {
+    i18n: {
+      en: string;
+      vi: string;
+    };
+  };
+  categoryName: string[];
 }
