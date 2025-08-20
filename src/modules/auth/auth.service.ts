@@ -8,12 +8,14 @@ import {
   stringUtils,
 } from 'mvc-common-toolkit';
 
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 
 import { SendMailDTO } from '@modules/comm-gateway/comm-gateway.dto';
 import { CommGatewayService } from '@modules/comm-gateway/comm-gateway.service';
+import { SystemUserDocument } from '@modules/system-user/system-user.model';
+import { SystemUserService } from '@modules/system-user/system-user.service';
 import { UserSocialAccountService } from '@modules/user-social-account/user-social-account.service';
 import { UserDocument } from '@modules/user/user.model';
 import { UserService } from '@modules/user/user.service';
@@ -39,7 +41,7 @@ import {
 import { extractPublicUserInfo } from '@shared/utils/user';
 import { generatePassword } from '@shared/utils/validation';
 
-import { LoginDTO, RegisterDTO } from './auth.dto';
+import { AdminLoginDTO, LoginDTO, RegisterDTO } from './auth.dto';
 
 @Injectable()
 export class AuthService {
@@ -50,6 +52,7 @@ export class AuthService {
     protected commGateway: CommGatewayService,
     protected userSocialAccountService: UserSocialAccountService,
     protected configService: ConfigService,
+    protected systemUserService: SystemUserService,
 
     @Inject(INJECTION_TOKEN.AUDIT_SERVICE)
     protected auditService: AuditService,
@@ -386,5 +389,66 @@ export class AuthService {
       success: true,
       data: user,
     };
+  }
+  public async adminLogin(
+    logId: string,
+    data: AdminLoginDTO,
+  ): Promise<OperationResult> {
+    try {
+      const systemUser: SystemUserDocument =
+        await this.systemUserService.getOne({
+          username: data.username,
+        });
+
+      if (!systemUser) {
+        return {
+          success: false,
+          message: 'system user not found',
+          code: ERR_CODE.NOT_FOUND,
+          httpCode: HttpStatus.NOT_FOUND,
+        };
+      }
+
+      if (!systemUser || systemUser.status !== ENTITY_STATUS.ACTIVE) {
+        return {
+          success: false,
+          message: 'user not active',
+          code: ERR_CODE.UNAUTHORIZED,
+          httpCode: HttpStatus.UNAUTHORIZED,
+        };
+      }
+
+      const isPasswordValid = await bcryptHelper.compare(
+        data.password,
+        systemUser.password,
+      );
+
+      if (!isPasswordValid) {
+        return {
+          success: false,
+          message: 'password incorrect',
+          code: ERR_CODE.UNAUTHORIZED,
+          httpCode: HttpStatus.UNAUTHORIZED,
+        };
+      }
+
+      return {
+        success: true,
+        data: systemUser,
+      };
+    } catch (error) {
+      this.logger.error(error.message, error.stack);
+
+      this.auditService.emitLog(
+        new ErrorLog({
+          logId: logId,
+          message: error.message,
+          payload: data,
+          action: APP_ACTION.ADMIN_LOGIN,
+        }),
+      );
+
+      return { success: false };
+    }
   }
 }
