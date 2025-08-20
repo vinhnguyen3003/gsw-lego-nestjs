@@ -1,4 +1,4 @@
-import { HydratedDocument } from 'mongoose';
+import { HydratedDocument, SchemaTypes } from 'mongoose';
 
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
@@ -6,6 +6,43 @@ import { ENTITY_STATUS } from '@shared/constants';
 import { HasTimestamp } from '@shared/types';
 
 export type UserDocument = HydratedDocument<User> & HasTimestamp;
+
+export interface PublicUser {
+  id: string;
+  username: string;
+  firstName: string;
+  lastName: string;
+  birthdate: Date;
+  email: string;
+  country: string;
+  status: ENTITY_STATUS;
+}
+
+export const extractPublicUserInfo = (user: UserDocument): PublicUser => {
+  if (!user) return null;
+
+  const {
+    id,
+    username,
+    firstName,
+    lastName,
+    birthdate,
+    country,
+    email,
+    status,
+  } = user;
+
+  return {
+    id,
+    username,
+    firstName,
+    lastName,
+    birthdate,
+    country,
+    email,
+    status,
+  };
+};
 
 @Schema({ collection: 'users', timestamps: true })
 export class User {
@@ -64,6 +101,11 @@ export class User {
     default: ENTITY_STATUS.ACTIVE,
   })
   status: ENTITY_STATUS;
+
+  @Prop({
+    type: SchemaTypes.Mixed,
+  })
+  metadata: Record<string, any>;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
