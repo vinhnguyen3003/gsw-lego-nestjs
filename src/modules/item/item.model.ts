@@ -15,10 +15,10 @@ export class Item {
   name: string;
 
   @Prop({
-    type: [String],
+    type: String,
     index: true,
   })
-  categoryId: string[];
+  categoryId: string;
 
   @Prop({ type: [String], index: true })
   tagIds: string[];

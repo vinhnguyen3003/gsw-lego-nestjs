@@ -68,6 +68,7 @@ export const APP_ACTION = {
   DELETE_CHARACTER: 'DELETE_CHARACTER'.toLowerCase(),
   PRINT_CHARACTER: 'PRINT_CHARACTER'.toLowerCase(),
   GET_ALL_CHARACTERS: 'GET_ALL_CHARACTERS'.toLowerCase(),
+  SOCIAL_LOGIN: 'SOCIAL_LOGIN'.toLowerCase(),
 };
 
 export enum ENTITY_STATUS {

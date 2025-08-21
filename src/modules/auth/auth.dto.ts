@@ -104,7 +104,7 @@ export class LoginDTO {
   password: string;
 }
 
-export class verifyAccountDTO {
+export class VerifyAccountDTO {
   @ApiProperty({
     example: 'abc',
   })

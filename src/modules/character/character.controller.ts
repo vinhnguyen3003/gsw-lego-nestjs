@@ -102,7 +102,7 @@ export class CharacterController {
   }
 
   @Get('details')
-  @ApiOperation({ summary: 'view character details' })
+  @ApiOperation({ summary: 'View character details' })
   @ApplyRateLimiting(10)
   public viewCharacterDetails(
     @RequestUser() user: UserAuthProfile,

@@ -39,7 +39,7 @@ import {
   RegisterDTO,
   ResendEmailDTO,
   SocialAccountDTO,
-  verifyAccountDTO,
+  VerifyAccountDTO,
 } from './auth.dto';
 import { AuthService } from './auth.service';
 
@@ -270,7 +270,7 @@ export class AuthController {
   @ApplyRateLimiting(1)
   @ApiOperation({ summary: 'verify email' })
   public async verifyAccount(
-    @Body() dto: verifyAccountDTO,
+    @Body() dto: VerifyAccountDTO,
   ): Promise<HttpResponse> {
     const user = await this.userService.getOne({ token: dto.token });
 
