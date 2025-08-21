@@ -1,11 +1,11 @@
-import { CacheService, HttpResponse } from 'mvc-common-toolkit';
+import { keyBy } from 'lodash';
+import { HttpResponse } from 'mvc-common-toolkit';
 
 import {
   Body,
   Controller,
   Get,
   HttpStatus,
-  Inject,
   Param,
   Post,
   Put,
@@ -14,20 +14,20 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { AdminAuthGuard } from '@modules/auth/admin-auth.guard';
-import {
-  BanUnbanUserDto,
-  PaginateUsersDTO,
-  UpdateUserDTO,
-} from '@modules/user/user.dto';
-import { UserDocument, extractPublicUserInfo } from '@modules/user/user.model';
+import { CharacterService } from '@modules/character/character.service';
+import { UpdateUserDTO } from '@modules/user/user.dto';
+import { UserDocument } from '@modules/user/user.model';
 import { UserService } from '@modules/user/user.service';
 
-import { ERR_CODE, INJECTION_TOKEN } from '@shared/constants';
+import { ERR_CODE } from '@shared/constants';
+import { AdminAuthGuard } from '@shared/guards/admin-auth.guard';
+import { generateNotFoundResult } from '@shared/utils/operation-result';
+import { extractPublicUserInfo } from '@shared/utils/user';
 
-import { UserAdminService } from './user-admin.service';
+import { BanUnbanUserDTO, PaginateUsersDTO } from '../dtos/user-admin.dto';
+import { UserAdminService } from '../services/user-admin.service';
 
-@ApiTags('admin users')
+@ApiTags('Admin User')
 @ApiBearerAuth()
 @UseGuards(AdminAuthGuard)
 @Controller('admin/users')
@@ -35,9 +35,7 @@ export class UserAdminController {
   constructor(
     protected userService: UserService,
     protected userAdminService: UserAdminService,
-
-    @Inject(INJECTION_TOKEN.REDIS_SERVICE)
-    protected cacheService: CacheService,
+    protected characterService: CharacterService,
   ) {}
 
   @Get()
@@ -55,10 +53,21 @@ export class UserAdminController {
     }
 
     const result = await this.userService.paginate(dto);
+    const arrayIds = result.rows.map((i) => i.id);
 
-    result.rows = result.rows.map((i: UserDocument) =>
-      extractPublicUserInfo(i),
-    );
+    const getTotalCharactersResult =
+      await this.characterService.getTotalCharactersByUserId(arrayIds);
+
+    if (!getTotalCharactersResult.success) {
+      return getTotalCharactersResult;
+    }
+
+    const countMap = keyBy(getTotalCharactersResult.data, 'userId');
+
+    result.rows = result.rows.map((i: UserDocument) => ({
+      user: extractPublicUserInfo(i),
+      totalCharacters: countMap[i.id]?.total || 0,
+    }));
 
     return {
       success: true,
@@ -67,18 +76,13 @@ export class UserAdminController {
   }
 
   @ApiOperation({ summary: 'view user by id with details' })
-  @Get('/:userId/view')
+  @Get(':userId/details')
   public async viewUserBy(
     @Param('userId') userId: string,
   ): Promise<HttpResponse> {
     const foundUser: UserDocument = await this.userService.getById(userId);
     if (!foundUser) {
-      return {
-        success: true,
-        data: null,
-        code: ERR_CODE.USER_NOT_FOUND,
-        httpCode: HttpStatus.NOT_FOUND,
-      };
+      return generateNotFoundResult('user not found', ERR_CODE.USER_NOT_FOUND);
     }
 
     const userPublicInfo = extractPublicUserInfo(foundUser);
@@ -101,12 +105,7 @@ export class UserAdminController {
   ): Promise<HttpResponse> {
     const foundUser = await this.userService.getById(userId);
     if (!foundUser) {
-      return {
-        success: false,
-        message: 'user not found',
-        code: ERR_CODE.USER_NOT_FOUND,
-        httpCode: HttpStatus.NOT_FOUND,
-      };
+      return generateNotFoundResult('user not found', ERR_CODE.USER_NOT_FOUND);
     }
 
     await this.userService.updateById(userId, dto);
@@ -117,12 +116,12 @@ export class UserAdminController {
   }
 
   @Post('unban')
-  public async unbanUser(@Body() dto: BanUnbanUserDto): Promise<HttpResponse> {
+  public async unbanUser(@Body() dto: BanUnbanUserDTO): Promise<HttpResponse> {
     return this.userAdminService.unbanUser(dto);
   }
 
   @Post('ban')
-  public async banUser(@Body() dto: BanUnbanUserDto): Promise<HttpResponse> {
+  public async banUser(@Body() dto: BanUnbanUserDTO): Promise<HttpResponse> {
     return this.userAdminService.banUser(dto);
   }
 }
