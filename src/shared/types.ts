@@ -1,6 +1,6 @@
 import { Request } from 'express';
 
-import { ITEM_TYPES } from './constants';
+import { ENTITY_STATUS, ITEM_TYPES } from './constants';
 
 export interface UserAuthProfile {
   id: string;
@@ -9,6 +9,8 @@ export interface UserAuthProfile {
   firstName: string;
   lastName: string;
   birthdate: Date;
+  country: string;
+  status: ENTITY_STATUS;
 }
 
 export interface HasTimestamp {

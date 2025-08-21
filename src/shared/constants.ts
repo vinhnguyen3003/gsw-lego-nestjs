@@ -67,6 +67,7 @@ export const APP_ACTION = {
   PRINT_CHARACTER: 'PRINT_CHARACTER'.toLowerCase(),
   GET_ALL_CHARACTERS: 'GET_ALL_CHARACTERS'.toLowerCase(),
   GOOGLE_LOGIN: 'GOOGLE_LOGIN'.toLowerCase(),
+  ADMIN_LOGIN: 'ADMIN_LOGIN'.toLowerCase(),
 };
 
 export enum SOCIAL_TYPE {

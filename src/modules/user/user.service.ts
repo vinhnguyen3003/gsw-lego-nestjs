@@ -22,6 +22,7 @@ import {
   generateInternalServerResult,
   generateNotFoundResult,
 } from '@shared/utils/operation-result';
+import { escapeRegex } from '@shared/utils/regex';
 import { isValidDate } from '@shared/utils/validation';
 
 import { UpdateUserDTO } from './user.dto';
@@ -44,6 +45,24 @@ export class UserService extends BaseCRUDService {
     protected configService: ConfigService,
   ) {
     super(model);
+  }
+
+  public getUserFilterByKeyword(keyword: string) {
+    const escaped = escapeRegex(keyword);
+    return [
+      {
+        username: {
+          $regex: `.*${escaped}.*`,
+          $options: 'i',
+        },
+      },
+      {
+        email: {
+          $regex: `.*${escaped}.*`,
+          $options: 'i',
+        },
+      },
+    ];
   }
 
   public async verifyUserUniqueness(

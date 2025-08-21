@@ -26,7 +26,7 @@ export class Item {
   @Prop({ type: [String] })
   tag: string[];
 
-  @Prop({ type: String, required: true, trim: true })
+  @Prop({ type: String, required: true })
   name: string;
 
   @Prop({ type: SchemaTypes.Mixed })

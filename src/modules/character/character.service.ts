@@ -247,4 +247,32 @@ export class CharacterService extends BaseCRUDService {
       return generateInternalServerResult(error.message);
     }
   }
+
+  public async getTotalCharactersByUserId(
+    userIds: string[],
+  ): Promise<OperationResult> {
+    const aggregateResult = await this.model.aggregate([
+      {
+        $match: { userId: { $in: userIds } },
+      },
+      {
+        $group: {
+          _id: '$userId',
+          total: { $sum: 1 },
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          userId: '$_id',
+          total: 1,
+        },
+      },
+    ]);
+
+    return {
+      success: true,
+      data: aggregateResult,
+    };
+  }
 }

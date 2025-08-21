@@ -59,16 +59,16 @@ export class User {
   country: string;
 
   @Prop({
-    type: SchemaTypes.Mixed,
-  })
-  metadata: Record<string, any>;
-
-  @Prop({
     type: String,
     index: true,
     default: ENTITY_STATUS.ACTIVE,
   })
   status: ENTITY_STATUS;
+
+  @Prop({
+    type: SchemaTypes.Mixed,
+  })
+  metadata: Record<string, any>;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
