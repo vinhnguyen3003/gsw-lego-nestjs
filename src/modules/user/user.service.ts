@@ -15,12 +15,12 @@ import { CheckValidationDTO } from '@modules/auth/auth.dto';
 
 import { APP_ACTION, ERR_CODE, INJECTION_TOKEN } from '@shared/constants';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
-import { escapeRegex } from '@shared/utils/email';
 import {
   generateBadRequestResult,
   generateConflictResult,
   generateInternalServerResult,
 } from '@shared/utils/operation-result';
+import { escapeRegex } from '@shared/utils/regex';
 import { isValidDate } from '@shared/utils/validation';
 
 import { UpdateUserDTO } from './user.dto';
@@ -47,6 +47,7 @@ export class UserService extends BaseCRUDService {
 
   public getUserFilterByKeyword(keyword: string) {
     const escaped = escapeRegex(keyword);
+
     return [
       {
         username: {
@@ -59,15 +60,6 @@ export class UserService extends BaseCRUDService {
           $regex: `.*${escaped}.*`,
           $options: 'i',
         },
-      },
-      {
-        walletAddress: {
-          $regex: `.*${escaped}.*`,
-          $options: 'i',
-        },
-      },
-      {
-        code: keyword,
       },
     ];
   }

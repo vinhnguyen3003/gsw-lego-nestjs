@@ -52,7 +52,7 @@ export class PaginateItemsDTO extends SortByLanguageDTO {
   }
 
   @ApiPropertyOptional({
-    description: 'The category ids of the item',
+    description: 'The category id of the item',
   })
   @IsOptional()
   @IsAlphanumeric()

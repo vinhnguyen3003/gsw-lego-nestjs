@@ -1,52 +1,38 @@
-import {
-  CacheService,
-  HttpResponse,
-  MailService,
-  stringUtils,
-} from 'mvc-common-toolkit';
+import { HttpResponse, stringUtils } from 'mvc-common-toolkit';
 
 import {
   Body,
   Controller,
   Get,
-  Inject,
   Post,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { SystemUserDocument } from '@modules/system-user/system-user.model';
-import { SystemUserService } from '@modules/system-user/system-user.service';
 
-import { INJECTION_TOKEN } from '@shared/constants';
 import { RequestSystemUser } from '@shared/decorators/request-user';
 import { CallQueueInterceptor } from '@shared/interceptors/call-queue.interceptor';
 
-import { AdminAuthGuard } from '../auth/admin-auth.guard';
-import { AdminLoginDTO } from '../auth/auth.dto';
-import { AuthService } from '../auth/auth.service';
+import { AdminAuthGuard } from '../../../shared/guards/admin-auth.guard';
+import { AdminLoginDTO } from '../dtos/auth-admin.dto';
+import { AuthAdminService } from '../services/auth-admin.service';
 
-@ApiTags('admin auth')
+@ApiTags('Admin Auth')
 @Controller('admin/auth')
 export class AuthAdminController {
   constructor(
-    protected authService: AuthService,
+    protected authAdminService: AuthAdminService,
     protected jwtService: JwtService,
-    protected systemUserService: SystemUserService,
-    protected configService: ConfigService,
-
-    @Inject(INJECTION_TOKEN.REDIS_SERVICE)
-    protected cacheService: CacheService,
   ) {}
 
   @Post('login')
   @UseInterceptors(CallQueueInterceptor)
-  @ApiOperation({ summary: 'login system user' })
+  @ApiOperation({ summary: 'Login system user' })
   public async login(@Body() dto: AdminLoginDTO): Promise<HttpResponse> {
-    const loginResult = await this.authService.adminLogin(
+    const loginResult = await this.authAdminService.login(
       stringUtils.generateRandomId(),
       dto,
     );
@@ -73,7 +59,7 @@ export class AuthAdminController {
 
   @ApiBearerAuth()
   @UseGuards(AdminAuthGuard)
-  @ApiOperation({ summary: 'admin info' })
+  @ApiOperation({ summary: 'View admin info' })
   @Get('whoami')
   public async whoami(
     @RequestSystemUser() user: SystemUserDocument,

@@ -45,17 +45,9 @@ export class ItemController {
       },
     });
 
-    const rows = paginateResult.rows.map((item) => ({
-      ...item.toObject(),
-      categoryId: item.categoryId?.[0]?.toString() || null,
-    }));
-
     return {
       success: true,
-      data: {
-        ...paginateResult,
-        rows,
-      },
+      data: paginateResult,
     };
   }
 
