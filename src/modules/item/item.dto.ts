@@ -1,9 +1,16 @@
 import { Transform } from 'class-transformer';
-import { IsArray, IsEnum, IsIn, IsNumber, IsOptional } from 'class-validator';
+import {
+  IsAlphanumeric,
+  IsArray,
+  IsEnum,
+  IsIn,
+  IsNumber,
+  IsOptional,
+} from 'class-validator';
 
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 
-import { ITEM_TAGS, ITEM_TYPES, LANGUAGE_CODE } from '@shared/constants';
+import { ITEM_TAGS, LANGUAGE_CODE } from '@shared/constants';
 import { TrimAndLowercase } from '@shared/decorators/sanitize-input';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
 
@@ -31,13 +38,9 @@ export class PaginateItemsDTO extends SortByLanguageDTO {
   protected parseFilters(): void {
     super.parseFilters();
 
-    this.addFilter({
-      type: this.type,
-    });
-
-    if (this.categoryIds && this.categoryIds.length > 0) {
+    if (this.categoryId) {
       this.addFilter({
-        categoryId: { $in: this.categoryIds },
+        categoryId: { $in: this.categoryId },
       });
     }
 
@@ -48,21 +51,12 @@ export class PaginateItemsDTO extends SortByLanguageDTO {
     }
   }
 
-  @ApiProperty({
-    description: 'The type of item',
-    enum: ITEM_TYPES,
-  })
-  @IsEnum(ITEM_TYPES)
-  type: ITEM_TYPES;
-
   @ApiPropertyOptional({
-    description: 'The category ids of the item',
+    description: 'The category id of the item',
   })
   @IsOptional()
-  @IsArray()
-  @Transform(({ value }) => value.split(','))
-  @TrimAndLowercase({ each: true })
-  categoryIds: string[];
+  @IsAlphanumeric()
+  categoryId: string;
 
   @ApiPropertyOptional({
     description: 'The tags of the item',

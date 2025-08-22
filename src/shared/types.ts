@@ -1,6 +1,6 @@
 import { Request } from 'express';
 
-import { ENTITY_STATUS, ITEM_TYPES } from './constants';
+import { ENTITY_STATUS } from './constants';
 
 export interface UserAuthProfile {
   id: string;
@@ -40,10 +40,9 @@ export interface AppRequest extends Request {
 
 export interface ItemSeed {
   name: string;
-  type: (typeof ITEM_TYPES)[keyof typeof ITEM_TYPES];
   categoryName: string;
   image: { thumbnail: string; display: string };
-  tag?: string[];
+  tagName?: string[];
   metadata?: Record<string, any>;
 }
 

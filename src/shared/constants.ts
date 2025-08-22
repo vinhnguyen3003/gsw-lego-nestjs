@@ -134,12 +134,6 @@ export enum ENV_KEY {
   GOOGLE_CALLBACK_URL = 'GOOGLE_CALLBACK_URL',
 }
 
-export enum ITEM_TYPES {
-  ITEM = 'item',
-  TAG = 'tag',
-  CATEGORY = 'category',
-}
-
 export const ITEM_CATEGORIES: Record<string, ItemCategory> = {
   HATS_AND_HAIR: {
     name: 'hats_and_hair',
@@ -1398,13 +1392,12 @@ export const ITEM_TAGS: Record<string, ItemTag> = {
 export const DEFAULT_ITEMS: ItemSeed[] = [
   {
     name: 'Dark Brown Tousled',
-    type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.HATS_AND_HAIR.name,
     image: {
       thumbnail: '/hats-and-hair/362426_0_thumbnail.png',
       display: '/hats-and-hair/362426_0.png',
     },
-    tag: [ITEM_TAGS.SHORT.name],
+    tagName: [ITEM_TAGS.SHORT.name],
     metadata: {
       i18n: {
         en: 'Dark Brown Tousled',
@@ -1414,13 +1407,12 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
   },
   {
     name: 'Cheesy Smile',
-    type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.HATS_AND_HAIR.name,
     image: {
       thumbnail: '/hats-and-hair/383321_0_thumbnail.png',
       display: '/hats-and-hair/383321_0.png',
     },
-    tag: [],
+    tagName: [ITEM_TAGS.SHORT.name],
     metadata: {
       i18n: {
         en: 'Cheesy Smile',
@@ -1430,13 +1422,12 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
   },
   {
     name: 'Hoodie',
-    type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.BODIES.name,
     image: {
       thumbnail: '/torsos/4275461_0_thumbnail.png',
       display: '/torsos/4275461_0.png',
     },
-    tag: [ITEM_TAGS.HOODIES_AND_JUMPERS.name, ITEM_TAGS.CASUAL.name],
+    tagName: [ITEM_TAGS.HOODIES_AND_JUMPERS.name, ITEM_TAGS.CASUAL.name],
     metadata: {
       i18n: {
         en: 'Hoodie',
@@ -1446,13 +1437,12 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
   },
   {
     name: 'Navy Jeans',
-    type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.LEGS.name,
     image: {
       thumbnail: '/torsos/4275815_0_thumbnail.png',
       display: '/torsos/4275815_0.png',
     },
-    tag: [ITEM_TAGS.JEANS_AND_CASUAL.name, ITEM_TAGS.STYLE.name],
+    tagName: [ITEM_TAGS.JEANS_AND_CASUAL.name, ITEM_TAGS.STYLE.name],
     metadata: {
       i18n: {
         en: 'Navy Jeans',
@@ -1462,13 +1452,12 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
   },
   {
     name: 'Lego Croissant',
-    type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.EXTRA_ACCESSORIES.name,
     image: {
       thumbnail: '/extras/383526_0_thumbnail.png',
       display: '/extras/383526_0.png',
     },
-    tag: [ITEM_TAGS.FOOD.name],
+    tagName: [ITEM_TAGS.FOOD.name],
     metadata: {
       i18n: {
         en: 'Lego Croissant',
@@ -1478,13 +1467,12 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
   },
   {
     name: 'Tumbler Drinking Cup',
-    type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.EXTRA_ACCESSORIES.name,
     image: {
       thumbnail: '/heads/9336_0_thumbnail.png',
       display: '/heads/9336_0.png',
     },
-    tag: [ITEM_TAGS.DRINK.name, ITEM_TAGS.FOOD_AND_DRINK.name],
+    tagName: [ITEM_TAGS.DRINK.name, ITEM_TAGS.FOOD_AND_DRINK.name],
     metadata: {
       i18n: {
         en: 'Tumbler Drinking Cup',
@@ -1494,13 +1482,12 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
   },
   {
     name: 'Lego Machete',
-    type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.EXTRA_ACCESSORIES.name,
     image: {
       thumbnail: '/heads/4261301_0_thumbnail.png',
       display: '/heads/4261301_0.png',
     },
-    tag: [ITEM_TAGS.SWORDS_AND_KNIVES.name, ITEM_TAGS.WEAPONS.name],
+    tagName: [ITEM_TAGS.SWORDS_AND_KNIVES.name, ITEM_TAGS.WEAPONS.name],
     metadata: {
       i18n: {
         en: 'Lego Machete',
@@ -1510,13 +1497,12 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
   },
   {
     name: 'Lego Sci Fi Gun',
-    type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.EXTRA_ACCESSORIES.name,
     image: {
       thumbnail: '/extras/400626_0_thumbnail.png',
       display: '/extras/400626_0.png',
     },
-    tag: [ITEM_TAGS.GUNS.name, ITEM_TAGS.WEAPONS.name],
+    tagName: [ITEM_TAGS.GUNS.name, ITEM_TAGS.WEAPONS.name],
     metadata: {
       i18n: {
         en: 'Lego Sci Fi Gun',
@@ -1526,13 +1512,12 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
   },
   {
     name: 'Lego Laptop',
-    type: ITEM_TYPES.ITEM,
     categoryName: ITEM_CATEGORIES.EXTRA_ACCESSORIES.name,
     image: {
       thumbnail: '/extras/389921_0_thumbnail.png',
       display: '/extras/389921_0.png',
     },
-    tag: [ITEM_TAGS.SCHOOL.name, ITEM_TAGS.WORK_AND_SCHOOL.name],
+    tagName: [ITEM_TAGS.SCHOOL.name, ITEM_TAGS.WORK_AND_SCHOOL.name],
     metadata: {
       i18n: {
         en: 'Lego Laptop',

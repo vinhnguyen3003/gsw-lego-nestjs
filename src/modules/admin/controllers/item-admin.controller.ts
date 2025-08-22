@@ -15,7 +15,6 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { ItemService } from '@modules/item/item.service';
 
-import { ITEM_TYPES } from '@shared/constants';
 import { AdminAuthGuard } from '@shared/guards/admin-auth.guard';
 import { generateNotFoundResult } from '@shared/utils/operation-result';
 
@@ -41,9 +40,8 @@ export class ItemAdminController {
       select: {
         id: 1,
         name: 1,
-        type: 1,
         categoryId: 1,
-        tag: 1,
+        tagIds: 1,
         image: 1,
         metadata: 1,
       },
@@ -74,9 +72,8 @@ export class ItemAdminController {
   public async createItem(@Body() dto: CreateItemDTO): Promise<HttpResponse> {
     const newItem = await this.itemService.create({
       image: dto.image,
-      type: ITEM_TYPES.ITEM,
-      categoryId: [dto.categoryId],
-      tag: dto.tags,
+      categoryId: dto.categoryId,
+      tagIds: dto.tagIds,
       name: dto.name,
     });
 
@@ -99,8 +96,8 @@ export class ItemAdminController {
 
     const updatedItem = await this.itemService.updateById(itemId, {
       image: dto.image,
-      categoryId: [dto.categoryId],
-      tag: dto.tags,
+      categoryId: dto.categoryId,
+      tag: dto.tagIds,
       name: dto.name,
     });
 

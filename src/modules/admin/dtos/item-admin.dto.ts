@@ -2,7 +2,6 @@ import { Transform, Type } from 'class-transformer';
 import {
   IsAlphanumeric,
   IsArray,
-  IsEnum,
   IsIn,
   IsOptional,
   IsString,
@@ -13,7 +12,7 @@ import {
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { ITEM_TAGS, ITEM_TYPES } from '@shared/constants';
+import { ITEM_TAGS } from '@shared/constants';
 import { TrimAndLowercase } from '@shared/decorators/sanitize-input';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
 
@@ -22,10 +21,6 @@ const VALID_TAG_NAMES = Object.values(ITEM_TAGS).map((tag) => tag.name);
 export class PaginateItemsDTO extends PaginatedDateTimeDTO {
   protected parseFilters(): void {
     super.parseFilters();
-
-    this.addFilter({
-      type: this.type,
-    });
 
     if (this.categoryId) {
       this.addFilter({
@@ -39,13 +34,6 @@ export class PaginateItemsDTO extends PaginatedDateTimeDTO {
       });
     }
   }
-
-  @ApiProperty({
-    description: 'The type of item',
-    enum: ITEM_TYPES,
-  })
-  @IsEnum(ITEM_TYPES)
-  type: ITEM_TYPES;
 
   @ApiPropertyOptional({
     description: 'The category id of the item',
@@ -107,7 +95,7 @@ export class CreateItemDTO {
   @Transform(({ value }) => value.split(','))
   @IsIn(VALID_TAG_NAMES, { each: true })
   @TrimAndLowercase({ each: true })
-  tags: string[];
+  tagIds: string[];
 
   @ApiPropertyOptional({
     example: { thumbnail: 'thumbnail.png', display: 'display.png' },
