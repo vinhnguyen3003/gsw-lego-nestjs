@@ -8,9 +8,9 @@ import {
   IsOptional,
 } from 'class-validator';
 
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 
-import { ITEM_TAGS, ITEM_TYPES, LANGUAGE_CODE } from '@shared/constants';
+import { ITEM_TAGS, LANGUAGE_CODE } from '@shared/constants';
 import { TrimAndLowercase } from '@shared/decorators/sanitize-input';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
 
@@ -38,10 +38,6 @@ export class PaginateItemsDTO extends SortByLanguageDTO {
   protected parseFilters(): void {
     super.parseFilters();
 
-    this.addFilter({
-      type: this.type,
-    });
-
     if (this.categoryId) {
       this.addFilter({
         categoryId: this.categoryId,
@@ -54,13 +50,6 @@ export class PaginateItemsDTO extends SortByLanguageDTO {
       });
     }
   }
-
-  @ApiProperty({
-    description: 'The type of item',
-    enum: ITEM_TYPES,
-  })
-  @IsEnum(ITEM_TYPES)
-  type: ITEM_TYPES;
 
   @ApiPropertyOptional({
     description: 'The category id of the item',

@@ -1,7 +1,5 @@
 import { Request } from 'express';
 
-import { ITEM_TYPES } from './constants';
-
 export interface UserAuthProfile {
   id: string;
   email: string;
@@ -38,10 +36,9 @@ export interface AppRequest extends Request {
 
 export interface ItemSeed {
   name: string;
-  type: (typeof ITEM_TYPES)[keyof typeof ITEM_TYPES];
   categoryName: string;
   image: { thumbnail: string; display: string };
-  tag?: string[];
+  tagName?: string[];
   metadata?: Record<string, any>;
 }
 
@@ -52,4 +49,25 @@ export interface CharacterMetadata {
   hatAndHairId: string;
   bodyId: string;
   extraAccessoryId: string;
+}
+
+export interface ItemCategory {
+  name: string;
+  metadata: {
+    i18n: {
+      en: string;
+      vi: string;
+    };
+  };
+}
+
+export interface ItemTag {
+  name: string;
+  metadata: {
+    i18n: {
+      en: string;
+      vi: string;
+    };
+  };
+  categoryName: string[];
 }
