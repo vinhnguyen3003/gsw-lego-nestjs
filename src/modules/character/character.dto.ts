@@ -20,14 +20,6 @@ export class CharacterIdDTO {
   characterId: string;
 }
 
-export class CreateCharacterDTO {
-  @ApiProperty()
-  @IsString()
-  @MinLength(1)
-  @MaxLength(100)
-  name: string;
-}
-
 export class ItemDataDTO {
   @ApiProperty()
   @IsString()
@@ -52,6 +44,20 @@ export class ItemDataDTO {
   @ApiProperty()
   @IsString()
   extraAccessoryId: string;
+}
+
+export class CreateCharacterDTO {
+  @ApiProperty()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(100)
+  name: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsObject()
+  @Type(() => Object)
+  data?: ItemDataDTO;
 }
 
 export class UpdateCharacterDTO {

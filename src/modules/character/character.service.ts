@@ -95,12 +95,23 @@ export class CharacterService extends BaseCRUDService {
     try {
       const count = await this.count({ userId });
       if (count >= MAX_CHARACTERS_CAN_CREATE) {
-        return generateBadRequestResult('maximum number of characters reached');
+        return generateBadRequestResult(
+          'maximum number of characters reached',
+          ERR_CODE.MAX_CHARACTERS_REACHED,
+        );
       }
 
       const result = await this.create({
         userId: userId,
         name: dto.name,
+        metadata: {
+          skinId: dto.data.skinId ?? null,
+          headId: dto.data.headId ?? null,
+          legsId: dto.data.legsId ?? null,
+          hatAndHairId: dto.data.hatAndHairId ?? null,
+          bodyId: dto.data.bodyId ?? null,
+          extraAccessoryId: dto.data.extraAccessoryId ?? null,
+        },
       });
 
       return {
