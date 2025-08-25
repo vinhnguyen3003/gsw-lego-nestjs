@@ -15,43 +15,27 @@ export class PaginateListOfOrdersDTO extends PaginatedDateTimeDTO {
   protected parseFilters(): void {
     super.parseFilters();
 
-    if (this.fulfillmentStatus && Array.isArray(this.fulfillmentStatus)) {
+    if (this.fulfillmentStatus) {
       this.addFilter({
         fulfillmentStatus: { $in: this.fulfillmentStatus },
       });
-    } else if (this.fulfillmentStatus) {
-      this.addFilter({
-        fulfillmentStatus: this.fulfillmentStatus,
-      });
     }
 
-    if (this.financialStatus && Array.isArray(this.financialStatus)) {
+    if (this.financialStatus) {
       this.addFilter({
         financialStatus: { $in: this.financialStatus },
       });
-    } else if (this.financialStatus) {
-      this.addFilter({
-        financialStatus: this.financialStatus,
-      });
     }
 
-    if (this.deliveryStatus && Array.isArray(this.deliveryStatus)) {
+    if (this.deliveryStatus) {
       this.addFilter({
         deliveryStatus: { $in: this.deliveryStatus },
       });
-    } else if (this.deliveryStatus) {
-      this.addFilter({
-        deliveryStatus: this.deliveryStatus,
-      });
     }
 
-    if (this.orderStatus && Array.isArray(this.orderStatus)) {
+    if (this.orderStatus) {
       this.addFilter({
         status: { $in: this.orderStatus },
-      });
-    } else if (this.orderStatus) {
-      this.addFilter({
-        status: this.orderStatus,
       });
     }
   }
