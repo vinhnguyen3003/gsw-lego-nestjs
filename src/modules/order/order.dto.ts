@@ -106,12 +106,6 @@ class PrintAreaDTO {
 }
 
 export class CreatePrintifyProductDTO {
-  @ApiProperty()
-  @IsString()
-  @MaxLength(20)
-  @TrimAndLowercase()
-  shopId: string;
-
   @ApiProperty({ example: 'Product test hahahahahaha' })
   @IsString()
   @IsNotEmpty()
@@ -139,11 +133,11 @@ export class CreatePrintifyProductDTO {
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => VariantDTO)
-  variants: VariantDTO[];
+  variants: string[];
 
   @ApiProperty({ type: [PrintAreaDTO] })
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => PrintAreaDTO)
-  printAreas: PrintAreaDTO[];
+  printAreas: string[];
 }

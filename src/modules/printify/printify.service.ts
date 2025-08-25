@@ -12,6 +12,7 @@ import {
 import { ENV_KEY, HEADER_KEY, INJECTION_TOKEN } from '@shared/constants';
 import { PartnerService } from '@shared/services/partner.service';
 import { httpAgent, httpsAgent } from '@shared/utils/http-agent';
+import { normalizeDto } from '@shared/utils/string-case';
 
 @Injectable()
 export class PrintifyService extends PartnerService {
@@ -71,8 +72,10 @@ export class PrintifyService extends PartnerService {
   }
 
   public createProduct(shopId: string, dto: CreatePrintifyProductDTO) {
+    const payload = normalizeDto(dto);
+
     return this.sendToPartner('post', `/shops/${shopId}/products.json`, {
-      dto,
+      payload,
     });
   }
 }
