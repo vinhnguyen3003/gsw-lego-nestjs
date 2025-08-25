@@ -103,6 +103,14 @@ export class CharacterService extends BaseCRUDService {
       const result = await this.create({
         userId: userId,
         name: dto.name,
+        metadata: {
+          skinId: dto.data.skinId ?? null,
+          headId: dto.data.headId ?? null,
+          legsId: dto.data.legsId ?? null,
+          hatAndHairId: dto.data.hatAndHairId ?? null,
+          bodyId: dto.data.bodyId ?? null,
+          extraAccessoryId: dto.data.extraAccessoryId ?? null,
+        },
       });
 
       return {
