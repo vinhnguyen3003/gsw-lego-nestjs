@@ -52,6 +52,7 @@ export enum HEADER_KEY {
   SESSION_TOKEN = 'X-Session-Token',
   ACCESS_KEY_ID = 'X-Access-Key-ID',
   ACCESS_KEY_SECRET = 'X-Access-Key-Secret',
+  AUTHORIZATION = 'Authorization',
 }
 
 export const APP_ACTION = {
@@ -69,6 +70,8 @@ export const APP_ACTION = {
   PRINT_CHARACTER: 'PRINT_CHARACTER'.toLowerCase(),
   GET_ALL_CHARACTERS: 'GET_ALL_CHARACTERS'.toLowerCase(),
   SOCIAL_LOGIN: 'SOCIAL_LOGIN'.toLowerCase(),
+  ADMIN_LOGIN: 'ADMIN_LOGIN'.toLowerCase(),
+  SEND_HTTP_REQUEST: 'SEND_HTTP_REQUEST'.toLowerCase(),
 };
 
 export enum ENTITY_STATUS {
@@ -129,6 +132,9 @@ export enum ENV_KEY {
   GOOGLE_CLIENT_ID = 'GOOGLE_CLIENT_ID',
   GOOGLE_CLIENT_SECRET = 'GOOGLE_CLIENT_SECRET',
   GOOGLE_CALLBACK_URL = 'GOOGLE_CALLBACK_URL',
+
+  PRINTIFY_URL = 'PRINTIFY_URL',
+  PRINTIFY_ACCESS_TOKEN = 'PRINTIFY_ACCESS_TOKEN',
 }
 
 export const ITEM_CATEGORIES: Record<string, ItemCategory> = {
