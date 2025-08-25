@@ -85,7 +85,7 @@ export class ItemService extends BaseCRUDService implements OnModuleInit {
     const categoryTagPairs = tags.flatMap((tag) =>
       tag.categoryIds.map((categoryId: string) => ({
         categoryId,
-        tag: { id: tag.id, name: tag.name },
+        tag: { id: tag.id, name: tag.name, metadata: tag.metadata },
       })),
     );
 
