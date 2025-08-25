@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 
-import { PrintifyService } from './Printify.service';
+import { PrintifyService } from './printify.service';
 
 @Module({
   providers: [PrintifyService],
