@@ -1,9 +1,19 @@
+import { groupBy } from 'lodash';
 import { Model } from 'mongoose';
+import {
+  CacheService,
+  OperationResult,
+  SET_CACHE_POLICY,
+} from 'mvc-common-toolkit';
+import { tryParseStringIntoCorrectData } from 'mvc-common-toolkit/dist/src/pkg/object-helper';
 
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 
-import { ITEM_TAGS } from '@shared/constants';
+import { GetAllItemTagsByFilterDTO } from '@modules/item/item.dto';
+
+import { getAllItemTagsByFilterCacheKey } from '@shared/cache-key';
+import { CACHE_TTL_1_DAY, INJECTION_TOKEN, ITEM_TAGS } from '@shared/constants';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
 
 import { ItemCategoryService } from './../item-category/item-category.service';
@@ -16,6 +26,9 @@ export class ItemTagService extends BaseCRUDService {
   constructor(
     @InjectModel(ItemTag.name)
     model: Model<ItemTagDocument>,
+
+    @Inject(INJECTION_TOKEN.REDIS_SERVICE)
+    protected cacheService: CacheService,
 
     protected itemCategoryService: ItemCategoryService,
   ) {
@@ -50,5 +63,78 @@ export class ItemTagService extends BaseCRUDService {
 
       this.logger.log('Default tags initialized.');
     }
+  }
+
+  public async getAllItemTagsGroupedByCategory(
+    dto: GetAllItemTagsByFilterDTO,
+  ): Promise<OperationResult> {
+    const cacheKey = getAllItemTagsByFilterCacheKey(dto.tagIds, dto.groupBy);
+    const cachedData = await this.cacheService.get(cacheKey);
+
+    if (cachedData) {
+      return tryParseStringIntoCorrectData(cachedData);
+    }
+
+    if (dto.groupBy && dto.groupBy === 'category') {
+      const categories = await this.itemCategoryService.getAll();
+      const categoryIds = categories.map((c) => c.id);
+
+      const tags = await this.getAll({
+        categoryIds: { $in: categoryIds },
+        ...(dto.tagIds?.length ? { _id: { $in: dto.tagIds } } : {}),
+      });
+      const tagsGroupedByCategory = this.groupTagsByCategory(tags, categories);
+
+      this.cacheService.set(cacheKey, JSON.stringify(tagsGroupedByCategory), {
+        policy: SET_CACHE_POLICY.WITH_TTL,
+        value: CACHE_TTL_1_DAY,
+      });
+
+      return {
+        success: true,
+        data: tagsGroupedByCategory,
+      };
+    }
+
+    const tags = await this.getAll(
+      {
+        ...(dto.tagIds?.length ? { _id: { $in: dto.tagIds } } : {}),
+      },
+      {
+        select: {
+          _id: 1,
+          name: 1,
+          metadata: 1,
+          categoryIds: 1,
+        },
+      },
+    );
+
+    await this.cacheService.set(cacheKey, JSON.stringify(tags), {
+      policy: SET_CACHE_POLICY.WITH_TTL,
+      value: CACHE_TTL_1_DAY,
+    });
+
+    return {
+      success: true,
+      data: tags,
+    };
+  }
+
+  protected groupTagsByCategory(tags: any[], categories: any[]) {
+    const categoryTagPairs = tags.flatMap((tag) =>
+      tag.categoryIds.map((categoryId: string) => ({
+        categoryId,
+        tag: { id: tag.id, name: tag.name, metadata: tag.metadata },
+      })),
+    );
+
+    const groupedTags = groupBy(categoryTagPairs, 'categoryId');
+
+    return categories.map((category) => ({
+      categoryId: category.id,
+      categoryName: category.name,
+      tags: (groupedTags[category.id] || []).map((p) => p.tag),
+    }));
   }
 }

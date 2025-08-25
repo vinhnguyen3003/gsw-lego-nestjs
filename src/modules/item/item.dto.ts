@@ -6,6 +6,8 @@ import {
   IsIn,
   IsNumber,
   IsOptional,
+  IsString,
+  Length,
 } from 'class-validator';
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
@@ -67,4 +69,24 @@ export class PaginateItemsDTO extends SortByLanguageDTO {
   @IsIn(VALID_TAG_NAMES, { each: true })
   @TrimAndLowercase({ each: true })
   tags: string[];
+}
+
+export class GetAllItemTagsByFilterDTO {
+  @ApiPropertyOptional({
+    description: 'The tags of the item',
+  })
+  @IsOptional()
+  @IsArray()
+  @Transform(({ value }) => value.split(','))
+  @TrimAndLowercase({ each: true })
+  tagIds: string[];
+
+  @ApiPropertyOptional({
+    example: 'category',
+  })
+  @IsOptional()
+  @IsString()
+  @TrimAndLowercase()
+  @Length(3, 20)
+  groupBy: string;
 }

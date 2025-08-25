@@ -8,7 +8,7 @@ import { ItemTagService } from '@modules/item-tag/item-tag.service';
 
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
 
-import { PaginateItemsDTO } from './item.dto';
+import { GetAllItemTagsByFilterDTO, PaginateItemsDTO } from './item.dto';
 import { ItemService } from './item.service';
 
 @ApiTags('Item')
@@ -71,30 +71,12 @@ export class ItemController {
   }
 
   @Get('tags')
-  @ApiOperation({ summary: 'get paginated item tags' })
-  public async paginateItemTags(
-    @Query() dto: PaginatedDateTimeDTO,
-  ): Promise<HttpResponse> {
-    const paginateResult = await this.itemTagService.paginate(dto, {
-      select: {
-        id: 1,
-        name: 1,
-        metadata: 1,
-        categoryIds: 1,
-      },
-    });
-
-    return {
-      success: true,
-      data: paginateResult,
-    };
-  }
-
-  @Get('tags/grouped-by-category')
   @ApiOperation({ summary: 'Get all item tags grouped by category' })
-  public async getAllItemTagsGroupedByCategory(): Promise<HttpResponse> {
+  public async getAllItemTagsGroupedByCategory(
+    @Query() dto: GetAllItemTagsByFilterDTO,
+  ): Promise<HttpResponse> {
     const getAllItemTagsResult =
-      await this.itemService.getAllItemTagsGroupedByCategory();
+      await this.itemTagService.getAllItemTagsGroupedByCategory(dto);
 
     if (!getAllItemTagsResult.success) {
       return getAllItemTagsResult;

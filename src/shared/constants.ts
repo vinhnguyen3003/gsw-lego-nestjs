@@ -26,6 +26,7 @@ export const ERR_CODE = {
   USER_ALREADY_VERIFIED: 'USER_ALREADY_VERIFIED'.toLowerCase(),
   BIRTHDATE_INVALID: 'BIRTHDATE_INVALID'.toLowerCase(),
   CHARACTER_NOT_FOUND: 'CHARACTER_NOT_FOUND'.toLowerCase(),
+  MAX_CHARACTERS_REACHED: 'MAX_CHARACTERS_REACHED'.toLowerCase(),
 };
 
 export const MAX_CHARACTERS_CAN_CREATE = 6;
@@ -36,6 +37,7 @@ export const MAX_SEND_EMAIL_RECORDS_PER_MINUTE = 2;
 export const CALL_QUEUE_SAFE_THRESHOLD = 60 * 5;
 export const SPAM_BAN_EXPIRAION_SECS = 60 * 5;
 export const DEFAULT_MAX_CONCURRENT_CALL = 1;
+export const CACHE_TTL_1_DAY = 60 * 60 * 24;
 
 export enum METADATA_KEY {
   MAX_CONCURRENCY_CALL = 'max_concurrency_call',
