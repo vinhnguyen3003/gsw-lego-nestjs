@@ -12,6 +12,7 @@ import {
 import { ENV_KEY, HEADER_KEY, INJECTION_TOKEN } from '@shared/constants';
 import { PartnerService } from '@shared/services/partner.service';
 import { httpAgent, httpsAgent } from '@shared/utils/http-agent';
+import { normalizePrintifyPaginateResult } from '@shared/utils/printify';
 import { normalizeDto } from '@shared/utils/string-case';
 
 @Injectable()
@@ -67,8 +68,29 @@ export class PrintifyService extends PartnerService {
     return this.sendToPartner('get', '/shops.json');
   }
 
-  public getListOfProductsByShopId(dto: GetListOfProdcutsByShopIdDTO) {
-    return this.sendToPartner('get', `/shops/${dto.shopId}/products.json`);
+  public async getListOfProductsByShopId(dto: GetListOfProdcutsByShopIdDTO) {
+    const { limit, page } = normalizePrintifyPaginateResult(dto);
+
+    const response = await this.sendToPartner(
+      'get',
+      `/shops/${dto.shopId}/products.json`,
+      {
+        limit,
+        page,
+      },
+    );
+
+    console.log('length', response.data.data.length);
+    console.log('response', response.data);
+
+    return response.data;
+
+    return {
+      rows: response.data.data,
+      total: response.data.total,
+      limit: dto.limit,
+      offset: dto.offset,
+    };
   }
 
   public createProduct(shopId: string, dto: CreatePrintifyProductDTO) {
