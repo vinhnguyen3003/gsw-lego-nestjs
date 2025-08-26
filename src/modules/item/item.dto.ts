@@ -12,11 +12,9 @@ import {
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
-import { ITEM_TAGS, LANGUAGE_CODE } from '@shared/constants';
+import { LANGUAGE_CODE } from '@shared/constants';
 import { TrimAndLowercase } from '@shared/decorators/sanitize-input';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
-
-const VALID_TAG_NAMES = Object.values(ITEM_TAGS).map((tag) => tag.name);
 
 export class SortByLanguageDTO extends PaginatedDateTimeDTO {
   @ApiPropertyOptional({
@@ -46,9 +44,9 @@ export class PaginateItemsDTO extends SortByLanguageDTO {
       });
     }
 
-    if (this.tags && this.tags.length > 0) {
+    if (this.tagIds && this.tagIds.length > 0) {
       this.addFilter({
-        tag: { $in: this.tags },
+        tagIds: { $in: this.tagIds },
       });
     }
   }
@@ -66,9 +64,8 @@ export class PaginateItemsDTO extends SortByLanguageDTO {
   @IsOptional()
   @IsArray()
   @Transform(({ value }) => value.split(','))
-  @IsIn(VALID_TAG_NAMES, { each: true })
   @TrimAndLowercase({ each: true })
-  tags: string[];
+  tagIds: string[];
 }
 
 export class GetAllItemTagsByFilterDTO {
