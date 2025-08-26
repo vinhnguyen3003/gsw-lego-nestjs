@@ -51,6 +51,7 @@ export enum HEADER_KEY {
   ACCESS_KEY_ID = 'X-Access-Key-ID',
   ACCESS_KEY_SECRET = 'X-Access-Key-Secret',
   AUTHORIZATION = 'Authorization',
+  SHOPIFY_ACCESS_TOKEN = 'X-Shopify-Access-Token',
 }
 
 export const APP_ACTION = {
@@ -132,6 +133,9 @@ export enum ENV_KEY {
 
   PRINTIFY_URL = 'PRINTIFY_URL',
   PRINTIFY_ACCESS_TOKEN = 'PRINTIFY_ACCESS_TOKEN',
+
+  SHOPIFY_URL = 'SHOPIFY_URL',
+  SHOPIFY_ACCESS_TOKEN = 'SHOPIFY_ACCESS_TOKEN',
 }
 
 export enum ITEM_TYPES {
