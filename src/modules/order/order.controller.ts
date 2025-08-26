@@ -3,7 +3,7 @@ import { HttpResponse } from 'mvc-common-toolkit';
 import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { PrintifyService } from '@modules/printify/Printify.service';
+import { PrintifyService } from '@modules/printify/printify.service';
 
 import {
   CreatePrintifyProductDTO,
