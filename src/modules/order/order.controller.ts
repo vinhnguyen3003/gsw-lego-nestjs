@@ -1,9 +1,19 @@
 import { HttpResponse } from 'mvc-common-toolkit';
 
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { PrintifyService } from '@modules/printify/printify.service';
+
+import { AuthGuard } from '@shared/guards/auth.guard';
 
 import {
   CreatePrintifyProductDTO,
@@ -12,7 +22,9 @@ import {
 } from './order.dto';
 
 @ApiTags('Order')
+@ApiBearerAuth()
 @Controller('orders')
+@UseGuards(AuthGuard)
 export class OrderController {
   constructor(protected printifyService: PrintifyService) {}
 
