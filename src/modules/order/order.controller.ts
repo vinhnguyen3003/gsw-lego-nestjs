@@ -3,7 +3,7 @@ import { HttpResponse } from 'mvc-common-toolkit';
 import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { PrintifyService } from '@modules/printify/Printify.service';
+import { PrintifyService } from '@modules/printify/printify.service';
 
 import {
   CreatePrintifyProductDTO,
@@ -44,10 +44,16 @@ export class OrderController {
 
   @Get('shops/:shopId/products')
   @ApiOperation({ summary: 'Get list of products by shop id' })
-  public getListOfProductsByShopId(
+  public async getListOfProductsByShopId(
     @Param() dto: GetListOfProdcutsByShopIdDTO,
   ): Promise<HttpResponse> {
-    return this.printifyService.getListOfProductsByShopId(dto);
+    const paginateResult =
+      await this.printifyService.getListOfProductsByShopId(dto);
+
+    return {
+      success: true,
+      data: paginateResult,
+    };
   }
 
   @Post('shops/:shopId/products')
