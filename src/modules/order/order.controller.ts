@@ -4,6 +4,9 @@ import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { PrintifyService } from '@modules/printify/printify.service';
+import { ShopifyService } from '@modules/shopify/shopify.service';
+
+import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
 
 import {
   CreatePrintifyProductDTO,
@@ -14,7 +17,10 @@ import {
 @ApiTags('Order')
 @Controller('orders')
 export class OrderController {
-  constructor(protected printifyService: PrintifyService) {}
+  constructor(
+    protected printifyService: PrintifyService,
+    protected shopifyService: ShopifyService,
+  ) {}
 
   @Get('variants')
   @ApiOperation({ summary: 'Get list of variants' })
@@ -63,5 +69,13 @@ export class OrderController {
     @Body() dto: CreatePrintifyProductDTO,
   ): Promise<HttpResponse> {
     return this.printifyService.createProduct(params.shopId, dto);
+  }
+
+  @Get()
+  @ApiOperation({ summary: 'Get list of orders' })
+  public getListOfOrders(
+    @Query() dto: PaginatedDateTimeDTO,
+  ): Promise<HttpResponse> {
+    return this.shopifyService.getListOfOrders(dto);
   }
 }
