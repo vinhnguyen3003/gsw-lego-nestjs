@@ -50,7 +50,6 @@ export class CharacterService extends BaseCRUDService {
     if (!metadata) return [];
 
     const itemIds = [
-      metadata.skinId,
       metadata.headId,
       metadata.legsId,
       metadata.hatAndHairId,
@@ -78,7 +77,6 @@ export class CharacterService extends BaseCRUDService {
     const itemMap = new Map(items.map((app) => [app.id, app]));
 
     return [
-      itemMap.get(metadata.skinId),
       itemMap.get(metadata.headId),
       itemMap.get(metadata.legsId),
       itemMap.get(metadata.hatAndHairId),
@@ -94,12 +92,22 @@ export class CharacterService extends BaseCRUDService {
     try {
       const count = await this.count({ userId });
       if (count >= MAX_CHARACTERS_CAN_CREATE) {
-        return generateBadRequestResult('maximum number of characters reached');
+        return generateBadRequestResult(
+          'maximum number of characters reached',
+          ERR_CODE.MAX_CHARACTERS_REACHED,
+        );
       }
 
       const result = await this.create({
         userId: userId,
         name: dto.name,
+        metadata: {
+          headId: dto.data.headId ?? null,
+          legsId: dto.data.legsId ?? null,
+          hatAndHairId: dto.data.hatAndHairId ?? null,
+          bodyId: dto.data.bodyId ?? null,
+          extraAccessoryId: dto.data.extraAccessoryId ?? null,
+        },
       });
 
       return {

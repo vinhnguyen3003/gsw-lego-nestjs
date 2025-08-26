@@ -1,16 +1,12 @@
 import { Model } from 'mongoose';
-import { AuditService } from 'mvc-common-toolkit';
 
-import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 
-import {
-  DEFAULT_ITEMS,
-  INJECTION_TOKEN,
-  ITEM_CATEGORIES,
-  ITEM_TAGS,
-  ITEM_TYPES,
-} from '@shared/constants';
+import { ItemCategoryService } from '@modules/item-category/item-category.service';
+import { ItemTagService } from '@modules/item-tag/item-tag.service';
+
+import { DEFAULT_ITEMS } from '@shared/constants';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
 
 import { Item, ItemDocument } from './item.model';
@@ -23,73 +19,55 @@ export class ItemService extends BaseCRUDService implements OnModuleInit {
     @InjectModel(Item.name)
     model: Model<ItemDocument>,
 
-    @Inject(INJECTION_TOKEN.AUDIT_SERVICE)
-    protected auditService: AuditService,
+    protected itemCategoryService: ItemCategoryService,
+    protected itemTagService: ItemTagService,
   ) {
     super(model);
   }
 
   public async onModuleInit() {
-    const [categoryCount, tagCount, itemCount] = await Promise.all([
-      this.count({
-        type: ITEM_TYPES.CATEGORY,
-      }),
-      this.count({
-        type: ITEM_TYPES.TAG,
-      }),
-      this.count({
-        type: ITEM_TYPES.ITEM,
-      }),
-    ]);
+    await this.itemCategoryService.initDefaultItemCategories();
+    await this.itemTagService.initDefaultItemTags();
 
-    const seeds = [
-      {
-        count: categoryCount,
-        data: ITEM_CATEGORIES,
-        type: ITEM_TYPES.CATEGORY,
-      },
-      { count: tagCount, data: ITEM_TAGS, type: ITEM_TYPES.TAG },
-    ];
-
-    for (const { count, data: data, type } of seeds) {
-      if (count === 0) {
-        this.logger.warn('Initializing default categories and tags...');
-
-        const items = Object.values(data).map((item) => ({
-          name: item.name,
-          type,
-          metadata: item.metadata,
-        }));
-
-        await this.bulkCreate(items);
-
-        this.logger.log('Default categories and tags initialized.');
-      }
-    }
+    const itemCount = await this.count();
 
     if (itemCount === 0) {
-      const categories: any[] = await this.getAll({
-        type: ITEM_TYPES.CATEGORY,
+      this.logger.warn('No items found. Initializing default items...');
+
+      const [categories, tags] = await Promise.all([
+        this.itemCategoryService.getAll(),
+        this.itemTagService.getAll(),
+      ]);
+
+      const categoryMap = new Map(
+        categories.map((category) => [category.name, category.id]),
+      );
+      const tagMap = new Map(tags.map((tag) => [tag.name, tag.id]));
+
+      const itemsToInsert = DEFAULT_ITEMS.map((item) => {
+        const categoryId = categoryMap.get(item.categoryName);
+
+        if (!categoryId)
+          throw new Error(`Category not found for: ${item.name}`);
+
+        const tagIds = (item.tagName || []).map((tagName) => {
+          const tagId = tagMap.get(tagName);
+
+          if (!tagId) throw new Error(`Tag not found for: ${tagName}`);
+          return tagId;
+        });
+
+        return {
+          name: item.name,
+          image: item.image,
+          metadata: item.metadata ?? {},
+          categoryId,
+          tagIds,
+        };
       });
 
-      const categoryMap = new Map(categories.map((c) => [c.name, c.id]));
+      await this.bulkCreate(itemsToInsert);
 
-      const itemDocs = DEFAULT_ITEMS.map((a) => ({
-        image: a.image,
-        type: a.type,
-        name: a.name,
-        tag: a.tag ?? [],
-        metadata: a.metadata ?? {},
-        categoryId: categoryMap.get(a.categoryName),
-      }));
-
-      const missingCategory = itemDocs.find((doc) => !doc.categoryId);
-
-      if (missingCategory) {
-        throw new Error(`Category ID not found for: ${missingCategory.name}`);
-      }
-
-      await this.bulkCreate(itemDocs);
       this.logger.log('Default items initialized.');
     }
   }

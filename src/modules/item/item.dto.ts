@@ -6,15 +6,15 @@ import {
   IsIn,
   IsNumber,
   IsOptional,
+  IsString,
+  Length,
 } from 'class-validator';
 
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 
-import { ITEM_TAGS, ITEM_TYPES, LANGUAGE_CODE } from '@shared/constants';
+import { LANGUAGE_CODE } from '@shared/constants';
 import { TrimAndLowercase } from '@shared/decorators/sanitize-input';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
-
-const VALID_TAG_NAMES = Object.values(ITEM_TAGS).map((tag) => tag.name);
 
 export class SortByLanguageDTO extends PaginatedDateTimeDTO {
   @ApiPropertyOptional({
@@ -38,29 +38,18 @@ export class PaginateItemsDTO extends SortByLanguageDTO {
   protected parseFilters(): void {
     super.parseFilters();
 
-    this.addFilter({
-      type: this.type,
-    });
-
     if (this.categoryId) {
       this.addFilter({
         categoryId: this.categoryId,
       });
     }
 
-    if (this.tags && this.tags.length > 0) {
+    if (this.tagIds && this.tagIds.length > 0) {
       this.addFilter({
-        tag: { $in: this.tags },
+        tagIds: { $in: this.tagIds },
       });
     }
   }
-
-  @ApiProperty({
-    description: 'The type of item',
-    enum: ITEM_TYPES,
-  })
-  @IsEnum(ITEM_TYPES)
-  type: ITEM_TYPES;
 
   @ApiPropertyOptional({
     description: 'The category id of the item',
@@ -75,7 +64,26 @@ export class PaginateItemsDTO extends SortByLanguageDTO {
   @IsOptional()
   @IsArray()
   @Transform(({ value }) => value.split(','))
-  @IsIn(VALID_TAG_NAMES, { each: true })
   @TrimAndLowercase({ each: true })
-  tags: string[];
+  tagIds: string[];
+}
+
+export class GetAllItemTagsByFilterDTO {
+  @ApiPropertyOptional({
+    description: 'The tags of the item',
+  })
+  @IsOptional()
+  @IsArray()
+  @Transform(({ value }) => value.split(','))
+  @TrimAndLowercase({ each: true })
+  tagIds: string[];
+
+  @ApiPropertyOptional({
+    example: 'category',
+  })
+  @IsOptional()
+  @IsString()
+  @TrimAndLowercase()
+  @Length(3, 20)
+  groupBy: string;
 }

@@ -3,16 +3,22 @@ import { HttpResponse } from 'mvc-common-toolkit';
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { ITEM_TYPES } from '@shared/constants';
+import { ItemCategoryService } from '@modules/item-category/item-category.service';
+import { ItemTagService } from '@modules/item-tag/item-tag.service';
+
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
 
-import { PaginateItemsDTO } from './item.dto';
+import { GetAllItemTagsByFilterDTO, PaginateItemsDTO } from './item.dto';
 import { ItemService } from './item.service';
 
 @ApiTags('Item')
 @Controller('items')
 export class ItemController {
-  constructor(protected itemService: ItemService) {}
+  constructor(
+    protected itemService: ItemService,
+    protected itemCategoryService: ItemCategoryService,
+    protected itemTagService: ItemTagService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'get paginated items' })
@@ -32,9 +38,8 @@ export class ItemController {
       select: {
         id: 1,
         name: 1,
-        type: 1,
         categoryId: 1,
-        tag: 1,
+        tagIds: 1,
         image: 1,
         metadata: 1,
       },
@@ -51,11 +56,7 @@ export class ItemController {
   public async paginateItemCategories(
     @Query() dto: PaginatedDateTimeDTO,
   ): Promise<HttpResponse> {
-    dto.addFilter({
-      type: ITEM_TYPES.CATEGORY,
-    });
-
-    const paginateResult = await this.itemService.paginate(dto, {
+    const paginateResult = await this.itemCategoryService.paginate(dto, {
       select: {
         id: 1,
         name: 1,
@@ -70,25 +71,20 @@ export class ItemController {
   }
 
   @Get('tags')
-  @ApiOperation({ summary: 'get paginated item tags' })
-  public async paginateItemTags(
-    @Query() dto: PaginatedDateTimeDTO,
+  @ApiOperation({ summary: 'Get all item tags by filter' })
+  public async getAllItemTagsByFilter(
+    @Query() dto: GetAllItemTagsByFilterDTO,
   ): Promise<HttpResponse> {
-    dto.addFilter({
-      type: ITEM_TYPES.TAG,
-    });
+    const getAllItemTagsResult =
+      await this.itemTagService.getAllItemTagsByFilter(dto);
 
-    const paginateResult = await this.itemService.paginate(dto, {
-      select: {
-        id: 1,
-        name: 1,
-        metadata: 1,
-      },
-    });
+    if (!getAllItemTagsResult.success) {
+      return getAllItemTagsResult;
+    }
 
     return {
       success: true,
-      data: paginateResult,
+      data: getAllItemTagsResult.data,
     };
   }
 }
