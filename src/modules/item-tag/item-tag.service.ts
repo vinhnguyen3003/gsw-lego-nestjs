@@ -65,7 +65,7 @@ export class ItemTagService extends BaseCRUDService {
     }
   }
 
-  public async getAllItemTagsGroupedByCategory(
+  public async getAllItemTagsByFilter(
     dto: GetAllItemTagsByFilterDTO,
   ): Promise<OperationResult> {
     const cacheKey = getAllItemTagsByFilterCacheKey(dto.tagIds, dto.groupBy);

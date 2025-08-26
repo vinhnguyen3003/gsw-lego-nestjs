@@ -23,10 +23,6 @@ export class CharacterIdDTO {
 export class ItemDataDTO {
   @ApiProperty()
   @IsString()
-  skinId: string;
-
-  @ApiProperty()
-  @IsString()
   hatAndHairId: string;
 
   @ApiProperty()

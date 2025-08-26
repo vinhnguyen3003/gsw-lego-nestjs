@@ -50,7 +50,6 @@ export class CharacterService extends BaseCRUDService {
     if (!metadata) return [];
 
     const itemIds = [
-      metadata.skinId,
       metadata.headId,
       metadata.legsId,
       metadata.hatAndHairId,
@@ -78,7 +77,6 @@ export class CharacterService extends BaseCRUDService {
     const itemMap = new Map(items.map((app) => [app.id, app]));
 
     return [
-      itemMap.get(metadata.skinId),
       itemMap.get(metadata.headId),
       itemMap.get(metadata.legsId),
       itemMap.get(metadata.hatAndHairId),
@@ -104,7 +102,6 @@ export class CharacterService extends BaseCRUDService {
         userId: userId,
         name: dto.name,
         metadata: {
-          skinId: dto.data.skinId ?? null,
           headId: dto.data.headId ?? null,
           legsId: dto.data.legsId ?? null,
           hatAndHairId: dto.data.hatAndHairId ?? null,

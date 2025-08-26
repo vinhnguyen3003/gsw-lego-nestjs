@@ -71,12 +71,12 @@ export class ItemController {
   }
 
   @Get('tags')
-  @ApiOperation({ summary: 'Get all item tags grouped by category' })
-  public async getAllItemTagsGroupedByCategory(
+  @ApiOperation({ summary: 'Get all item tags by filter' })
+  public async getAllItemTagsByFilter(
     @Query() dto: GetAllItemTagsByFilterDTO,
   ): Promise<HttpResponse> {
     const getAllItemTagsResult =
-      await this.itemTagService.getAllItemTagsGroupedByCategory(dto);
+      await this.itemTagService.getAllItemTagsByFilter(dto);
 
     if (!getAllItemTagsResult.success) {
       return getAllItemTagsResult;

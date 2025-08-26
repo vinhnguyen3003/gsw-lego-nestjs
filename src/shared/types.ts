@@ -43,7 +43,6 @@ export interface ItemSeed {
 }
 
 export interface CharacterMetadata {
-  skinId: string;
   headId: string;
   legsId: string;
   hatAndHairId: string;
