@@ -23,7 +23,7 @@ export class User {
 
   @Prop({
     type: String,
-    unique: true,
+    nullable: true,
   })
   username: string;
 
