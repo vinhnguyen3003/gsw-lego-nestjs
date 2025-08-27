@@ -318,6 +318,7 @@ export class AuthService {
 
     const newUser = await this.userService.create({
       email: user.email,
+      username: user.email,
       password: null,
       firstName: user.firstName,
       lastName: user.lastName,
