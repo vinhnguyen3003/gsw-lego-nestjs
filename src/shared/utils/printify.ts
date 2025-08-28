@@ -159,5 +159,6 @@ export function mapVariantWithOptions(product: any) {
 
   return {
     variants,
+    printArea: product?.print_areas,
   };
 }
