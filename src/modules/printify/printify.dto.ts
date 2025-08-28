@@ -49,10 +49,6 @@ class ImageDTO {
   @IsNotEmpty()
   id: string;
 
-  @ApiProperty({ example: 'preview' })
-  @IsString()
-  type: string;
-
   @ApiProperty({ example: 0.5 })
   @IsNumber()
   x: number;
@@ -101,35 +97,17 @@ export class CreatePrintifyProductDTO {
   @IsNotEmpty()
   title: string;
 
-  @ApiProperty({ example: 'description' })
-  @IsString()
-  description: string;
-
-  @ApiProperty({ example: 'safety information' })
-  @IsString()
-  safetyInformation: string;
-
-  @IsOptional()
-  @IsInt()
-  @IsPositive()
-  blueprintId: number;
-
-  @IsOptional()
-  @IsInt()
-  @IsPositive()
-  printProviderId: number;
-
   @ApiProperty({ type: [VariantDTO] })
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => VariantDTO)
-  variants: string[];
+  variants: VariantDTO[];
 
   @ApiProperty({ type: [PrintAreaDTO] })
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => PrintAreaDTO)
-  printAreas: string[];
+  printAreas: PrintAreaDTO[];
 }
 
 export class PublishOrderDTO extends CreatePrintifyProductDTO {
