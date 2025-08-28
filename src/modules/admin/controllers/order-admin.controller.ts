@@ -5,7 +5,7 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { ShopifyService } from '@modules/shopify/shopify.service';
 
-import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
+import { GetListOfOrdersDTO } from '../dtos/order-admin.dto';
 
 @ApiTags('Admin Order')
 @Controller('admin/orders')
@@ -14,16 +14,20 @@ export class OrderAdminController {
 
   @Get()
   @ApiOperation({ summary: 'Get list of orders' })
-  public getListOfOrders(
-    @Query() dto: PaginatedDateTimeDTO,
+  public async getListOfOrders(
+    @Query() dto: GetListOfOrdersDTO,
   ): Promise<HttpResponse> {
-    return this.shopifyService.getListOfOrders(dto);
+    const paginatedResult = await this.shopifyService.getListOfOrders(dto);
+
+    return {
+      success: true,
+      data: paginatedResult,
+    };
   }
 
   @Post()
-  @ApiOperation({ summary: 'Get list of orders' })
+  @ApiOperation({ summary: 'Create order' })
   public createOrder(@Body() dto: any): Promise<HttpResponse> {
-    console.log('here');
     return this.shopifyService.createOrder(dto);
   }
 }

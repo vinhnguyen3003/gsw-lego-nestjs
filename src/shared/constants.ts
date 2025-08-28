@@ -1579,3 +1579,14 @@ export const SOCIAL_CONFIG = {
     extraParams: { access_type: 'offline' },
   },
 };
+
+export enum SHOPIFY_FULFILLMENT_STATUS {
+  UNSHIPPED = 'unshipped',
+  SHIPPED = 'shipped',
+  FULFILLED = 'fulfilled',
+  PARTIAL = 'partial',
+  SCHEDULED = 'scheduled',
+  ON_HOLD = 'on_hold',
+  UNFULFILLED = 'unfulfilled',
+  REQUEST_DECLINED = 'request_declined',
+}
