@@ -73,7 +73,7 @@ export class ShopifyService extends PartnerService {
     };
   }
 
-  public async getListOfOrders(dto: GetListOfOrdersDTO) {
+  public async getListOfOrders(dto: GetListOfOrdersDTO, userId?: string) {
     const cursorCache = new Map<number, string>();
     const { first, after, query } = buildGraphqlPaginationWithDate({
       ...dto,
@@ -85,6 +85,12 @@ export class ShopifyService extends PartnerService {
       finalQuery = finalQuery
         ? `${finalQuery} fulfillment_status:${dto.fulfillmentStatus}`
         : `fulfillment_status:${dto.fulfillmentStatus}`;
+    }
+
+    if (userId) {
+      finalQuery = finalQuery
+        ? `${finalQuery} customer_id:${userId}`
+        : `customer_id:${userId}`;
     }
 
     const variables = {
