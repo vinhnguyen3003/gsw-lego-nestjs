@@ -14,6 +14,7 @@ import { JwtService } from '@nestjs/jwt';
 
 import { SendMailDTO } from '@modules/comm-gateway/comm-gateway.dto';
 import { CommGatewayService } from '@modules/comm-gateway/comm-gateway.service';
+import { UserSocialAccountDocument } from '@modules/user-social-account/user-social-account.model';
 import { UserSocialAccountService } from '@modules/user-social-account/user-social-account.service';
 import { UserDocument } from '@modules/user/user.model';
 import { UserService } from '@modules/user/user.service';
@@ -270,86 +271,13 @@ export class AuthService {
     });
 
     if (foundUserSocialAccount) {
-      const foundUser = await this.userService.getById(
-        foundUserSocialAccount.userId,
-      );
-
-      if (!foundUser) {
-        return generateNotFoundResult('user not found', ERR_CODE.NOT_FOUND);
-      }
-
-      if (foundUser.status === ENTITY_STATUS.SUSPENDED) {
-        return generateForbiddenResult(
-          'user suspended',
-          ERR_CODE.ACCOUNT_SUSPENDED,
-        );
-      }
-
-      if (!foundUser.isVerified) {
-        return generateForbiddenResult(
-          'user not verified',
-          ERR_CODE.USER_NOT_VERIFIED,
-        );
-      }
-
-      const access_token = await this.jwtService.signAsync({
-        id: foundUser.id,
-      });
-
-      return {
-        success: true,
-        data: {
-          access_token,
-          user: extractPublicUserInfo(foundUser),
-        },
-      };
+      return this.handleLoginBySocialAccount(foundUserSocialAccount);
     }
 
     const foundUser = await this.userService.getOne({ email: user.email });
 
     if (foundUser) {
-      if (foundUser.password) {
-        if (foundUser.status === ENTITY_STATUS.SUSPENDED) {
-          return generateForbiddenResult(
-            'user suspended',
-            ERR_CODE.ACCOUNT_SUSPENDED,
-          );
-        }
-
-        if (!foundUser.isVerified) {
-          return generateForbiddenResult(
-            'user not verified',
-            ERR_CODE.USER_NOT_VERIFIED,
-          );
-        }
-
-        const createdResult = await this.userSocialAccountService.create({
-          userId: foundUser.id,
-          provider: user.provider,
-          providerUserId: user.providerUserId,
-        });
-
-        if (!createdResult) {
-          return generateInternalServerResult();
-        }
-
-        const access_token = await this.jwtService.signAsync({
-          id: foundUser.id,
-        });
-
-        return {
-          success: true,
-          data: {
-            access_token,
-            user: extractPublicUserInfo(foundUser),
-          },
-        };
-      }
-
-      return generateForbiddenResult(
-        'password or username incorrect',
-        ERR_CODE.PASSWORD_OR_USERNAME_INCORRECT,
-      );
+      return this.handleNormalAcountLogin(foundUser, user);
     }
 
     const newUser = await this.userService.create({
@@ -377,6 +305,92 @@ export class AuthService {
         user: extractPublicUserInfo(newUser),
       },
     };
+  }
+
+  protected verifyUserStatus(user: UserDocument): OperationResult {
+    if (user.status === ENTITY_STATUS.SUSPENDED) {
+      return generateForbiddenResult(
+        'user suspended',
+        ERR_CODE.ACCOUNT_SUSPENDED,
+      );
+    }
+
+    if (!user.isVerified) {
+      return generateForbiddenResult(
+        'user not verified',
+        ERR_CODE.USER_NOT_VERIFIED,
+      );
+    }
+
+    return {
+      success: true,
+    };
+  }
+
+  protected async handleLoginBySocialAccount(
+    socialAccount: UserSocialAccountDocument,
+  ): Promise<OperationResult> {
+    const foundUser = await this.userService.getById(socialAccount.userId);
+
+    if (!foundUser) {
+      return generateNotFoundResult('user not found', ERR_CODE.NOT_FOUND);
+    }
+
+    const userStatusVerifyResult = this.verifyUserStatus(foundUser);
+    if (!userStatusVerifyResult.success) {
+      return userStatusVerifyResult;
+    }
+
+    const access_token = await this.jwtService.signAsync({
+      id: foundUser.id,
+    });
+
+    return {
+      success: true,
+      data: {
+        access_token,
+        user: extractPublicUserInfo(foundUser),
+      },
+    };
+  }
+
+  protected async handleNormalAcountLogin(
+    foundUser: UserDocument,
+    userSocialProfile: UserAuthSocialProfile,
+  ): Promise<OperationResult> {
+    if (foundUser.password) {
+      const userStatusVerifyResult = this.verifyUserStatus(foundUser);
+      if (!userStatusVerifyResult.success) {
+        return userStatusVerifyResult;
+      }
+
+      const createdResult = await this.userSocialAccountService.create({
+        userId: foundUser.id,
+        provider: userSocialProfile.provider,
+        providerUserId: userSocialProfile.providerUserId,
+      });
+
+      if (!createdResult) {
+        return generateInternalServerResult();
+      }
+
+      const access_token = await this.jwtService.signAsync({
+        id: foundUser.id,
+      });
+
+      return {
+        success: true,
+        data: {
+          access_token,
+          user: extractPublicUserInfo(foundUser),
+        },
+      };
+    }
+
+    return generateForbiddenResult(
+      'password or username incorrect',
+      ERR_CODE.PASSWORD_OR_USERNAME_INCORRECT,
+    );
   }
 
   public async socialLoginCallback(
