@@ -5,7 +5,6 @@ import { ConfigService } from '@nestjs/config';
 
 import {
   CreatePrintifyProductDTO,
-  PublishOrderDTO,
   UploadImageDTO,
 } from '@modules/printify/printify.dto';
 
@@ -77,22 +76,33 @@ export class PrintifyService extends PartnerService {
 
   public createProduct(dto: CreatePrintifyProductDTO) {
     const payload = normalizeDTO(dto);
-    payload.blueprint_id = DEFAULT_PRINTIFY_BLUEPRINT.id;
-    payload.print_provider_id = DEFAULT_PRINTIFY_PROVIDER.id;
+
+    const body = {
+      blueprint_id: DEFAULT_PRINTIFY_BLUEPRINT.id,
+      print_provider_id: DEFAULT_PRINTIFY_PROVIDER.id,
+      ...payload,
+    };
 
     return this.sendToPartner(
       'post',
       `/shops/${DEFAULT_SHOP.id}/products.json`,
-      {
-        payload,
-      },
+      { ...body },
     );
   }
 
-  public publishProducintIntoOrder(dto: PublishOrderDTO) {
+  public publishProducintIntoOrder(productId: string) {
     return this.sendToPartner(
       'post',
-      `/shops/${DEFAULT_SHOP.id}/products/${dto.productId}/publish.json`,
+      `/shops/${DEFAULT_SHOP.id}/products/${productId}/publish.json`,
+      {
+        title: true,
+        description: true,
+        images: true,
+        variants: true,
+        tags: true,
+        keyFeatures: true,
+        shipping_template: true,
+      },
     );
   }
 
