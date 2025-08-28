@@ -1,26 +1,17 @@
 import { HttpResponse, RedisService } from 'mvc-common-toolkit';
 
-import {
-  Body,
-  Controller,
-  Get,
-  Inject,
-  Post,
-  Query,
-  UseGuards,
-} from '@nestjs/common';
+import { Body, Controller, Get, Inject, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import {
-  CreatePrintifyProductDTO,
-  PaginationVariantDTO,
-  UploadImageDTO,
-} from '@modules/printify/printify.dto';
+import { UploadImageDTO } from '@modules/printify/printify.dto';
 import { PrintifyService } from '@modules/printify/printify.service';
 
-import { INJECTION_TOKEN } from '@shared/constants';
+import { ENTITY_STATUS, INJECTION_TOKEN } from '@shared/constants';
+import { RequestUser } from '@shared/decorators/request-user';
 import { AuthGuard } from '@shared/guards/auth.guard';
+import { UserAuthProfile } from '@shared/types';
 
+import { CreateProductDTO } from './product.dto';
 import { ProductService } from './product.service';
 
 @ApiTags('Products')
@@ -38,13 +29,35 @@ export class ProductController {
 
   @ApiOperation({ summary: 'create product in printify' })
   @Post()
-  public createProduct(
-    @Body() dto: CreatePrintifyProductDTO,
+  public async createProduct(
+    @RequestUser() user: UserAuthProfile,
+    @Body() dto: CreateProductDTO,
   ): Promise<HttpResponse> {
-    return this.printifyService.createProduct(dto);
+    const createProductRes = await this.productService.createProduct(dto, user);
+
+    if (!createProductRes.success) {
+      return createProductRes;
+    }
+
+    const { productId, printifyProductId } = createProductRes.data;
+
+    const publishProductRes =
+      await this.productService.publishProduct(printifyProductId);
+
+    if (!publishProductRes.success) {
+      return publishProductRes;
+    }
+
+    await this.productService.updateById(productId, {
+      status: ENTITY_STATUS.ACTIVE,
+    });
+
+    return {
+      success: true,
+    };
   }
 
-  @ApiOperation({ summary: 'create product in printify' })
+  @ApiOperation({ summary: 'get product in printify' })
   @Get()
   public async getProduct(): Promise<HttpResponse> {
     const paginateResult = await this.printifyService.getBaseProduct();
@@ -57,9 +70,7 @@ export class ProductController {
 
   @ApiOperation({ summary: 'Get list of variants' })
   @Get('variants')
-  public async getVariants(
-    @Query() dto: PaginationVariantDTO,
-  ): Promise<HttpResponse> {
+  public async getVariants(): Promise<HttpResponse> {
     const variants = await this.productService.getVariantFromProduct();
 
     return {
@@ -71,7 +82,6 @@ export class ProductController {
   @ApiOperation({ summary: 'upload image to printify' })
   @Post('uploads/images')
   public uploadImage(@Body() dto: UploadImageDTO): Promise<HttpResponse> {
-    console.log(dto.fileName);
     return this.printifyService.uploadImage(dto);
   }
 }
