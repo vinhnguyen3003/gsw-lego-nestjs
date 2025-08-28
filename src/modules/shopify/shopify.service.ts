@@ -7,11 +7,13 @@ import {
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
+import { GetListOfOrdersDTO } from '@modules/admin/dtos/order-admin.dto';
+
 import { ENV_KEY, HEADER_KEY, INJECTION_TOKEN } from '@shared/constants';
-import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
 import { PartnerService } from '@shared/services/partner.service';
 import { buildGraphqlPaginationWithDate } from '@shared/utils/graphql-pagination';
 import { httpAgent, httpsAgent } from '@shared/utils/http-agent';
+import { generateEmptyPaginationResult } from '@shared/utils/operation-result';
 
 @Injectable()
 export class ShopifyService extends PartnerService {
@@ -65,25 +67,35 @@ export class ShopifyService extends PartnerService {
       return response;
     }
 
-    return response.data;
+    return {
+      success: true,
+      data: response.data.data,
+    };
   }
 
-  public async getListOfOrders(dto: PaginatedDateTimeDTO) {
+  public async getListOfOrders(dto: GetListOfOrdersDTO) {
     const cursorCache = new Map<number, string>();
-
     const { first, after, query } = buildGraphqlPaginationWithDate({
       ...dto,
       cursorMap: cursorCache,
     });
 
+    let finalQuery = query;
+    if (dto.fulfillmentStatus) {
+      finalQuery = finalQuery
+        ? `${finalQuery} fulfillment_status:${dto.fulfillmentStatus}`
+        : `fulfillment_status:${dto.fulfillmentStatus}`;
+    }
+
     const variables = {
       first,
       after,
-      query,
+      query: finalQuery,
+      lineItemsFirst: dto.limitItemsOfEachOrder ?? 5,
     };
 
     const gqlQuery = `
-    query getOrders($first: Int!, $after: String, $query: String) {
+    query getOrders($first: Int!, $after: String, $query: String, $lineItemsFirst: Int!) {
       orders(first: $first, after: $after, query: $query) {
         edges {
           cursor
@@ -112,7 +124,7 @@ export class ShopifyService extends PartnerService {
               provinceCode
               zip
             }
-            lineItems(first: 5) {
+            lineItems(first: $lineItemsFirst) {
               edges {
                 node {
                   name
@@ -127,17 +139,30 @@ export class ShopifyService extends PartnerService {
             }
           }
         }
-        pageInfo {
-          hasNextPage
-          hasPreviousPage
-          startCursor
-          endCursor
-        }
+      }
+      ordersCount(limit: null){
+        count
       }
     }
   `;
 
-    return await this.sendGraphql(gqlQuery, variables);
+    const response = await this.sendGraphql(gqlQuery, variables);
+    if (!response.success) {
+      return generateEmptyPaginationResult();
+    }
+
+    const responseData = response.data;
+    const edges = responseData.orders?.edges || [];
+    const total = responseData.ordersCount?.count || 0;
+
+    const rows = edges.map((edge: any) => edge.node);
+
+    return {
+      rows,
+      total,
+      limit: first,
+      offset: dto.offset || 0,
+    };
   }
 
   public async createOrder(orderInput: any) {

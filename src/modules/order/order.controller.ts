@@ -3,10 +3,9 @@ import { HttpResponse } from 'mvc-common-toolkit';
 import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 
+import { GetListOfOrdersDTO } from '@modules/admin/dtos/order-admin.dto';
 import { PrintifyService } from '@modules/printify/printify.service';
 import { ShopifyService } from '@modules/shopify/shopify.service';
-
-import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
 
 import {
   CreatePrintifyProductDTO,
@@ -73,9 +72,14 @@ export class OrderController {
 
   @Get()
   @ApiOperation({ summary: 'Get list of orders' })
-  public getListOfOrders(
-    @Query() dto: PaginatedDateTimeDTO,
+  public async getListOfOrders(
+    @Query() dto: GetListOfOrdersDTO,
   ): Promise<HttpResponse> {
-    return this.shopifyService.getListOfOrders(dto);
+    const paginatedResult = await this.shopifyService.getListOfOrders(dto);
+
+    return {
+      success: true,
+      data: paginatedResult,
+    };
   }
 }
