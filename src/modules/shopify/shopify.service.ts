@@ -56,7 +56,7 @@ export class ShopifyService extends PartnerService {
   ): Promise<HttpResponse> {
     const response = await this.sendToPartner(
       'post',
-      '/admin/api/2025-01/graphql.json',
+      '/admin/api/2025-07/graphql.json',
       {
         query,
         variables,
@@ -182,6 +182,16 @@ export class ShopifyService extends PartnerService {
   }
 
   public async createOrder(orderInput: any) {
+    //TODO - update DTO orderInput here
+    const variables = {
+      order: orderInput,
+      //NOTE - if do not want to send confirmation mail, remove options here
+      options: {
+        sendReceipt: true,
+        sendFulfillmentReceipt: true,
+      },
+    };
+
     const gqlMutation = `
     mutation orderCreate($order: OrderCreateOrderInput!, $options: OrderCreateOptionsInput) {
       orderCreate(order: $order, options: $options) {
@@ -222,6 +232,82 @@ export class ShopifyService extends PartnerService {
     }
   `;
 
-    return await this.sendGraphql(gqlMutation, orderInput);
+    const response = await this.sendGraphql(gqlMutation, variables);
+    if (!response.success) {
+      return generateEmptyPaginationResult();
+    }
+
+    const responseData = response.data;
+    const createdOrder = responseData.orderCreate?.order || {};
+
+    return {
+      success: true,
+      data: createdOrder,
+    };
+  }
+
+  public async getShopifyProductVariantIdByPrintifyProductId(
+    productId: string,
+  ) {
+    const query = `product_id:${productId}`;
+
+    const gqlQuery = `
+    query ProductVariantsList {
+      productVariants(first: $first, after: $after, query: $query) {
+        nodes { 
+          id
+          title
+        } 
+      } 
+    ProductVariantsCount { productVariantsCount { count } }
+    }
+  `;
+
+    const response = await this.sendGraphql(gqlQuery, { query });
+    if (!response.success) {
+      return generateEmptyPaginationResult();
+    }
+
+    const responseData = response.data;
+    const node = responseData.productVariants?.node || [];
+
+    return {
+      success: true,
+      data: node,
+    };
+  }
+
+  public async sendInvoice(orderId: string) {
+    const variables = {
+      orderId,
+      email: {
+        to: 'test@example.net',
+        from: 'Sales Modyl <salesmodel@example.com>',
+        subject: 'Invoice #1001',
+        customMessage: 'Thank you for your order',
+      },
+    };
+
+    const gqlMutation = `
+    mutation OrderInvoiceSend($orderId: ID!, $email: EmailInput) {
+      orderInvoiceSend(id: $orderId, email: $email) {
+        order { id }
+        userErrors { field message }
+      }
+    }
+  `;
+
+    const response = await this.sendGraphql(gqlMutation, variables);
+    if (!response.success) {
+      return generateEmptyPaginationResult();
+    }
+
+    const responseData = response.data;
+    const createdOrder = responseData.orderCreate?.order || {};
+
+    return {
+      success: true,
+      data: createdOrder,
+    };
   }
 }
