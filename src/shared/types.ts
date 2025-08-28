@@ -85,3 +85,19 @@ export interface ItemTag {
   };
   categoryName: string[];
 }
+
+export interface GraphqlPaginationParams {
+  first?: number;
+  last?: number;
+  after?: string;
+  before?: string;
+  query?: string;
+}
+
+export interface OffsetPaginationParams {
+  fromDate?: string;
+  toDate?: string;
+  limit?: number;
+  offset?: number;
+  cursorMap?: Map<number, string>;
+}

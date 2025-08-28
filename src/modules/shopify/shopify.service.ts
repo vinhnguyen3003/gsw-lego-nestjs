@@ -1,0 +1,211 @@
+import {
+  AuditService,
+  AxiosHttpService,
+  HttpResponse,
+} from 'mvc-common-toolkit';
+
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+
+import { GetListOfOrdersDTO } from '@modules/admin/dtos/order-admin.dto';
+
+import { ENV_KEY, HEADER_KEY, INJECTION_TOKEN } from '@shared/constants';
+import { PartnerService } from '@shared/services/partner.service';
+import { buildGraphqlPaginationWithDate } from '@shared/utils/graphql-pagination';
+import { httpAgent, httpsAgent } from '@shared/utils/http-agent';
+import { generateEmptyPaginationResult } from '@shared/utils/operation-result';
+
+@Injectable()
+export class ShopifyService extends PartnerService {
+  protected logger = new Logger(ShopifyService.name);
+
+  constructor(
+    @Inject(INJECTION_TOKEN.HTTP_SERVICE)
+    protected httpService: AxiosHttpService,
+
+    @Inject(INJECTION_TOKEN.AUDIT_SERVICE)
+    protected auditService: AuditService,
+
+    protected configService: ConfigService,
+  ) {
+    super(httpService, auditService);
+  }
+
+  protected get partnerServerUrl(): string {
+    return this.configService.getOrThrow<string>(ENV_KEY.SHOPIFY_URL);
+  }
+
+  protected partnerRequestOption() {
+    const headers = {
+      [HEADER_KEY.SHOPIFY_ACCESS_TOKEN]: this.configService.getOrThrow(
+        ENV_KEY.SHOPIFY_ACCESS_TOKEN,
+      ),
+      'Content-Type': 'application/json',
+    };
+
+    return {
+      headers,
+      httpAgent,
+      httpsAgent,
+    };
+  }
+
+  protected async sendGraphql(
+    query: string,
+    variables?: Record<string, any>,
+  ): Promise<HttpResponse> {
+    const response = await this.sendToPartner(
+      'post',
+      '/admin/api/2025-01/graphql.json',
+      {
+        query,
+        variables,
+      },
+    );
+
+    if (!response.success) {
+      return response;
+    }
+
+    return {
+      success: true,
+      data: response.data.data,
+    };
+  }
+
+  public async getListOfOrders(dto: GetListOfOrdersDTO) {
+    const cursorCache = new Map<number, string>();
+    const { first, after, query } = buildGraphqlPaginationWithDate({
+      ...dto,
+      cursorMap: cursorCache,
+    });
+
+    let finalQuery = query;
+    if (dto.fulfillmentStatus) {
+      finalQuery = finalQuery
+        ? `${finalQuery} fulfillment_status:${dto.fulfillmentStatus}`
+        : `fulfillment_status:${dto.fulfillmentStatus}`;
+    }
+
+    const variables = {
+      first,
+      after,
+      query: finalQuery,
+      lineItemsFirst: dto.limitItemsOfEachOrder ?? 5,
+    };
+
+    const gqlQuery = `
+    query getOrders($first: Int!, $after: String, $query: String, $lineItemsFirst: Int!) {
+      orders(first: $first, after: $after, query: $query) {
+        edges {
+          cursor
+          node {
+            id
+            name
+            createdAt
+            displayFinancialStatus
+            displayFulfillmentStatus
+            totalPriceSet {
+              shopMoney {
+                amount
+                currencyCode
+              }
+            }
+            subtotalPriceSet {
+              shopMoney {
+                amount
+                currencyCode
+              }
+            }
+            email
+            shippingAddress {
+              address1
+              city
+              provinceCode
+              zip
+            }
+            lineItems(first: $lineItemsFirst) {
+              edges {
+                node {
+                  name
+                  quantity
+                  sku
+                  variant {
+                    id
+                    title
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      ordersCount(limit: null){
+        count
+      }
+    }
+  `;
+
+    const response = await this.sendGraphql(gqlQuery, variables);
+    if (!response.success) {
+      return generateEmptyPaginationResult();
+    }
+
+    const responseData = response.data;
+    const edges = responseData.orders?.edges || [];
+    const total = responseData.ordersCount?.count || 0;
+
+    const rows = edges.map((edge: any) => edge.node);
+
+    return {
+      rows,
+      total,
+      limit: first,
+      offset: dto.offset || 0,
+    };
+  }
+
+  public async createOrder(orderInput: any) {
+    const gqlMutation = `
+    mutation orderCreate($order: OrderCreateOrderInput!, $options: OrderCreateOptionsInput) {
+      orderCreate(order: $order, options: $options) {
+        userErrors {
+          field
+          message
+        }
+        order {
+          id
+          totalTaxSet {
+            shopMoney {
+              amount
+              currencyCode
+            }
+          }
+          lineItems(first: 5) {
+            nodes {
+              id
+              title
+              quantity
+              variant {
+                id
+              }
+              taxLines {
+                title
+                rate
+                priceSet {
+                  shopMoney {
+                    amount
+                    currencyCode
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  `;
+
+    return await this.sendGraphql(gqlMutation, orderInput);
+  }
+}
