@@ -5,14 +5,20 @@ import { ConfigService } from '@nestjs/config';
 
 import {
   CreatePrintifyProductDTO,
-  GetListOfProdcutsByShopIdDTO,
-  GetListOfVariantsDTO,
-} from '@modules/order/order.dto';
+  PublishOrderDTO,
+  UploadImageDTO,
+} from '@modules/printify/printify.dto';
 
 import { ENV_KEY, HEADER_KEY, INJECTION_TOKEN } from '@shared/constants';
 import { PartnerService } from '@shared/services/partner.service';
 import { httpAgent, httpsAgent } from '@shared/utils/http-agent';
-import { normalizeDto } from '@shared/utils/string-case';
+import {
+  DEFAULT_PRINTIFY_BLUEPRINT,
+  DEFAULT_PRINTIFY_PROVIDER,
+  DEFAULT_PRODUCT_BASE_ID,
+  DEFAULT_SHOP,
+} from '@shared/utils/printify';
+import { normalizeDTO } from '@shared/utils/string-case';
 
 @Injectable()
 export class PrintifyService extends PartnerService {
@@ -48,13 +54,6 @@ export class PrintifyService extends PartnerService {
     };
   }
 
-  public getListOfVariants(dto: GetListOfVariantsDTO) {
-    return this.sendToPartner(
-      'get',
-      `/catalog/blueprints/${dto.blueprintId}/print_providers/${dto.providerId}/variants.json`,
-    );
-  }
-
   public getListOfBlueprints() {
     return this.sendToPartner('get', '/catalog/blueprints.json');
   }
@@ -67,15 +66,40 @@ export class PrintifyService extends PartnerService {
     return this.sendToPartner('get', '/shops.json');
   }
 
-  public getListOfProductsByShopId(dto: GetListOfProdcutsByShopIdDTO) {
-    return this.sendToPartner('get', `/shops/${dto.shopId}/products.json`);
+  public async getBaseProduct() {
+    const response = await this.sendToPartner(
+      'get',
+      `/shops/${DEFAULT_SHOP.id}/products/${DEFAULT_PRODUCT_BASE_ID}.json`,
+    );
+
+    return response.data;
   }
 
-  public createProduct(shopId: string, dto: CreatePrintifyProductDTO) {
-    const payload = normalizeDto(dto);
+  public createProduct(dto: CreatePrintifyProductDTO) {
+    const payload = normalizeDTO(dto);
+    payload.blueprint_id = DEFAULT_PRINTIFY_BLUEPRINT.id;
+    payload.print_provider_id = DEFAULT_PRINTIFY_PROVIDER.id;
 
-    return this.sendToPartner('post', `/shops/${shopId}/products.json`, {
-      payload,
+    return this.sendToPartner(
+      'post',
+      `/shops/${DEFAULT_SHOP.id}/products.json`,
+      {
+        payload,
+      },
+    );
+  }
+
+  public publishProducintIntoOrder(dto: PublishOrderDTO) {
+    return this.sendToPartner(
+      'post',
+      `/shops/${DEFAULT_SHOP.id}/products/${dto.productId}/publish.json`,
+    );
+  }
+
+  public uploadImage(dto: UploadImageDTO) {
+    return this.sendToPartner('post', '/uploads/images.json', {
+      file_name: dto.fileName,
+      contents: dto.contents,
     });
   }
 }

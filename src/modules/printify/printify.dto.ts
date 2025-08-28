@@ -5,6 +5,7 @@ import {
   IsInt,
   IsNotEmpty,
   IsNumber,
+  IsOptional,
   IsPositive,
   IsString,
   MaxLength,
@@ -14,6 +15,7 @@ import {
 import { ApiProperty } from '@nestjs/swagger';
 
 import { TrimAndLowercase } from '@shared/decorators/sanitize-input';
+import { PaginationDTO } from '@shared/models/pagination.dto';
 
 export class GetListOfVariantsDTO {
   @ApiProperty()
@@ -29,7 +31,9 @@ export class GetListOfVariantsDTO {
   providerId: string;
 }
 
-export class GetListOfProdcutsByShopIdDTO {
+export class PaginationVariantDTO extends PaginationDTO {}
+
+export class GetListOfProdcutsByShopIdDTO extends PaginationDTO {
   @ApiProperty()
   @IsString()
   @MaxLength(20)
@@ -106,25 +110,25 @@ class PrintAreaDTO {
 }
 
 export class CreatePrintifyProductDTO {
-  @ApiProperty({ example: 'Product test hahahahahaha' })
+  @ApiProperty({ example: 'product' })
   @IsString()
   @IsNotEmpty()
   title: string;
 
-  @ApiProperty({ example: 'yeahhh' })
+  @ApiProperty({ example: 'description' })
   @IsString()
   description: string;
 
-  @ApiProperty({ example: '1234' })
+  @ApiProperty({ example: 'safety information' })
   @IsString()
   safetyInformation: string;
 
-  @ApiProperty({ example: 384 })
+  @IsOptional()
   @IsInt()
   @IsPositive()
   blueprintId: number;
 
-  @ApiProperty({ example: 1 })
+  @IsOptional()
   @IsInt()
   @IsPositive()
   printProviderId: number;
@@ -140,4 +144,23 @@ export class CreatePrintifyProductDTO {
   @ValidateNested({ each: true })
   @Type(() => PrintAreaDTO)
   printAreas: string[];
+}
+
+export class PublishOrderDTO extends CreatePrintifyProductDTO {
+  @ApiProperty({ example: '1234567890' })
+  @IsString()
+  @IsNotEmpty()
+  productId: string;
+}
+
+export class UploadImageDTO {
+  @ApiProperty({ example: 'image.png' })
+  @IsString()
+  @IsNotEmpty()
+  fileName: string;
+
+  @ApiProperty({ example: 'base64' })
+  @IsString()
+  @IsNotEmpty()
+  contents: string;
 }
