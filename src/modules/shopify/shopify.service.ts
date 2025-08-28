@@ -139,6 +139,16 @@ export class ShopifyService extends PartnerService {
                   variant {
                     id
                     title
+                    image {
+                      originalSrc
+                      altText
+                    }
+                    product {
+                      featuredImage {
+                      originalSrc
+                      altText
+                    }
+                  }
                   }
                 }
               }
@@ -146,7 +156,7 @@ export class ShopifyService extends PartnerService {
           }
         }
       }
-      ordersCount(limit: null){
+      ordersCount(query: $query, limit: null) {
         count
       }
     }
