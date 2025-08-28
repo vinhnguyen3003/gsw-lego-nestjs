@@ -40,8 +40,11 @@ export class RateLimitingInterceptor implements NestInterceptor {
       this.reflector.get(METADATA_KEY.RATE_LIMITING, context.getHandler()) ||
       60;
 
-    const request: Request = context.switchToHttp().getRequest();
-    const requestIp = request.ips.length ? request.ips[0] : request.ip;
+    const request: any = context.switchToHttp().getRequest();
+    const user = request.activeUser || request.user;
+
+    const requestIp =
+      user?.id || (request.ips.length ? request.ips[0] : request.ip);
     const endpoint = context.switchToHttp().getRequest().originalUrl;
     const method = context.switchToHttp().getRequest().method;
 

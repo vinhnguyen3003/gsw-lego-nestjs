@@ -27,6 +27,8 @@ export const ERR_CODE = {
   BIRTHDATE_INVALID: 'BIRTHDATE_INVALID'.toLowerCase(),
   CHARACTER_NOT_FOUND: 'CHARACTER_NOT_FOUND'.toLowerCase(),
   MAX_CHARACTERS_REACHED: 'MAX_CHARACTERS_REACHED'.toLowerCase(),
+  PASSWORD_OR_USERNAME_INCORRECT:
+    'PASSWORD_OR_USERNAME_INCORRECT'.toLowerCase(),
 };
 
 export const MAX_CHARACTERS_CAN_CREATE = 6;
@@ -66,6 +68,7 @@ export const APP_ACTION = {
   DELETE_CHARACTER: 'DELETE_CHARACTER'.toLowerCase(),
   PRINT_CHARACTER: 'PRINT_CHARACTER'.toLowerCase(),
   GET_ALL_CHARACTERS: 'GET_ALL_CHARACTERS'.toLowerCase(),
+  SOCIAL_LOGIN: 'SOCIAL_LOGIN'.toLowerCase(),
 };
 
 export enum ENTITY_STATUS {
@@ -122,6 +125,10 @@ export enum ENV_KEY {
 
   COMM_GATEWAY_URL = 'COMM_GATEWAY_URL',
   COMM_GATEWAY_SECRET = 'COMM_GATEWAY_SECRET',
+
+  GOOGLE_CLIENT_ID = 'GOOGLE_CLIENT_ID',
+  GOOGLE_CLIENT_SECRET = 'GOOGLE_CLIENT_SECRET',
+  GOOGLE_CALLBACK_URL = 'GOOGLE_CALLBACK_URL',
 }
 
 export const ITEM_CATEGORIES: Record<string, ItemCategory> = {
@@ -1544,3 +1551,21 @@ export enum LANGUAGE_CODE {
   EN = 'en',
   VI = 'vi',
 }
+
+export enum SOCIAL_PROVIDER {
+  GOOGLE = 'google',
+}
+
+export const SOCIAL_CONFIG = {
+  [SOCIAL_PROVIDER.GOOGLE]: {
+    authUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
+    tokenUrl: 'https://oauth2.googleapis.com/token',
+    userInfoUrl: 'https://www.googleapis.com/oauth2/v3/userinfo',
+    clientId: ENV_KEY.GOOGLE_CLIENT_ID,
+    clientSecret: ENV_KEY.GOOGLE_CLIENT_SECRET,
+    redirectUri: ENV_KEY.GOOGLE_CALLBACK_URL,
+    scope: ['email', 'profile'],
+    responseType: 'code',
+    extraParams: { access_type: 'offline' },
+  },
+};

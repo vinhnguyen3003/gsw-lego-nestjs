@@ -70,6 +70,7 @@ export class CharacterService extends BaseCRUDService {
           image: 1,
           type: 1,
           metadata: 1,
+          categoryId: 1,
         },
       },
     );
@@ -212,7 +213,7 @@ export class CharacterService extends BaseCRUDService {
     }
   }
 
-  public async printCharacter(
+  public async viewCharacterDetails(
     userId: string,
     characterId: string,
   ): Promise<OperationResult> {

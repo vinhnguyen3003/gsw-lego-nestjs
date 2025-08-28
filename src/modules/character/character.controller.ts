@@ -46,6 +46,7 @@ export class CharacterController {
 
   @Get()
   @ApiOperation({ summary: 'get all characters by userId' })
+  @ApplyRateLimiting()
   public async getAllCharactersByUserId(
     @RequestUser() user: UserAuthProfile,
     @Query() dto: PaginatedDateTimeDTO,
@@ -75,6 +76,7 @@ export class CharacterController {
 
   @Put(':characterId')
   @UseCallQueue()
+  @ApplyRateLimiting(10)
   @ApiOperation({ summary: 'update character' })
   public updateCharacter(
     @Param() character: CharacterIdDTO,
@@ -90,6 +92,7 @@ export class CharacterController {
 
   @Delete(':characterId')
   @UseCallQueue()
+  @ApplyRateLimiting(10)
   @ApiOperation({ summary: 'delete character' })
   public deleteCharacter(
     @RequestUser() user: UserAuthProfile,
@@ -101,13 +104,16 @@ export class CharacterController {
     );
   }
 
-  @Get('print')
-  @ApiOperation({ summary: 'print character' })
-  @ApplyRateLimiting(10)
-  public printCharacter(
+  @Get('details')
+  @ApiOperation({ summary: 'View character details' })
+  @ApplyRateLimiting()
+  public viewCharacterDetails(
     @RequestUser() user: UserAuthProfile,
     @Query() character: CharacterIdDTO,
   ): Promise<HttpResponse> {
-    return this.characterService.printCharacter(user.id, character.characterId);
+    return this.characterService.viewCharacterDetails(
+      user.id,
+      character.characterId,
+    );
   }
 }
