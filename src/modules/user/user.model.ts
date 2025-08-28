@@ -60,6 +60,11 @@ export class User {
 
   @Prop({
     type: String,
+  })
+  location: string;
+
+  @Prop({
+    type: String,
     index: true,
     default: ENTITY_STATUS.ACTIVE,
   })

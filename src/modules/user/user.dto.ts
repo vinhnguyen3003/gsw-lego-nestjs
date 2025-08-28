@@ -42,4 +42,9 @@ export class UpdateUserDTO {
   @IsOptional()
   @IsString()
   country: string;
+
+  @ApiPropertyOptional({ example: '123 Nguyen Trai, phuong Sai Gon' })
+  @IsOptional()
+  @IsString()
+  location: string;
 }
