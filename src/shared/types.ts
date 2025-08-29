@@ -103,8 +103,3 @@ export interface ShopifyOrderPayload {
   quantity: number;
   phoneNumber: string;
 }
-
-export interface ShopifyInvoicePayload {
-  orderId: string;
-  userEmail: string;
-}
