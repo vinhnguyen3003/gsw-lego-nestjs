@@ -41,8 +41,10 @@ export class ProductController {
 
     const { productId, printifyProductId } = createProductRes.data;
 
-    const publishProductRes =
-      await this.productService.publishProduct(printifyProductId);
+    const publishProductRes = await this.productService.publishProductToShopify(
+      productId,
+      printifyProductId,
+    );
 
     if (!publishProductRes.success) {
       return publishProductRes;
