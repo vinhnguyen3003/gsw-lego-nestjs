@@ -243,7 +243,7 @@ export const ITEM_TAGS: Record<string, ItemTag> = {
     categoryName: [ITEM_CATEGORIES.HEADS.name],
   },
   T_SHIRTS: {
-    name: 'T_SHIRT',
+    name: 'T_Shirt',
     metadata: {
       i18n: {
         en: 'T_Shirt',
@@ -447,7 +447,7 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
       thumbnail: '/torsos/layered-black-shirt-thumbnail.png',
       display: '/torsos/layered-black-shirt.png',
     },
-    tagName: [ITEM_TAGS.T_SHIRT.name],
+    tagName: [ITEM_TAGS.T_SHIRTS.name],
     metadata: {
       i18n: {
         en: 'Layered Black Shirt',
@@ -462,7 +462,7 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
       thumbnail: '/torsos/orange-logo-shirt-thumbnail.png',
       display: '/torsos/orange-logo-shirt.png',
     },
-    tagName: [ITEM_TAGS.T_SHIRT.name],
+    tagName: [ITEM_TAGS.T_SHIRTS.name],
     metadata: {
       i18n: {
         en: 'Orange Logo Shirt',
