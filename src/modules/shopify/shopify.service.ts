@@ -252,24 +252,25 @@ export class ShopifyService extends PartnerService {
     const query = `product_id:${productId}`;
 
     const gqlQuery = `
-    query ProductVariantsList {
-      productVariants(first: $first, after: $after, query: $query) {
-        nodes { 
-          id
-          title
+      query ProductVariantsList($query: String) {
+        productVariants(first: 1, query: $query) {
+          nodes { 
+            id
+            title
+          } 
         } 
-      } 
-    ProductVariantsCount { productVariantsCount { count } }
-    }
-  `;
+      }
+    `;
 
-    const response = await this.sendGraphql(gqlQuery, { query });
+    const response = await this.sendGraphql(gqlQuery, variables);
     if (!response.success) {
-      return generateEmptyPaginationResult();
+      return generateInternalServerResult(
+        'Failed to get shopify product variant id',
+      );
     }
 
     const responseData = response.data;
-    const node = responseData.productVariants?.node || [];
+    const node = responseData.productVariants?.nodes[0] || {};
 
     return {
       success: true,
