@@ -11,6 +11,7 @@ import {
 import { ENV_KEY, HEADER_KEY, INJECTION_TOKEN } from '@shared/constants';
 import { PartnerService } from '@shared/services/partner.service';
 import { httpAgent, httpsAgent } from '@shared/utils/http-agent';
+import { generateInternalServerResult } from '@shared/utils/operation-result';
 import {
   DEFAULT_PRINTIFY_BLUEPRINT,
   DEFAULT_PRINTIFY_PROVIDER,
@@ -111,5 +112,21 @@ export class PrintifyService extends PartnerService {
       file_name: dto.fileName,
       contents: dto.contents,
     });
+  }
+
+  public async getProductById(productId: string) {
+    const res = await this.sendToPartner(
+      'get',
+      `/shops/${DEFAULT_SHOP.id}/products/${productId}.json`,
+    );
+
+    if (!res.success) {
+      return generateInternalServerResult('Failed to get product by id');
+    }
+
+    return {
+      success: true,
+      data: res.data,
+    };
   }
 }

@@ -1,30 +1,58 @@
 import { HttpResponse } from 'mvc-common-toolkit';
 
-import { Controller, Get, Param, Query } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { GetListOfOrdersDTO } from '@modules/admin/dtos/order-admin.dto';
 import { ShopifyService } from '@modules/shopify/shopify.service';
 
+import { RequestUser } from '@shared/decorators/request-user';
+import { AuthGuard } from '@shared/guards/auth.guard';
+import { UserAuthProfile } from '@shared/types';
+
+import { PlaceOrderDTO } from './order.dto';
+import { OrderService } from './order.service';
+
 @ApiTags('Order')
+@ApiBearerAuth()
+@UseGuards(AuthGuard)
 @Controller('orders')
 export class OrderController {
-  constructor(protected shopifyService: ShopifyService) {}
+  constructor(
+    protected shopifyService: ShopifyService,
+    protected orderService: OrderService,
+  ) {}
 
-  @Get(':userId')
+  @Get('history')
   @ApiOperation({ summary: 'Get list of orders by user id' })
   public async getListOfOrders(
-    @Param('userId') userId: string,
+    @RequestUser() user: UserAuthProfile,
     @Query() dto: GetListOfOrdersDTO,
   ): Promise<HttpResponse> {
     const paginatedResult = await this.shopifyService.getListOfOrders(
       dto,
-      userId,
+      user.id,
     );
 
     return {
       success: true,
       data: paginatedResult,
+    };
+  }
+
+  @Post('place')
+  public async placeOrder(
+    @RequestUser() user: UserAuthProfile,
+    @Body() dto: PlaceOrderDTO,
+  ): Promise<HttpResponse> {
+    const placeOrderResult = await this.orderService.placeOrder(user, dto);
+
+    if (!placeOrderResult.success) {
+      return placeOrderResult;
+    }
+
+    return {
+      success: true,
     };
   }
 }

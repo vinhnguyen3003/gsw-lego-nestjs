@@ -1,6 +1,14 @@
 import { HttpResponse, RedisService } from 'mvc-common-toolkit';
 
-import { Body, Controller, Get, Inject, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Inject,
+  Param,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { UploadImageDTO } from '@modules/printify/printify.dto';
@@ -41,8 +49,10 @@ export class ProductController {
 
     const { productId, printifyProductId } = createProductRes.data;
 
-    const publishProductRes =
-      await this.productService.publishProduct(printifyProductId);
+    const publishProductRes = await this.productService.publishProductToShopify(
+      productId,
+      printifyProductId,
+    );
 
     if (!publishProductRes.success) {
       return publishProductRes;
@@ -83,5 +93,13 @@ export class ProductController {
   @Post('uploads/images')
   public uploadImage(@Body() dto: UploadImageDTO): Promise<HttpResponse> {
     return this.printifyService.uploadImage(dto);
+  }
+
+  @ApiOperation({ summary: 'get product by id' })
+  @Get(':id')
+  public async getProductById(@Param('id') id: string): Promise<HttpResponse> {
+    const product = await this.printifyService.getProductById(id);
+
+    return product;
   }
 }

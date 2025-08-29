@@ -101,3 +101,10 @@ export interface OffsetPaginationParams {
   offset?: number;
   cursorMap?: Map<number, string>;
 }
+
+export interface ShopifyOrderPayload {
+  variantId: string;
+  userEmail: string;
+  quantity: number;
+  phoneNumber: string;
+}
