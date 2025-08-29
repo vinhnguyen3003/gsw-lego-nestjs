@@ -11,9 +11,13 @@ import { GetListOfOrdersDTO } from '@modules/admin/dtos/order-admin.dto';
 
 import { ENV_KEY, HEADER_KEY, INJECTION_TOKEN } from '@shared/constants';
 import { PartnerService } from '@shared/services/partner.service';
+import { ShopifyOrderPayload } from '@shared/types';
 import { buildGraphqlPaginationWithDate } from '@shared/utils/graphql-pagination';
 import { httpAgent, httpsAgent } from '@shared/utils/http-agent';
-import { generateEmptyPaginationResult } from '@shared/utils/operation-result';
+import {
+  generateEmptyPaginationResult,
+  generateInternalServerResult,
+} from '@shared/utils/operation-result';
 
 @Injectable()
 export class ShopifyService extends PartnerService {
@@ -101,66 +105,66 @@ export class ShopifyService extends PartnerService {
     };
 
     const gqlQuery = `
-    query getOrders($first: Int!, $after: String, $query: String, $lineItemsFirst: Int!) {
-      orders(first: $first, after: $after, query: $query) {
-        edges {
-          cursor
-          node {
-            id
-            name
-            createdAt
-            displayFinancialStatus
-            displayFulfillmentStatus
-            totalPriceSet {
-              shopMoney {
-                amount
-                currencyCode
+      query getOrders($first: Int!, $after: String, $query: String, $lineItemsFirst: Int!) {
+        orders(first: $first, after: $after, query: $query) {
+          edges {
+            cursor
+            node {
+              id
+              name
+              createdAt
+              displayFinancialStatus
+              displayFulfillmentStatus
+              totalPriceSet {
+                shopMoney {
+                  amount
+                  currencyCode
+                }
               }
-            }
-            subtotalPriceSet {
-              shopMoney {
-                amount
-                currencyCode
+              subtotalPriceSet {
+                shopMoney {
+                  amount
+                  currencyCode
+                }
               }
-            }
-            email
-            shippingAddress {
-              address1
-              city
-              provinceCode
-              zip
-            }
-            lineItems(first: $lineItemsFirst) {
-              edges {
-                node {
-                  name
-                  quantity
-                  sku
-                  variant {
-                    id
-                    title
-                    image {
-                      originalSrc
-                      altText
+              email
+              shippingAddress {
+                address1
+                city
+                provinceCode
+                zip
+              }
+              lineItems(first: $lineItemsFirst) {
+                edges {
+                  node {
+                    name
+                    quantity
+                    sku
+                    variant {
+                      id
+                      title
+                      image {
+                        originalSrc
+                        altText
+                      }
+                      product {
+                        featuredImage {
+                        originalSrc
+                        altText
+                      }
                     }
-                    product {
-                      featuredImage {
-                      originalSrc
-                      altText
                     }
-                  }
                   }
                 }
               }
             }
           }
         }
+        ordersCount(query: $query, limit: null) {
+          count
+        }
       }
-      ordersCount(query: $query, limit: null) {
-        count
-      }
-    }
-  `;
+    `;
 
     const response = await this.sendGraphql(gqlQuery, variables);
     if (!response.success) {
@@ -181,10 +185,21 @@ export class ShopifyService extends PartnerService {
     };
   }
 
-  public async createOrder(orderInput: any) {
-    //TODO - update DTO orderInput here
+  public async createOrder(payload: ShopifyOrderPayload) {
+    const order = {
+      lineItems: [
+        {
+          variantId: payload.variantId,
+          quantity: payload.quantity,
+        },
+      ],
+      email: payload.userEmail,
+      fulfillmentStatus: 'FULFILLED',
+    };
+
+    // TODO - update DTO orderInput here
     const variables = {
-      order: orderInput,
+      order,
       //NOTE - if do not want to send confirmation mail, remove options here
       options: {
         sendReceipt: true,
@@ -249,7 +264,9 @@ export class ShopifyService extends PartnerService {
   public async getShopifyProductVariantIdByPrintifyProductId(
     productId: string,
   ) {
-    const query = `product_id:${productId}`;
+    const variables = {
+      query: `product_id:${productId}`,
+    };
 
     const gqlQuery = `
       query ProductVariantsList($query: String) {
