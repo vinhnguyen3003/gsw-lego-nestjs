@@ -19,7 +19,7 @@ export class OrderService {
     protected productService: ProductService,
   ) {}
 
-  private async waitForExternalShopifyProductId(
+  protected async waitForExternalShopifyProductId(
     printifyProductId: string,
     maxAttempts = 8,
     initialDelayMs = 500,
@@ -107,7 +107,21 @@ export class OrderService {
       return generateInternalServerResult('Failed to create order');
     }
 
-    console.log(createOrderResult?.data);
+    const orderId = createOrderResult.data.id;
+
+    const sendInvoiceResult = await this.shopifyService.sendInvoice({
+      orderId,
+      emailPayload: {
+        to: user.email,
+        from: 'Admin PodBrick <salesmodel@example.com>',
+        subject: `Invoice #${orderId}`,
+        customMessage: `Thank you for your order #${orderId}`,
+      },
+    });
+
+    if (!sendInvoiceResult.success) {
+      return generateInternalServerResult('Failed to send invoice');
+    }
 
     return {
       success: true,
