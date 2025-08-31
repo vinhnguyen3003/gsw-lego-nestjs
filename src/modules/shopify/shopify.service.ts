@@ -11,7 +11,7 @@ import { GetListOfOrdersDTO } from '@modules/admin/dtos/order-admin.dto';
 
 import { ENV_KEY, HEADER_KEY, INJECTION_TOKEN } from '@shared/constants';
 import { PartnerService } from '@shared/services/partner.service';
-import { ShopifyOrderPayload } from '@shared/types';
+import { ShopifyInvoicePayload, ShopifyOrderPayload } from '@shared/types';
 import { buildGraphqlPaginationWithDate } from '@shared/utils/graphql-pagination';
 import { httpAgent, httpsAgent } from '@shared/utils/http-agent';
 import {
@@ -295,14 +295,14 @@ export class ShopifyService extends PartnerService {
     };
   }
 
-  public async sendInvoice(orderId: string) {
+  public async sendInvoice(payload: ShopifyInvoicePayload) {
     const variables = {
-      orderId,
+      orderId: payload.orderId,
       email: {
-        to: 'test@example.net',
-        from: 'Sales Modyl <salesmodel@example.com>',
-        subject: 'Invoice #1001',
-        customMessage: 'Thank you for your order',
+        to: payload.emailPayload.to,
+        from: payload.emailPayload.from,
+        subject: payload.emailPayload.subject,
+        customMessage: payload.emailPayload.customMessage,
       },
     };
 

@@ -108,3 +108,13 @@ export interface ShopifyOrderPayload {
   quantity: number;
   phoneNumber: string;
 }
+
+export interface ShopifyInvoicePayload {
+  orderId: string;
+  emailPayload: {
+    to: string;
+    from: string;
+    subject: string;
+    customMessage: string;
+  };
+}
