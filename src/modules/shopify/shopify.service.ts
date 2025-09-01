@@ -106,7 +106,13 @@ export class ShopifyService extends PartnerService {
 
     const gqlQuery = `
       query getOrders($first: Int!, $after: String, $query: String, $lineItemsFirst: Int!) {
-        orders(first: $first, after: $after, query: $query) {
+        orders(
+          first: $first, 
+          after: $after, 
+          query: $query, 
+          sortKey: CREATED_AT,
+          reverse: true
+        ) {
           edges {
             cursor
             node {
