@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsNumber, IsString } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class PlaceOrderDTO {
   @IsString()
@@ -11,6 +11,7 @@ export class PlaceOrderDTO {
   @IsNotEmpty()
   position: string;
 
+  @IsOptional()
   @IsNotEmpty()
   @IsNumber()
   quantity: number;
