@@ -57,8 +57,6 @@ export class OrderService {
       return createProductResult;
     }
 
-    console.log(createProductResult.data);
-
     const { productId, printifyProductId } = createProductResult.data;
 
     const publishProductResult =
@@ -70,8 +68,6 @@ export class OrderService {
     if (!publishProductResult.success) {
       return generateInternalServerResult('Failed to publish product');
     }
-
-    console.log(publishProductResult?.data);
 
     const shopifyProductId =
       await this.waitForExternalShopifyProductId(printifyProductId);
@@ -91,8 +87,6 @@ export class OrderService {
       );
     }
 
-    console.log(getShopifyProductVariantIdResult?.data);
-
     const { id: shopifyProductVariantId } =
       getShopifyProductVariantIdResult.data;
 
@@ -111,12 +105,7 @@ export class OrderService {
 
     const sendInvoiceResult = await this.shopifyService.sendInvoice({
       orderId,
-      emailPayload: {
-        to: user.email,
-        from: 'Admin PodBrick <salesmodel@example.com>',
-        subject: `Invoice #${orderId}`,
-        customMessage: `Thank you for your order #${orderId}`,
-      },
+      userEmail: user.email,
     });
 
     if (!sendInvoiceResult.success) {

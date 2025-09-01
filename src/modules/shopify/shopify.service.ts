@@ -77,7 +77,7 @@ export class ShopifyService extends PartnerService {
     };
   }
 
-  public async getListOfOrders(dto: GetListOfOrdersDTO, userId?: string) {
+  public async getListOfOrders(dto: GetListOfOrdersDTO, userEmail?: string) {
     const cursorCache = new Map<number, string>();
     const { first, after, query } = buildGraphqlPaginationWithDate({
       ...dto,
@@ -91,10 +91,10 @@ export class ShopifyService extends PartnerService {
         : `fulfillment_status:${dto.fulfillmentStatus}`;
     }
 
-    if (userId) {
+    if (userEmail) {
       finalQuery = finalQuery
-        ? `${finalQuery} customer_id:${userId}`
-        : `customer_id:${userId}`;
+        ? `${finalQuery} email:${userEmail}`
+        : `email:${userEmail}`;
     }
 
     const variables = {
@@ -299,10 +299,9 @@ export class ShopifyService extends PartnerService {
     const variables = {
       orderId: payload.orderId,
       email: {
-        to: payload.emailPayload.to,
-        from: payload.emailPayload.from,
-        subject: payload.emailPayload.subject,
-        customMessage: payload.emailPayload.customMessage,
+        to: payload.userEmail,
+        subject: `Invoice #${payload.orderId}`,
+        customMessage: `Thank you for your order #${payload.orderId}`,
       },
     };
 
@@ -316,12 +315,16 @@ export class ShopifyService extends PartnerService {
   `;
 
     const response = await this.sendGraphql(gqlMutation, variables);
+
     if (!response.success) {
-      return generateEmptyPaginationResult();
+      return generateInternalServerResult(
+        'Failed to send invoice',
+        response.message,
+      );
     }
 
     const responseData = response.data;
-    const createdOrder = responseData.orderCreate?.order || {};
+    const createdOrder = responseData.orderInvoiceSend?.order || {};
 
     return {
       success: true,
