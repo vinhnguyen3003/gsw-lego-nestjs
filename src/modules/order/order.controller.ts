@@ -31,7 +31,7 @@ export class OrderController {
   ): Promise<HttpResponse> {
     const paginatedResult = await this.shopifyService.getListOfOrders(
       dto,
-      user.id,
+      user.email,
     );
 
     return {

@@ -106,10 +106,5 @@ export interface ShopifyOrderPayload {
 
 export interface ShopifyInvoicePayload {
   orderId: string;
-  emailPayload: {
-    to: string;
-    from: string;
-    subject: string;
-    customMessage: string;
-  };
+  userEmail: string;
 }
