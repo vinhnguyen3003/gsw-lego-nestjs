@@ -107,12 +107,12 @@ export class OrderService extends BaseCRUDService {
       userEmail: user.email,
       phoneNumber: '0909090909',
       shippingAddress: {
-        firstName: dto.firstName,
-        lastName: dto.lastName,
-        address1: dto.address,
-        countryCode: dto.countryCode,
-        phone: dto.phone,
-        city: dto.city,
+        firstName: dto.shippingAddress.firstName,
+        lastName: dto.shippingAddress.lastName,
+        address1: dto.shippingAddress.address,
+        countryCode: dto.shippingAddress.countryCode,
+        phone: dto.shippingAddress.phone,
+        city: dto.shippingAddress.city,
       },
     });
 

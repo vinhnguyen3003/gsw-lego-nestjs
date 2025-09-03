@@ -9,7 +9,13 @@ import { ConfigService } from '@nestjs/config';
 
 import { PaginateListOfOrdersDTO } from '@modules/order/order.dto';
 
-import { ENV_KEY, HEADER_KEY, INJECTION_TOKEN } from '@shared/constants';
+import {
+  ENV_KEY,
+  HEADER_KEY,
+  INJECTION_TOKEN,
+  SHOPIFY_FINANCIAL_STATUS,
+  SHOPIFY_FULFILLMENT_STATUS,
+} from '@shared/constants';
 import { PartnerService } from '@shared/services/partner.service';
 import { ShopifyInvoicePayload, ShopifyOrderPayload } from '@shared/types';
 import {
@@ -195,7 +201,8 @@ export class ShopifyService extends PartnerService {
         },
       ],
       email: payload.userEmail,
-      fulfillmentStatus: 'FULFILLED',
+      financialStatus: SHOPIFY_FINANCIAL_STATUS.PENDING.toLowerCase(),
+      fulfillmentStatus: SHOPIFY_FULFILLMENT_STATUS.FULFILLED.toLowerCase(),
       shippingAddress: {
         firstName: payload.shippingAddress.firstName,
         lastName: payload.shippingAddress.lastName,
@@ -230,14 +237,17 @@ export class ShopifyService extends PartnerService {
           displayFinancialStatus
           displayFulfillmentStatus
           totalPriceSet { shopMoney { amount currencyCode } }
-          shippingAddress { firstName lastName address1 city countryCode }
+          shippingAddress { firstName lastName address1 city countryCode phone }
           lineItems(first: 1) {
             nodes {
               id
               title
               quantity
+              image { url }
               variant {
                 id
+                position
+                selectedOptions { name value }
               }
             }
           }

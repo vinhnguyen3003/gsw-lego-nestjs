@@ -1,10 +1,10 @@
-import { Transform } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsEnum,
-  IsNotEmpty,
   IsNumber,
   IsOptional,
   IsString,
+  ValidateNested,
 } from 'class-validator';
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -48,21 +48,28 @@ export class ShippingAddressDTO {
   city: string;
 }
 
-export class PlaceOrderDTO extends ShippingAddressDTO {
+export class PlaceOrderDTO {
+  @ApiProperty()
   @IsString()
   imageId: string;
 
+  @ApiProperty()
   @IsNumber()
   variantId: number;
 
+  @ApiProperty()
   @IsString()
-  @IsNotEmpty()
   position: string;
 
+  @ApiPropertyOptional()
   @IsOptional()
-  @IsNotEmpty()
   @IsNumber()
   quantity: number;
+
+  @ApiProperty({ type: ShippingAddressDTO })
+  @ValidateNested()
+  @Type(() => ShippingAddressDTO)
+  shippingAddress: ShippingAddressDTO;
 }
 
 export class PaginateListOfOrdersDTO extends PaginatedDateTimeDTO {
@@ -75,9 +82,13 @@ export class PaginateListOfOrdersDTO extends PaginatedDateTimeDTO {
       });
     }
 
-    if (this.fulfillmentStatus) {
+    if (this.fulfillmentStatus && Array.isArray(this.fulfillmentStatus)) {
       this.addFilter({
-        fulfillment_status: this.fulfillmentStatus,
+        fulfillmentStatus: { $in: this.fulfillmentStatus },
+      });
+    } else if (this.fulfillmentStatus) {
+      this.addFilter({
+        fulfillmentStatus: this.fulfillmentStatus,
       });
     }
   }
