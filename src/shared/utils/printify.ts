@@ -112,6 +112,9 @@ export function mapVariantWithOptions(product: any) {
         .map((valueId: number) => valueIdToOption.get(valueId))
         .filter((x: any) => Boolean(x));
 
+      // Convert price from cents to dollars
+      variant.price = formatVariantPrice(variant.price);
+
       return {
         ...variant,
         options: mappedOptions,
@@ -128,3 +131,11 @@ export function mapVariantWithOptions(product: any) {
 
   return { variants, printAreas };
 }
+
+export const formatVariantPrice = (price: number) => {
+  if (price.toString().includes('.')) {
+    return price * 100;
+  }
+
+  return price / 100;
+};
