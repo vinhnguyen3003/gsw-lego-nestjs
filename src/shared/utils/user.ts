@@ -13,6 +13,8 @@ export const extractPublicUserInfo = (user: UserDocument): UserAuthProfile => {
     birthdate,
     country,
     status,
+    location,
+    phone,
   } = user;
 
   return {
@@ -24,5 +26,7 @@ export const extractPublicUserInfo = (user: UserDocument): UserAuthProfile => {
     birthdate,
     country,
     status,
+    location,
+    phone,
   };
 };

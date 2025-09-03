@@ -11,6 +11,8 @@ export interface UserAuthProfile {
   birthdate: Date;
   country: string;
   status: ENTITY_STATUS;
+  location: string;
+  phone: string;
 }
 
 export interface HasTimestamp {
