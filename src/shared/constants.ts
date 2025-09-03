@@ -29,6 +29,8 @@ export const ERR_CODE = {
     'PASSWORD_OR_USERNAME_INCORRECT'.toLowerCase(),
   CHARACTER_NOT_FOUND: 'CHARACTER_NOT_FOUND'.toLowerCase(),
   MAX_CHARACTERS_REACHED: 'MAX_CHARACTERS_REACHED'.toLowerCase(),
+  NO_PASSWORD_SET: 'NO_PASSWORD_SET'.toLowerCase(),
+  PASSWORD_ALREADY_SET: 'PASSWORD_ALREADY_SET'.toLowerCase(),
 };
 
 export const MAX_CHARACTERS_CAN_CREATE = 6;
@@ -39,6 +41,7 @@ export const MAX_SEND_EMAIL_RECORDS_PER_MINUTE = 2;
 export const CALL_QUEUE_SAFE_THRESHOLD = 60 * 5;
 export const SPAM_BAN_EXPIRAION_SECS = 60 * 5;
 export const DEFAULT_MAX_CONCURRENT_CALL = 1;
+export const CACHE_TTL_1_DAY = 60 * 60 * 24;
 
 export enum METADATA_KEY {
   MAX_CONCURRENCY_CALL = 'max_concurrency_call',
@@ -70,9 +73,9 @@ export const APP_ACTION = {
   DELETE_CHARACTER: 'DELETE_CHARACTER'.toLowerCase(),
   PRINT_CHARACTER: 'PRINT_CHARACTER'.toLowerCase(),
   GET_ALL_CHARACTERS: 'GET_ALL_CHARACTERS'.toLowerCase(),
-  GOOGLE_LOGIN: 'GOOGLE_LOGIN'.toLowerCase(),
   ADMIN_LOGIN: 'ADMIN_LOGIN'.toLowerCase(),
   SEND_HTTP_REQUEST: 'SEND_HTTP_REQUEST'.toLowerCase(),
+  SOCIAL_LOGIN: 'SOCIAL_LOGIN'.toLowerCase(),
 };
 
 export enum SOCIAL_TYPE {
@@ -548,7 +551,6 @@ export const DEFAULT_ITEMS: ItemSeed[] = [
 ];
 
 export const createDefaultMetadata = (): CharacterMetadata => ({
-  skinId: null,
   headId: null,
   legsId: null,
   hatAndHairId: null,
@@ -588,6 +590,17 @@ export enum SHOPIFY_FULFILLMENT_STATUS {
   ON_HOLD = 'on_hold',
   UNFULFILLED = 'unfulfilled',
   REQUEST_DECLINED = 'request_declined',
+}
+
+export enum SHOPIFY_FINANCIAL_STATUS {
+  AUTHORIZED = 'authorized',
+  EXPIRED = 'expired',
+  PAID = 'paid',
+  PARTIALLY_PAID = 'partially_paid',
+  PARTIALLY_REFUNDED = 'partially_refunded',
+  PENDING = 'pending',
+  REFUNDED = 'refunded',
+  VOIDED = 'voided',
 }
 
 export enum WEBHOOK_TYPE {

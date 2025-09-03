@@ -185,16 +185,32 @@ export class AuthController {
       return generateNotFoundResult('user not found');
     }
 
-    const isOldPasswordValid = await bcryptHelper.compare(
-      dto.oldPassword,
-      foundUser.password,
-    );
+    if (dto.hasPassword) {
+      if (!foundUser.password) {
+        return generateBadRequestResult(
+          'No existing password found for user',
+          ERR_CODE.NO_PASSWORD_SET,
+        );
+      }
 
-    if (!isOldPasswordValid) {
-      return generateBadRequestResult(
-        'old password not correct',
-        ERR_CODE.OLD_PASSWORD_INCORRECT,
+      const isOldPasswordValid = await bcryptHelper.compare(
+        dto.oldPassword,
+        foundUser.password,
       );
+
+      if (!isOldPasswordValid) {
+        return generateBadRequestResult(
+          'Old password is incorrect',
+          ERR_CODE.OLD_PASSWORD_INCORRECT,
+        );
+      }
+    } else {
+      if (foundUser.password) {
+        return generateBadRequestResult(
+          'User already has a password set',
+          ERR_CODE.PASSWORD_ALREADY_SET,
+        );
+      }
     }
 
     const errMsg = stringUtils.validatePasswordStrengthWithMessage(

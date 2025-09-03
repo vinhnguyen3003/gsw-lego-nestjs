@@ -11,6 +11,7 @@ export interface UserAuthProfile {
   birthdate: Date;
   country: string;
   status: ENTITY_STATUS;
+  hasPassword: boolean;
 }
 
 export interface HasTimestamp {
@@ -47,7 +48,6 @@ export interface ItemSeed {
 }
 
 export interface CharacterMetadata {
-  skinId: string;
   headId: string;
   legsId: string;
   hatAndHairId: string;

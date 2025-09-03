@@ -1,5 +1,6 @@
 import {
   IsAlphanumeric,
+  IsBoolean,
   IsEmail,
   IsEnum,
   IsOptional,
@@ -126,18 +127,28 @@ export class ForgotPasswordDTO {
 
 export class ChangePasswordDTO {
   @ApiProperty({
-    example: 'Abcd@1234',
-    description: 'old password',
+    example: true,
+    description: 'Indicates if the user has an existing password',
   })
+  @IsBoolean()
+  hasPassword: boolean;
+
+  @ApiProperty({
+    example: 'Abcd@1234',
+    description: 'Old password (required if hasPassword is true)',
+  })
+  @IsString()
   @MinLength(8)
   @MaxLength(60)
   @IsStrongPassword()
+  @IsOptional()
   oldPassword: string;
 
   @ApiProperty({
     example: '1234@abcd',
-    description: 'new password',
+    description: 'New password',
   })
+  @IsString()
   @MinLength(8)
   @MaxLength(60)
   @IsStrongPassword()

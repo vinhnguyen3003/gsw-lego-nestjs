@@ -17,6 +17,7 @@ export class UserSocialAccount {
 
   @Prop({
     type: String,
+    index: true,
   })
   provider: string;
 
