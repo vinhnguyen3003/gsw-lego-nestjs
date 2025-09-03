@@ -1588,3 +1588,14 @@ export enum SHOPIFY_FULFILLMENT_STATUS {
   UNFULFILLED = 'unfulfilled',
   REQUEST_DECLINED = 'request_declined',
 }
+
+export enum SHOPIFY_FINANCIAL_STATUS {
+  AUTHORIZED = 'authorized',
+  EXPIRED = 'expired',
+  PAID = 'paid',
+  PARTIALLY_PAID = 'partially_paid',
+  PARTIALLY_REFUNDED = 'partially_refunded',
+  PENDING = 'pending',
+  REFUNDED = 'refunded',
+  VOID = 'void',
+}

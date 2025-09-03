@@ -65,7 +65,7 @@ export class PlaceOrderDTO extends ShippingAddressDTO {
   quantity: number;
 }
 
-export class GetListOfOrdersDTO extends PaginatedDateTimeDTO {
+export class PaginateListOfOrdersDTO extends PaginatedDateTimeDTO {
   protected parseFilters(): void {
     super.parseFilters();
 

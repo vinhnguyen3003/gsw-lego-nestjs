@@ -3,14 +3,13 @@ import { HttpResponse } from 'mvc-common-toolkit';
 import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { GetListOfOrdersDTO } from '@modules/order/order.dto';
 import { ShopifyService } from '@modules/shopify/shopify.service';
 
 import { RequestUser } from '@shared/decorators/request-user';
 import { AuthGuard } from '@shared/guards/auth.guard';
 import { UserAuthProfile } from '@shared/types';
 
-import { PlaceOrderDTO } from './order.dto';
+import { PaginateListOfOrdersDTO, PlaceOrderDTO } from './order.dto';
 import { OrderService } from './order.service';
 
 @ApiTags('Order')
@@ -25,15 +24,15 @@ export class OrderController {
 
   @Get('history')
   @ApiOperation({ summary: 'Get list of orders by user id' })
-  public async getListOfOrders(
+  public async paginateListOfOrders(
     @RequestUser() user: UserAuthProfile,
-    @Query() dto: GetListOfOrdersDTO,
+    @Query() dto: PaginateListOfOrdersDTO,
   ): Promise<HttpResponse> {
     dto.addFilter({
       email: user.email,
     });
 
-    const paginatedResult = await this.shopifyService.getListOfOrders(dto);
+    const paginatedResult = await this.orderService.paginate(dto);
 
     return {
       success: true,

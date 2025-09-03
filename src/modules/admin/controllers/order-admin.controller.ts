@@ -3,7 +3,7 @@ import { HttpResponse } from 'mvc-common-toolkit';
 import { Body, Controller, Get, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { GetListOfOrdersDTO } from '@modules/order/order.dto';
+import { PaginateListOfOrdersDTO } from '@modules/order/order.dto';
 import { ShopifyService } from '@modules/shopify/shopify.service';
 
 @ApiTags('Admin Order')
@@ -14,7 +14,7 @@ export class OrderAdminController {
   @Get()
   @ApiOperation({ summary: 'Get list of orders' })
   public async getListOfOrders(
-    @Query() dto: GetListOfOrdersDTO,
+    @Query() dto: PaginateListOfOrdersDTO,
   ): Promise<HttpResponse> {
     const paginatedResult = await this.shopifyService.getListOfOrders(dto);
 

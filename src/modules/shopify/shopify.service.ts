@@ -7,7 +7,7 @@ import {
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
-import { GetListOfOrdersDTO } from '@modules/order/order.dto';
+import { PaginateListOfOrdersDTO } from '@modules/order/order.dto';
 
 import { ENV_KEY, HEADER_KEY, INJECTION_TOKEN } from '@shared/constants';
 import { PartnerService } from '@shared/services/partner.service';
@@ -80,7 +80,7 @@ export class ShopifyService extends PartnerService {
     };
   }
 
-  public async getListOfOrders(dto: GetListOfOrdersDTO) {
+  public async getListOfOrders(dto: PaginateListOfOrdersDTO) {
     const cursorCache = new Map<number, string>();
     const { first, after, query } = buildGraphqlPaginationWithDate({
       limit: dto.limit,
@@ -225,29 +225,19 @@ export class ShopifyService extends PartnerService {
         }
         order {
           id
-          totalTaxSet {
-            shopMoney {
-              amount
-              currencyCode
-            }
-          }
-          lineItems(first: 5) {
+          name
+          email
+          displayFinancialStatus
+          displayFulfillmentStatus
+          totalPriceSet { shopMoney { amount currencyCode } }
+          shippingAddress { firstName lastName address1 city countryCode }
+          lineItems(first: 1) {
             nodes {
               id
               title
               quantity
               variant {
                 id
-              }
-              taxLines {
-                title
-                rate
-                priceSet {
-                  shopMoney {
-                    amount
-                    currencyCode
-                  }
-                }
               }
             }
           }
