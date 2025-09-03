@@ -9,7 +9,13 @@ import { ConfigService } from '@nestjs/config';
 
 import { GetListOfOrdersDTO } from '@modules/order/order.dto';
 
-import { ENV_KEY, HEADER_KEY, INJECTION_TOKEN } from '@shared/constants';
+import {
+  ENV_KEY,
+  HEADER_KEY,
+  INJECTION_TOKEN,
+  SHOPIFY_FINANCIAL_STATUS,
+  SHOPIFY_FULFILLMENT_STATUS,
+} from '@shared/constants';
 import { PartnerService } from '@shared/services/partner.service';
 import { ShopifyInvoicePayload, ShopifyOrderPayload } from '@shared/types';
 import {
@@ -176,7 +182,19 @@ export class ShopifyService extends PartnerService {
     const edges = responseData.orders?.edges || [];
     const total = responseData.ordersCount?.count || 0;
 
-    const rows = edges.map((edge: any) => edge.node);
+    const rows = edges.map((edge: any) => {
+      const node = edge.node;
+
+      node.displayFinancialStatus =
+        node.displayFinancialStatus?.toLowerCase() ||
+        SHOPIFY_FINANCIAL_STATUS.PENDING;
+
+      node.displayFulfillmentStatus =
+        node.displayFulfillmentStatus?.toLowerCase() ||
+        SHOPIFY_FULFILLMENT_STATUS.FULFILLED;
+
+      return node;
+    });
 
     return {
       rows,
