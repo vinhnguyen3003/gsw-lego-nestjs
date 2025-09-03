@@ -126,28 +126,50 @@ export class ForgotPasswordDTO {
 }
 
 export class ChangePasswordDTO {
-  @ApiProperty({
-    example: true,
-    description: 'Indicates if the user has an existing password',
-  })
-  @IsBoolean()
-  hasPassword: boolean;
+  public validate(hasPassword: boolean): OperationResult {
+    if (hasPassword) {
+      if (!this.oldPassword && !this.newPassword) {
+        return generateBadRequestResult(
+          'old password and new password are required',
+          ERR_CODE.NEW_PASSWORD_AND_OLD_PASSWORD_REQUIRED,
+        );
+      }
+      if (this.oldPassword === this.newPassword) {
+        return generateBadRequestResult(
+          'New password must be different from old password',
+          ERR_CODE.PASSWORD_SAME_AS_OLD,
+        );
+      }
+    } else {
+      if (!this.newPassword) {
+        return generateBadRequestResult(
+          'new password is required',
+          ERR_CODE.NEW_PASSWORD_REQUIRED,
+        );
+      }
+    }
 
-  @ApiProperty({
+    return {
+      success: true,
+    };
+  }
+
+  @ApiPropertyOptional({
     example: 'Abcd@1234',
     description: 'Old password (required if hasPassword is true)',
   })
+  @IsOptional()
   @IsString()
   @MinLength(8)
   @MaxLength(60)
   @IsStrongPassword()
-  @IsOptional()
   oldPassword: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: '1234@abcd',
     description: 'New password',
   })
+  @IsOptional()
   @IsString()
   @MinLength(8)
   @MaxLength(60)
