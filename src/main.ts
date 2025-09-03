@@ -1,3 +1,5 @@
+import * as express from 'express';
+
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
@@ -15,12 +17,18 @@ import { AppModule } from './app.module';
 
 async function bootstrap() {
   const logger = new Logger();
+
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const expressApp = app.getHttpAdapter().getInstance();
+
+  expressApp.use(
+    '/v1/api/webhooks',
+    express.raw({ type: '*/*', limit: '15mb' }),
+  );
 
   app.useBodyParser('json', { limit: '15mb' });
   app.useBodyParser('urlencoded', { limit: '15mb', extended: true });
 
-  const expressApp = app.getHttpAdapter().getInstance();
   expressApp.set('trust proxy', 1);
 
   app.useGlobalPipes(

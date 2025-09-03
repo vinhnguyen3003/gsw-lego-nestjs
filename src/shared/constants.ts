@@ -609,12 +609,12 @@ export enum SHOPIFY_FINANCIAL_STATUS {
 }
 
 export enum WEBHOOK_TYPE {
-  ORDERS_CREATE = 'orders/create',
-  ORDERS_EDITED = 'orders/edited',
-  ORDERS_CANCELLED = 'orders/cancelled',
-  ORDERS_DELETE = '	orders/delete',
-  ORDERS_FULFILLED = 'orders/fulfilled',
-  ORDERS_PAID = 'orders/paid',
-  ORDERS_RISK_ASSESSMENT_CHANGED = 'orders/risk_assessment_changed',
-  ORDERS_UPDATED = 'orders/updated',
+  ORDERS_CREATE = 'orders-create',
+  ORDERS_EDITED = 'orders-edited',
+  ORDERS_CANCELLED = 'orders-cancelled',
+  ORDERS_DELETE = 'orders-delete',
+  ORDERS_FULFILLED = 'orders-fulfilled',
+  ORDERS_PAID = 'orders-paid',
+  ORDERS_RISK_ASSESSMENT_CHANGED = 'orders-risk-assessment-changed',
+  ORDERS_UPDATED = 'orders-updated',
 }

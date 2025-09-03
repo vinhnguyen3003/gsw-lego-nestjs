@@ -8,9 +8,13 @@ import { PrintifyService } from '@modules/printify/printify.service';
 import { ProductService } from '@modules/product/product.service';
 import { ShopifyService } from '@modules/shopify/shopify.service';
 
+import { WEBHOOK_TYPE } from '@shared/constants';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
 import { UserAuthProfile } from '@shared/types';
-import { generateInternalServerResult } from '@shared/utils/operation-result';
+import {
+  generateInternalServerResult,
+  generateNotFoundResult,
+} from '@shared/utils/operation-result';
 
 import { PlaceOrderDTO } from './order.dto';
 import { Order, OrderDocument } from './order.model';
@@ -123,7 +127,7 @@ export class OrderService extends BaseCRUDService {
     const createOrderResultData = createOrderResult.data;
     const orderId = createOrderResultData.id;
 
-    await this.model.create({
+    await this.create({
       externalId: orderId,
       name: createOrderResultData.name,
       fulfillmentStatus:
@@ -151,5 +155,126 @@ export class OrderService extends BaseCRUDService {
       success: true,
       data: createOrderResult.data,
     };
+  }
+
+  public async syncShopifyOrdersWithWebhook(type: string, payload: any) {
+    switch (type) {
+      case WEBHOOK_TYPE.ORDERS_CREATE:
+        await this.createFromShopify(payload);
+        break;
+
+      case WEBHOOK_TYPE.ORDERS_UPDATED:
+      case WEBHOOK_TYPE.ORDERS_PAID:
+      case WEBHOOK_TYPE.ORDERS_CANCELLED:
+      case WEBHOOK_TYPE.ORDERS_EDITED:
+      case WEBHOOK_TYPE.ORDERS_FULFILLED:
+      case WEBHOOK_TYPE.ORDERS_RISK_ASSESSMENT_CHANGED:
+        await this.updateFromShopify(payload);
+        break;
+
+      case WEBHOOK_TYPE.ORDERS_DELETE:
+        await this.deleteFromShopify(payload.admin_graphql_api_id);
+        break;
+      default:
+        console.warn(`Unhandled webhook type: ${type}`);
+        break;
+    }
+  }
+
+  public async createFromShopify(payload: any): Promise<OperationResult> {
+    try {
+      const existing = await this.getOne({
+        externalId: payload.admin_graphql_api_id,
+      });
+      if (existing) {
+        return { success: true, data: existing };
+      }
+
+      const order = await this.create({
+        externalId: payload.admin_graphql_api_id,
+        name: payload.name,
+        financialStatus: payload.financial_status,
+        fulfillmentStatus: payload.fulfillment_status,
+        email: payload.email,
+        items: {
+          id: payload.line_items[0].id,
+          title: payload.line_items[0].title,
+          quantity: payload.line_items[0].quantity,
+        },
+        shippingAddress: {
+          country_code: payload.shipping_address.country_code,
+          first_name: payload.shipping_address.first_name,
+          last_name: payload.shipping_address.last_name,
+          address1: payload.shipping_address.address1,
+          phone: payload.shipping_address.phone,
+          city: payload.shipping_address.city,
+        },
+        // totalPrice: {
+        //   amount: payload.shipping_address.total_price_set.shop_money.amount,
+        //   currencyCode:
+        //     payload.shipping_address.total_price_set.shop_money.currency_code,
+        // },
+      });
+
+      return { success: true, data: order };
+    } catch (error) {
+      return { success: false, message: error.message };
+    }
+  }
+
+  public async updateFromShopify(payload: any): Promise<OperationResult> {
+    try {
+      const existing = await this.getOne({
+        externalId: payload.admin_graphql_api_id,
+      });
+
+      if (!existing) {
+        return this.createFromShopify(payload);
+      }
+
+      const updated = await this.updateById(existing._id, {
+        name: payload.name,
+        financialStatus: payload.financial_status,
+        fulfillmentStatus: payload.fulfillment_status,
+        email: payload.email,
+        items: payload.line_items.map((item) => ({
+          id: item.id,
+          title: item.title,
+          quantity: item.quantity,
+        })),
+        shippingAddress: {
+          country_code: payload.shipping_address.country_code,
+          first_name: payload.shipping_address.first_name,
+          last_name: payload.shipping_address.last_name,
+          address1: payload.shipping_address.address1,
+          phone: payload.shipping_address.phone,
+          city: payload.shipping_address.city,
+        },
+        totalPrice: {
+          amount: payload.shipping_address.total_price_set.shop_money.amount,
+          currencyCode:
+            payload.shipping_address.total_price_set.shop_money.currency_code,
+        },
+      });
+
+      return { success: true, data: updated };
+    } catch (error) {
+      return { success: false, message: error.message };
+    }
+  }
+
+  public async deleteFromShopify(id: string): Promise<OperationResult> {
+    try {
+      const existing = await this.getOne({ externalId: id });
+      console.log("🚀 + order.service.ts:269 + OrderService + deleteFromShopify + existing:", existing);
+      if (!existing) {
+        return generateNotFoundResult('Order not found');
+      }
+
+      await this.forceDeleteById(existing.id);
+      return { success: true, data: existing };
+    } catch (error) {
+      return { success: false, message: error.message };
+    }
   }
 }

@@ -48,10 +48,6 @@ export class UpdateUserDTO {
   @IsString()
   @MinLength(2)
   @MaxLength(100)
-  @Matches(/^[a-zA-ZÀ-ỹ0-9\s,.-]+$/, {
-    message:
-      'Location may only contain letters, numbers, spaces, commas, dots, or hyphens',
-  })
   location: string;
 
   @ApiPropertyOptional({
