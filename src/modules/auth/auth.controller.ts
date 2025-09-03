@@ -95,7 +95,7 @@ export class AuthController {
       subject: 'Please verify your email',
       content: {
         account: dto.email,
-        message: this.verifyUrl + token,
+        verifyUrl: this.verifyUrl + token,
       },
       emailTemplate: EMAIL_TEMPLATE.EXAMPLE_VERIFY,
     };
@@ -185,16 +185,32 @@ export class AuthController {
       return generateNotFoundResult('user not found');
     }
 
-    const isOldPasswordValid = await bcryptHelper.compare(
-      dto.oldPassword,
-      foundUser.password,
-    );
+    if (dto.hasPassword) {
+      if (!foundUser.password) {
+        return generateBadRequestResult(
+          'No existing password found for user',
+          ERR_CODE.NO_PASSWORD_SET,
+        );
+      }
 
-    if (!isOldPasswordValid) {
-      return generateBadRequestResult(
-        'old password not correct',
-        ERR_CODE.OLD_PASSWORD_INCORRECT,
+      const isOldPasswordValid = await bcryptHelper.compare(
+        dto.oldPassword,
+        foundUser.password,
       );
+
+      if (!isOldPasswordValid) {
+        return generateBadRequestResult(
+          'Old password is incorrect',
+          ERR_CODE.OLD_PASSWORD_INCORRECT,
+        );
+      }
+    } else {
+      if (foundUser.password) {
+        return generateBadRequestResult(
+          'User already has a password set',
+          ERR_CODE.PASSWORD_ALREADY_SET,
+        );
+      }
     }
 
     const errMsg = stringUtils.validatePasswordStrengthWithMessage(
@@ -293,12 +309,10 @@ export class AuthController {
       token: null,
     });
 
-    const access_token = await this.jwtService.signAsync({ id: user.id });
-
     return {
       success: true,
       data: {
-        access_token,
+        access_token: await this.jwtService.signAsync({ id: user.id }),
         user: extractPublicUserInfo(user),
       },
     };
