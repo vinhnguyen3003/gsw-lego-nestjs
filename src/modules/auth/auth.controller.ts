@@ -179,13 +179,19 @@ export class AuthController {
     @RequestUser() user: UserAuthProfile,
     @Body() dto: ChangePasswordDTO,
   ): Promise<HttpResponse> {
+    const validationResult = dto.validate(user.hasPassword);
+
+    if (!validationResult.success) {
+      return validationResult;
+    }
+
     const foundUser: UserDocument = await this.userService.getById(user.id);
 
     if (!foundUser) {
       return generateNotFoundResult('user not found');
     }
 
-    if (dto.hasPassword) {
+    if (user.hasPassword) {
       if (!foundUser.password) {
         return generateBadRequestResult(
           'No existing password found for user',
