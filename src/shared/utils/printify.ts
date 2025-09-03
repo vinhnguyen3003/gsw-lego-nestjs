@@ -112,6 +112,9 @@ export function mapVariantWithOptions(product: any) {
         .map((valueId: number) => valueIdToOption.get(valueId))
         .filter((x: any) => Boolean(x));
 
+      // Convert price from cents to dollars
+        variant.price = variant.price / 100;
+
       return {
         ...variant,
         options: mappedOptions,
