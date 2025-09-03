@@ -82,9 +82,13 @@ export class PaginateListOfOrdersDTO extends PaginatedDateTimeDTO {
       });
     }
 
-    if (this.fulfillmentStatus) {
+    if (this.fulfillmentStatus && Array.isArray(this.fulfillmentStatus)) {
       this.addFilter({
-        fulfillment_status: this.fulfillmentStatus,
+        fulfillmentStatus: { $in: this.fulfillmentStatus },
+      });
+    } else if (this.fulfillmentStatus) {
+      this.addFilter({
+        fulfillmentStatus: this.fulfillmentStatus,
       });
     }
   }
