@@ -1581,12 +1581,24 @@ export const SOCIAL_CONFIG = {
 };
 
 export enum SHOPIFY_FULFILLMENT_STATUS {
-  UNSHIPPED = 'unshipped',
-  SHIPPED = 'shipped',
   FULFILLED = 'fulfilled',
-  PARTIAL = 'partial',
+  PARTIALLY_FULFILLED = 'partially_fulfilled',
+  PENDING_FULFILLMENT = 'pending_fulfillment',
+  REQUEST_DECLINED = 'request_declined',
+  RESTOCKED = 'restocked',
   SCHEDULED = 'scheduled',
   ON_HOLD = 'on_hold',
   UNFULFILLED = 'unfulfilled',
-  REQUEST_DECLINED = 'request_declined',
+  OPEN = 'open',
+}
+
+export enum SHOPIFY_FINANCIAL_STATUS {
+  AUTHORIZED = 'authorized',
+  EXPIRED = 'expired',
+  PAID = 'paid',
+  PARTIALLY_PAID = 'partially_paid',
+  PARTIALLY_REFUNDED = 'partially_refunded',
+  PENDING = 'pending',
+  REFUNDED = 'refunded',
+  VOIDED = 'voided',
 }
