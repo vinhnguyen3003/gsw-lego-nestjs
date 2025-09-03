@@ -249,14 +249,17 @@ export class ShopifyService extends PartnerService {
           displayFinancialStatus
           displayFulfillmentStatus
           totalPriceSet { shopMoney { amount currencyCode } }
-          shippingAddress { firstName lastName address1 city countryCode }
+          shippingAddress { firstName lastName address1 city countryCode phone }
           lineItems(first: 1) {
             nodes {
               id
               title
               quantity
+              image { url }
               variant {
                 id
+                position
+                selectedOptions { name value }
               }
             }
           }
