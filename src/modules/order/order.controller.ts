@@ -3,7 +3,7 @@ import { HttpResponse } from 'mvc-common-toolkit';
 import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { GetListOfOrdersDTO } from '@modules/admin/dtos/order-admin.dto';
+import { GetListOfOrdersDTO } from '@modules/order/order.dto';
 import { ShopifyService } from '@modules/shopify/shopify.service';
 
 import { RequestUser } from '@shared/decorators/request-user';
@@ -29,10 +29,11 @@ export class OrderController {
     @RequestUser() user: UserAuthProfile,
     @Query() dto: GetListOfOrdersDTO,
   ): Promise<HttpResponse> {
-    const paginatedResult = await this.shopifyService.getListOfOrders(
-      dto,
-      user.email,
-    );
+    dto.addFilter({
+      email: user.email,
+    });
+
+    const paginatedResult = await this.shopifyService.getListOfOrders(dto);
 
     return {
       success: true,

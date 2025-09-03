@@ -3,9 +3,8 @@ import { HttpResponse } from 'mvc-common-toolkit';
 import { Body, Controller, Get, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 
+import { GetListOfOrdersDTO } from '@modules/order/order.dto';
 import { ShopifyService } from '@modules/shopify/shopify.service';
-
-import { GetListOfOrdersDTO } from '../dtos/order-admin.dto';
 
 @ApiTags('Admin Order')
 @Controller('admin/orders')
