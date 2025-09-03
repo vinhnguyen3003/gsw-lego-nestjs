@@ -54,7 +54,7 @@ export class OrderService {
     );
 
     if (!createProductResult.success) {
-      return createProductResult;
+      return generateInternalServerResult('Failed to create product');
     }
 
     const { productId, printifyProductId } = createProductResult.data;

@@ -14,7 +14,10 @@ import {
   generateBadRequestResult,
   generateInternalServerResult,
 } from '@shared/utils/operation-result';
-import { mapVariantWithOptions } from '@shared/utils/printify';
+import {
+  formatVariantPrice,
+  mapVariantWithOptions,
+} from '@shared/utils/printify';
 
 import { CreateProductDTO } from './product.dto';
 import { Product } from './product.model';
@@ -49,7 +52,7 @@ export class ProductService extends BaseCRUDService {
       variants: [
         {
           id: dto.variantId,
-          price: variantDetail.price,
+          price: formatVariantPrice(variantDetail.price),
           isEnabled: true,
         },
       ],
