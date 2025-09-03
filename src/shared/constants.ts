@@ -52,6 +52,7 @@ export enum HEADER_KEY {
   ACCESS_KEY_SECRET = 'X-Access-Key-Secret',
   AUTHORIZATION = 'Authorization',
   SHOPIFY_ACCESS_TOKEN = 'X-Shopify-Access-Token',
+  SHOPIFY_HMAC_SHA256 = 'X-Shopify-Hmac-Sha256',
 }
 
 export const APP_ACTION = {
@@ -136,6 +137,7 @@ export enum ENV_KEY {
 
   SHOPIFY_URL = 'SHOPIFY_URL',
   SHOPIFY_ACCESS_TOKEN = 'SHOPIFY_ACCESS_TOKEN',
+  SHOPIFY_API_SECRET_KEY = 'SHOPIFY_API_SECRET_KEY',
 }
 
 export enum ITEM_TYPES {
@@ -1598,4 +1600,15 @@ export enum SHOPIFY_FINANCIAL_STATUS {
   PENDING = 'pending',
   REFUNDED = 'refunded',
   VOID = 'void',
+}
+
+export enum WEBHOOK_TYPE {
+  ORDERS_CREATE = 'orders-create',
+  ORDERS_EDITED = 'orders-edited',
+  ORDERS_CANCELLED = 'orders-cancelled',
+  ORDERS_DELETE = '	orders-delete',
+  ORDERS_FULFILLED = 'orders-fulfilled',
+  ORDERS_PAID = 'orders-paid',
+  ORDERS_RISK_ASSESSMENT_CHANGED = 'orders-risk-assessment-changed',
+  ORDERS_UPDATED = 'orders-updated',
 }
