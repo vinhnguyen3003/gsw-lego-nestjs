@@ -7,6 +7,7 @@ export interface UserAuthProfile {
   firstName: string;
   lastName: string;
   birthdate: Date;
+  hasPassword: boolean;
 }
 
 export interface HasTimestamp {
