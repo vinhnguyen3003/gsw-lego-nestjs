@@ -95,6 +95,14 @@ export class OrderService {
       quantity: dto.quantity || 1,
       userEmail: user.email,
       phoneNumber: '0909090909',
+      shippingAddress: {
+        firstName: dto.firstName,
+        lastName: dto.lastName,
+        address1: dto.address,
+        countryCode: dto.countryCode,
+        phone: dto.phone,
+        city: dto.city,
+      },
     });
 
     if (!createOrderResult.success) {

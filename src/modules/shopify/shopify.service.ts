@@ -196,6 +196,14 @@ export class ShopifyService extends PartnerService {
       ],
       email: payload.userEmail,
       fulfillmentStatus: 'FULFILLED',
+      shippingAddress: {
+        firstName: payload.shippingAddress.firstName,
+        lastName: payload.shippingAddress.lastName,
+        address1: payload.shippingAddress.address1,
+        countryCode: payload.shippingAddress.countryCode,
+        phone: payload.shippingAddress.phone,
+        city: payload.shippingAddress.city,
+      },
     };
 
     // TODO - update DTO orderInput here

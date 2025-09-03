@@ -1,6 +1,7 @@
 import {
   IsDateString,
   IsOptional,
+  IsPhoneNumber,
   IsString,
   Matches,
   MaxLength,
@@ -42,4 +43,27 @@ export class UpdateUserDTO {
   @IsOptional()
   @IsString()
   country: string;
+
+  @ApiPropertyOptional({ example: 'Hanoi, Vietnam' })
+  @IsOptional()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(100)
+  @Matches(/^[a-zA-ZÀ-ỹ0-9\s,.-]+$/, {
+    message:
+      'Location may only contain letters, numbers, spaces, commas, dots, or hyphens',
+  })
+  location: string;
+
+  @ApiPropertyOptional({
+    example: '+84901234567',
+    description:
+      'Phone number in international E.164 format (e.g., +14155552671)',
+  })
+  @IsOptional()
+  @IsPhoneNumber(null, {
+    message:
+      'Phone number must be a valid international number in E.164 format',
+  })
+  phone: string;
 }
