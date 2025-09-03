@@ -1,4 +1,20 @@
-import { IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
+import { Transform } from 'class-transformer';
+import {
+  IsEnum,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
+
+import { ApiPropertyOptional } from '@nestjs/swagger';
+
+import { SHOPIFY_FULFILLMENT_STATUS } from '@shared/constants';
+import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
+import {
+  extractShopifyOrderId,
+  isValidShopifyOrderGid,
+} from '@shared/utils/graphql-query';
 
 export class PlaceOrderDTO {
   @IsString()
@@ -15,4 +31,37 @@ export class PlaceOrderDTO {
   @IsNotEmpty()
   @IsNumber()
   quantity: number;
+}
+
+export class GetListOfOrdersDTO extends PaginatedDateTimeDTO {
+  protected parseFilters(): void {
+    super.parseFilters();
+
+    if (this.orderId && isValidShopifyOrderGid(this.orderId)) {
+      this.addFilter({
+        id: extractShopifyOrderId(this.orderId),
+      });
+    }
+
+    if (this.fulfillmentStatus) {
+      this.addFilter({
+        fulfillment_status: this.fulfillmentStatus,
+      });
+    }
+  }
+
+  @ApiPropertyOptional({
+    description: 'The order id from Shopify',
+  })
+  @IsOptional()
+  @IsString()
+  orderId: string;
+
+  @ApiPropertyOptional({
+    description: 'The fulfillment status of order from Shopify',
+  })
+  @IsOptional()
+  @IsEnum(SHOPIFY_FULFILLMENT_STATUS, { each: true })
+  @Transform(({ value }) => value.split(','))
+  fulfillmentStatus: SHOPIFY_FULFILLMENT_STATUS[];
 }
