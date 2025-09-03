@@ -1,7 +1,6 @@
 import {
   IsDateString,
   IsOptional,
-  IsPhoneNumber,
   IsString,
   Matches,
   MaxLength,
@@ -56,14 +55,9 @@ export class UpdateUserDTO {
   location: string;
 
   @ApiPropertyOptional({
-    example: '+84901234567',
-    description:
-      'Phone number in international E.164 format (e.g., +14155552671)',
+    example: '0901234567',
+    description: 'Phone number',
   })
   @IsOptional()
-  @IsPhoneNumber(null, {
-    message:
-      'Phone number must be a valid international number in E.164 format',
-  })
   phone: string;
 }
