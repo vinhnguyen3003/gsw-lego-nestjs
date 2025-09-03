@@ -1,23 +1,34 @@
+import { Model } from 'mongoose';
 import { OperationResult } from 'mvc-common-toolkit';
 
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
 
 import { PrintifyService } from '@modules/printify/printify.service';
 import { ProductService } from '@modules/product/product.service';
 import { ShopifyService } from '@modules/shopify/shopify.service';
 
+import { BaseCRUDService } from '@shared/services/base-crud.service';
 import { UserAuthProfile } from '@shared/types';
 import { generateInternalServerResult } from '@shared/utils/operation-result';
 
 import { PlaceOrderDTO } from './order.dto';
+import { Order, OrderDocument } from './order.model';
 
 @Injectable()
-export class OrderService {
+export class OrderService extends BaseCRUDService {
+  protected logger = new Logger(OrderService.name);
+
   constructor(
+    @InjectModel(Order.name)
+    model: Model<OrderDocument>,
+
     protected shopifyService: ShopifyService,
     protected printifyService: PrintifyService,
     protected productService: ProductService,
-  ) {}
+  ) {
+    super(model);
+  }
 
   protected async waitForExternalShopifyProductId(
     printifyProductId: string,
@@ -95,13 +106,37 @@ export class OrderService {
       quantity: dto.quantity || 1,
       userEmail: user.email,
       phoneNumber: '0909090909',
+      shippingAddress: {
+        firstName: dto.firstName,
+        lastName: dto.lastName,
+        address1: dto.address,
+        countryCode: dto.countryCode,
+        phone: dto.phone,
+        city: dto.city,
+      },
     });
 
     if (!createOrderResult.success) {
       return generateInternalServerResult('Failed to create order');
     }
 
-    const orderId = createOrderResult.data.id;
+    const createOrderResultData = createOrderResult.data;
+    const orderId = createOrderResultData.id;
+
+    await this.model.create({
+      externalId: orderId,
+      name: createOrderResultData.name,
+      fulfillmentStatus:
+        createOrderResultData.displayFulfillmentStatus.toLowerCase(),
+      totalPrice: {
+        amount: createOrderResultData.totalPriceSet.shopMoney.amount,
+        currencyCode:
+          createOrderResultData.totalPriceSet.shopMoney.currencyCode,
+      },
+      shippingAddress: createOrderResultData.shippingAddress,
+      items: [createOrderResultData.lineItems.nodes[0]],
+      email: createOrderResultData.email,
+    });
 
     const sendInvoiceResult = await this.shopifyService.sendInvoice({
       orderId,

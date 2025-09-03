@@ -7,7 +7,7 @@ import {
   IsString,
 } from 'class-validator';
 
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { SHOPIFY_FULFILLMENT_STATUS } from '@shared/constants';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
@@ -16,7 +16,39 @@ import {
   isValidShopifyOrderGid,
 } from '@shared/utils/graphql-query';
 
-export class PlaceOrderDTO {
+export class ShippingAddressDTO {
+  @ApiProperty()
+  @IsString()
+  firstName: string;
+
+  @ApiProperty()
+  @IsString()
+  lastName: string;
+
+  @ApiProperty()
+  @IsString()
+  address: string;
+
+  @ApiProperty({
+    example: 'VN',
+  })
+  @IsString()
+  countryCode: string;
+
+  @ApiProperty({
+    example: '0909091234',
+  })
+  @IsString()
+  phone: string;
+
+  @ApiProperty({
+    example: 'Ho Chi Minh',
+  })
+  @IsString()
+  city: string;
+}
+
+export class PlaceOrderDTO extends ShippingAddressDTO {
   @IsString()
   imageId: string;
 
@@ -33,7 +65,7 @@ export class PlaceOrderDTO {
   quantity: number;
 }
 
-export class GetListOfOrdersDTO extends PaginatedDateTimeDTO {
+export class PaginateListOfOrdersDTO extends PaginatedDateTimeDTO {
   protected parseFilters(): void {
     super.parseFilters();
 

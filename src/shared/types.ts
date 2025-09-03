@@ -12,6 +12,9 @@ export interface UserAuthProfile {
   country: string;
   status: ENTITY_STATUS;
   hasPassword: boolean;
+  location: string;
+  phone: string;
+  city: string;
 }
 
 export interface HasTimestamp {
@@ -102,11 +105,21 @@ export interface OffsetPaginationParams {
   cursorMap?: Map<number, string>;
 }
 
+export interface ShopifyShippingAddress {
+  firstName: string;
+  lastName: string;
+  address1: string;
+  countryCode: string;
+  phone: string;
+  city: string;
+}
+
 export interface ShopifyOrderPayload {
   variantId: string;
   userEmail: string;
   quantity: number;
   phoneNumber: string;
+  shippingAddress: ShopifyShippingAddress;
 }
 
 export interface ShopifyInvoicePayload {
