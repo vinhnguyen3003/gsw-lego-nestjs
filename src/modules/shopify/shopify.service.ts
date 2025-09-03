@@ -7,12 +7,15 @@ import {
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
-import { GetListOfOrdersDTO } from '@modules/admin/dtos/order-admin.dto';
+import { GetListOfOrdersDTO } from '@modules/order/order.dto';
 
 import { ENV_KEY, HEADER_KEY, INJECTION_TOKEN } from '@shared/constants';
 import { PartnerService } from '@shared/services/partner.service';
 import { ShopifyInvoicePayload, ShopifyOrderPayload } from '@shared/types';
-import { buildGraphqlPaginationWithDate } from '@shared/utils/graphql-pagination';
+import {
+  buildGraphqlPaginationWithDate,
+  buildGraphqlQuery,
+} from '@shared/utils/graphql-query';
 import { httpAgent, httpsAgent } from '@shared/utils/http-agent';
 import {
   generateEmptyPaginationResult,
@@ -77,31 +80,23 @@ export class ShopifyService extends PartnerService {
     };
   }
 
-  public async getListOfOrders(dto: GetListOfOrdersDTO, userEmail?: string) {
+  public async getListOfOrders(dto: GetListOfOrdersDTO) {
     const cursorCache = new Map<number, string>();
     const { first, after, query } = buildGraphqlPaginationWithDate({
-      ...dto,
+      limit: dto.limit,
+      offset: dto.offset,
+      fromDate: dto.fromDate,
+      toDate: dto.toDate,
       cursorMap: cursorCache,
     });
 
-    let finalQuery = query;
-    if (dto.fulfillmentStatus) {
-      finalQuery = finalQuery
-        ? `${finalQuery} fulfillment_status:${dto.fulfillmentStatus}`
-        : `fulfillment_status:${dto.fulfillmentStatus}`;
-    }
-
-    if (userEmail) {
-      finalQuery = finalQuery
-        ? `${finalQuery} email:${userEmail}`
-        : `email:${userEmail}`;
-    }
+    const finalQuery = buildGraphqlQuery(query, dto.filter);
 
     const variables = {
       first,
       after,
       query: finalQuery,
-      lineItemsFirst: dto.limitItemsOfEachOrder ?? 5,
+      lineItemsFirst: 5,
     };
 
     const gqlQuery = `
