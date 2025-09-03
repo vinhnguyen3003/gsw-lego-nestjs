@@ -586,14 +586,15 @@ export const SOCIAL_CONFIG = {
 };
 
 export enum SHOPIFY_FULFILLMENT_STATUS {
-  UNSHIPPED = 'unshipped',
-  SHIPPED = 'shipped',
   FULFILLED = 'fulfilled',
-  PARTIAL = 'partial',
+  PARTIALLY_FULFILLED = 'partially_fulfilled',
+  PENDING_FULFILLMENT = 'pending_fulfillment',
+  REQUEST_DECLINED = 'request_declined',
+  RESTOCKED = 'restocked',
   SCHEDULED = 'scheduled',
   ON_HOLD = 'on_hold',
   UNFULFILLED = 'unfulfilled',
-  REQUEST_DECLINED = 'request_declined',
+  OPEN = 'open',
 }
 
 export enum SHOPIFY_FINANCIAL_STATUS {

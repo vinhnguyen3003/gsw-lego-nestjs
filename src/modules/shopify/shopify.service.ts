@@ -213,7 +213,8 @@ export class ShopifyService extends PartnerService {
         },
       ],
       email: payload.userEmail,
-      fulfillmentStatus: 'FULFILLED',
+      financialStatus: SHOPIFY_FINANCIAL_STATUS.PENDING.toUpperCase(),
+      fulfillmentStatus: SHOPIFY_FULFILLMENT_STATUS.FULFILLED.toUpperCase(),
       shippingAddress: {
         firstName: payload.shippingAddress.firstName,
         lastName: payload.shippingAddress.lastName,
