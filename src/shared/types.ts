@@ -13,6 +13,7 @@ export interface UserAuthProfile {
   status: ENTITY_STATUS;
   location: string;
   phone: string;
+  city: string;
 }
 
 export interface HasTimestamp {

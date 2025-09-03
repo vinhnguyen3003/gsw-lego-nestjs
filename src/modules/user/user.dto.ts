@@ -44,6 +44,13 @@ export class UpdateUserDTO {
   @IsString()
   country: string;
 
+  @ApiPropertyOptional({ example: 'Hanoi' })
+  @IsOptional()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(50)
+  city: string;
+
   @ApiPropertyOptional({ example: 'Hanoi, Vietnam' })
   @IsOptional()
   @IsString()
