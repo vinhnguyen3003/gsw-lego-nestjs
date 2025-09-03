@@ -95,7 +95,7 @@ export class AuthController {
       subject: 'Please verify your email',
       content: {
         account: dto.email,
-        verifyUrl: this.verifyUrl + token,
+        message: this.verifyUrl + token,
       },
       emailTemplate: EMAIL_TEMPLATE.EXAMPLE_VERIFY,
     };
@@ -179,13 +179,19 @@ export class AuthController {
     @RequestUser() user: UserAuthProfile,
     @Body() dto: ChangePasswordDTO,
   ): Promise<HttpResponse> {
+    const validationResult = dto.validate(user.hasPassword);
+
+    if (!validationResult.success) {
+      return validationResult;
+    }
+
     const foundUser: UserDocument = await this.userService.getById(user.id);
 
     if (!foundUser) {
       return generateNotFoundResult('user not found');
     }
 
-    if (dto.hasPassword) {
+    if (user.hasPassword) {
       if (!foundUser.password) {
         return generateBadRequestResult(
           'No existing password found for user',
@@ -309,10 +315,12 @@ export class AuthController {
       token: null,
     });
 
+    const access_token = await this.jwtService.signAsync({ id: user.id });
+
     return {
       success: true,
       data: {
-        access_token: await this.jwtService.signAsync({ id: user.id }),
+        access_token,
         user: extractPublicUserInfo(user),
       },
     };

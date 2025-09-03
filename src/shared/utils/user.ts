@@ -29,9 +29,9 @@ export const extractPublicUserInfo = (user: UserDocument): UserAuthProfile => {
     birthdate,
     country,
     status,
-    hasPassword: password != null,
     location,
     phone,
     city,
+    hasPassword: !!password,
   };
 };
