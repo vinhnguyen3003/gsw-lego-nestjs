@@ -2,6 +2,8 @@ import { IsString, MaxLength, MinLength } from 'class-validator';
 
 import { ApiProperty } from '@nestjs/swagger';
 
+import { TrimAndLowercase } from '@shared/decorators/sanitize-input';
+
 export class AdminLoginDTO {
   @ApiProperty({
     example: 'admin',
@@ -9,6 +11,7 @@ export class AdminLoginDTO {
   @MinLength(5)
   @MaxLength(100)
   @IsString()
+  @TrimAndLowercase()
   username: string;
 
   @ApiProperty({

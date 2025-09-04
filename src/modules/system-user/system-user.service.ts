@@ -44,19 +44,18 @@ export class SystemUserService extends BaseCRUDService implements OnModuleInit {
         password: hashedPassword,
         fullName: 'Lego Admin',
       };
-      const defaultAdminAddress = this.configService.getOrThrow(
-        ENV_KEY.DEFAULT_ADMIN_ADDRESS,
-      );
 
-      await this.create(defaultAdminInformation);
+      const defaultAdminAddress = this.configService.getOrThrow(
+        ENV_KEY.ADMIN_EMAIL_ADDRESS,
+      );
 
       const SendMailDTO: SendMailDTO = {
         emailAccount: GATEWAYS_ACCOUNT.DEFAULT_ACCOUNT,
         to: defaultAdminAddress,
-        subject: 'Forgot Password',
+        subject: '[LEGO] - Init Admin Account',
         content: {
           username: defaultAdminInformation.username,
-          password: randomPassword,
+          newPassword: randomPassword,
           fullName: defaultAdminInformation.fullName,
         },
         emailTemplate: EMAIL_TEMPLATE.EXAMPLE_FORGOT,
@@ -71,9 +70,11 @@ export class SystemUserService extends BaseCRUDService implements OnModuleInit {
         this.logger.error(`Failed to send email to ${defaultAdminAddress}`);
 
         return generateInternalServerResult(
-          `failed to send email to ${defaultAdminAddress}`,
+          `Failed to send email to ${defaultAdminAddress}`,
         );
       }
+
+      await this.create(defaultAdminInformation);
     }
   }
 }
