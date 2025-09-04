@@ -109,7 +109,7 @@ export class OrderService extends BaseCRUDService {
       variantId: shopifyProductVariantId,
       quantity: dto.quantity || 1,
       userEmail: user.email,
-      phoneNumber: '0909090909',
+      phoneNumber: dto.shippingAddress.phone,
       shippingAddress: {
         firstName: dto.shippingAddress.firstName,
         lastName: dto.shippingAddress.lastName,
