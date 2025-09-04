@@ -130,6 +130,8 @@ export class OrderService extends BaseCRUDService {
     await this.create({
       externalId: orderId,
       name: createOrderResultData.name,
+      financialStatus:
+        createOrderResultData.displayFinancialStatus.toLowerCase(),
       fulfillmentStatus:
         createOrderResultData.displayFulfillmentStatus.toLowerCase(),
       totalPrice: {
@@ -266,7 +268,10 @@ export class OrderService extends BaseCRUDService {
   public async deleteFromShopify(id: string): Promise<OperationResult> {
     try {
       const existing = await this.getOne({ externalId: id });
-      console.log("🚀 + order.service.ts:269 + OrderService + deleteFromShopify + existing:", existing);
+      console.log(
+        '🚀 + order.service.ts:269 + OrderService + deleteFromShopify + existing:',
+        existing,
+      );
       if (!existing) {
         return generateNotFoundResult('Order not found');
       }
