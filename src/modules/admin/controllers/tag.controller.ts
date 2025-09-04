@@ -1,0 +1,138 @@
+import { HttpResponse } from 'mvc-common-toolkit';
+
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Put,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+
+import { ItemTagService } from '@modules/item-tag/item-tag.service';
+import { GetAllItemTagsByFilterDTO } from '@modules/item/item.dto';
+
+import { ERR_CODE } from '@shared/constants';
+import { AdminAuthGuard } from '@shared/guards/admin-auth.guard';
+import {
+  generateConflictResult,
+  generateNotFoundResult,
+} from '@shared/utils/operation-result';
+
+import { CreateTagDTO, UpdateTagDTO } from '../dtos/tag-admin.dto';
+
+@ApiTags('Admin Tag')
+@ApiBearerAuth()
+@UseGuards(AdminAuthGuard)
+@Controller('admin/tags')
+export class TagAdminController {
+  constructor(protected itemTagService: ItemTagService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'Get all tags by filter' })
+  async getAllItemTagsByFilter(
+    @Query() dto: GetAllItemTagsByFilterDTO,
+  ): Promise<HttpResponse> {
+    const getAllItemTagsResult =
+      await this.itemTagService.getAllItemTagsByFilter(dto);
+
+    if (!getAllItemTagsResult.success) return getAllItemTagsResult;
+
+    return {
+      success: true,
+      data: getAllItemTagsResult.data,
+    };
+  }
+
+  @Get(':tagId/details')
+  @ApiOperation({ summary: 'Get tag by ID' })
+  public async getItem(@Param('tagId') tagId: string): Promise<HttpResponse> {
+    const getItemResult = await this.itemTagService.getById(tagId);
+    if (!getItemResult) {
+      return generateNotFoundResult('tag not found');
+    }
+
+    return {
+      success: true,
+      data: getItemResult,
+    };
+  }
+
+  @Post()
+  @ApiOperation({ summary: 'Create new tag' })
+  public async createItem(@Body() dto: CreateTagDTO): Promise<HttpResponse> {
+    const existingTag = await this.itemTagService.getOne({
+      name: dto.name,
+    });
+
+    if (existingTag) {
+      return generateConflictResult(
+        'tag already exists',
+        ERR_CODE.TAG_ALREADY_EXISTED,
+      );
+    }
+
+    const newItem = await this.itemTagService.create({
+      categoryIds: dto.categoryIds,
+      name: dto.name,
+    });
+
+    return {
+      success: true,
+      data: newItem,
+    };
+  }
+
+  @Put(':tagId')
+  @ApiOperation({ summary: 'Update tag by ID' })
+  public async updateTag(
+    @Param('tagId') tagId: string,
+    @Body() dto: UpdateTagDTO,
+  ): Promise<HttpResponse> {
+    const tag = await this.itemTagService.getById(tagId);
+    if (!tag) {
+      return generateNotFoundResult('tag not found');
+    }
+
+    const existingTag = await this.itemTagService.getOne({
+      name: dto.name,
+    });
+    if (existingTag && existingTag.id !== tagId) {
+      return generateConflictResult(
+        'tag name already exists',
+        ERR_CODE.TAG_ALREADY_EXISTED,
+      );
+    }
+
+    const updatedTag = await this.itemTagService.updateById(tagId, {
+      name: dto.name,
+      categoryIds: dto.categoryIds,
+    });
+
+    return {
+      success: true,
+      data: updatedTag,
+    };
+  }
+
+  @Delete(':tagId')
+  @ApiOperation({ summary: 'Delete tag by ID' })
+  public async deleteItem(
+    @Param('tagId') tagId: string,
+  ): Promise<HttpResponse> {
+    const tag = await this.itemTagService.getById(tagId);
+    if (!tag) {
+      return generateNotFoundResult('tag not found');
+    }
+
+    await this.itemTagService.forceDeleteById(tagId);
+
+    return {
+      success: true,
+    };
+  }
+}
