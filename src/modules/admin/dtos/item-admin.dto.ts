@@ -2,7 +2,6 @@ import { Transform, Type } from 'class-transformer';
 import {
   IsAlphanumeric,
   IsArray,
-  IsIn,
   IsOptional,
   IsString,
   IsUrl,
@@ -12,11 +11,8 @@ import {
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { ITEM_TAGS } from '@shared/constants';
 import { TrimAndLowercase } from '@shared/decorators/sanitize-input';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
-
-const VALID_TAG_NAMES = Object.values(ITEM_TAGS).map((tag) => tag.name);
 
 export class PaginateItemsDTO extends PaginatedDateTimeDTO {
   protected parseFilters(): void {
@@ -28,9 +24,9 @@ export class PaginateItemsDTO extends PaginatedDateTimeDTO {
       });
     }
 
-    if (this.tags && this.tags.length > 0) {
+    if (this.tagIds && this.tagIds.length > 0) {
       this.addFilter({
-        tag: { $in: this.tags },
+        tagIds: { $in: this.tagIds },
       });
     }
   }
@@ -48,9 +44,8 @@ export class PaginateItemsDTO extends PaginatedDateTimeDTO {
   @IsOptional()
   @IsArray()
   @Transform(({ value }) => value.split(','))
-  @IsIn(VALID_TAG_NAMES, { each: true })
   @TrimAndLowercase({ each: true })
-  tags: string[];
+  tagIds: string[];
 }
 
 class ImageDTO {
@@ -88,12 +83,12 @@ export class CreateItemDTO {
   @Length(24, 24)
   categoryId: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     description: 'The tags of the item',
   })
+  @IsOptional()
   @IsArray()
   @Transform(({ value }) => value.split(','))
-  @IsIn(VALID_TAG_NAMES, { each: true })
   @TrimAndLowercase({ each: true })
   tagIds: string[];
 

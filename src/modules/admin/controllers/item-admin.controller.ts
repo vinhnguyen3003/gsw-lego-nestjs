@@ -97,7 +97,7 @@ export class ItemAdminController {
     const updatedItem = await this.itemService.updateById(itemId, {
       image: dto.image,
       categoryId: dto.categoryId,
-      tag: dto.tagIds,
+      tagId: dto.tagIds,
       name: dto.name,
     });
 

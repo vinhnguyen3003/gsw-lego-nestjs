@@ -30,7 +30,7 @@ export class AuthAdminController {
 
   @Post('login')
   @UseInterceptors(CallQueueInterceptor)
-  @ApiOperation({ summary: 'login system user' })
+  @ApiOperation({ summary: 'Login system user' })
   public async login(@Body() dto: AdminLoginDTO): Promise<HttpResponse> {
     const loginResult = await this.authAdminService.login(
       stringUtils.generateRandomId(),
@@ -59,7 +59,7 @@ export class AuthAdminController {
 
   @ApiBearerAuth()
   @UseGuards(AdminAuthGuard)
-  @ApiOperation({ summary: 'admin info' })
+  @ApiOperation({ summary: 'View admin info' })
   @Get('whoami')
   public async whoami(
     @RequestSystemUser() user: SystemUserDocument,
