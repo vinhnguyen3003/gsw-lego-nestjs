@@ -69,7 +69,6 @@ export const buildOrderData = (payload: any, webhookTime: Date): any => {
     financialStatus: payload.financial_status,
     fulfillmentStatus: payload.fulfillment_status,
     email: payload.email,
-
     items: Array.isArray(payload.line_items)
       ? payload.line_items.map((item, index) => ({
           id: item.id,
@@ -79,9 +78,9 @@ export const buildOrderData = (payload: any, webhookTime: Date): any => {
       : [],
     shippingAddress: payload.shipping_address
       ? {
-          country_code: payload.shipping_address.country_code || '',
-          first_name: payload.shipping_address.first_name || '',
-          last_name: payload.shipping_address.last_name || '',
+          countryCode: payload.shipping_address.country_code || '',
+          firstName: payload.shipping_address.first_name || '',
+          lastName: payload.shipping_address.last_name || '',
           address1: payload.shipping_address.address1 || '',
           phone: payload.shipping_address.phone || '',
           city: payload.shipping_address.city || '',

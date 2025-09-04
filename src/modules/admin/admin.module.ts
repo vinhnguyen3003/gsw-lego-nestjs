@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { CharacterModule } from '@modules/character/character.module';
 import { ItemModule } from '@modules/item/item.module';
+import { OrderModule } from '@modules/order/order.module';
 import { ShopifyModule } from '@modules/shopify/shopify.module';
 import { SystemUserModule } from '@modules/system-user/system-user.module';
 import { UserModule } from '@modules/user/user.module';
@@ -21,6 +22,7 @@ import { UserAdminService } from './services/user-admin.service';
     CharacterModule,
     ItemModule,
     ShopifyModule,
+    OrderModule,
   ],
   controllers: [
     AuthAdminController,

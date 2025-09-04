@@ -7,7 +7,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { PrintifyService } from '@modules/printify/printify.service';
 
 import { ENTITY_STATUS } from '@shared/constants';
-import { productTitleKey } from '@shared/key';
+import { productTitleCacheKey } from '@shared/key';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
 import { UserAuthProfile } from '@shared/types';
 import {
@@ -45,7 +45,7 @@ export class ProductService extends BaseCRUDService {
     const variantDetail = variant.variants.find((v) => v.id === dto.variantId);
 
     const productData = {
-      title: productTitleKey(user.email),
+      title: productTitleCacheKey(user.email),
       variants: [
         {
           id: dto.variantId,

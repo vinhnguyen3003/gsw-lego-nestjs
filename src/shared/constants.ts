@@ -39,6 +39,9 @@ export const CALL_QUEUE_SAFE_THRESHOLD = 60 * 5;
 export const SPAM_BAN_EXPIRAION_SECS = 60 * 5;
 export const DEFAULT_MAX_CONCURRENT_CALL = 1;
 
+export const CACHE_TTL_1_MINUTE = 60;
+export const CACHE_TTL_10_MINUTES = 10 * CACHE_TTL_1_MINUTE;
+
 export enum METADATA_KEY {
   MAX_CONCURRENCY_CALL = 'max_concurrency_call',
   RATE_LIMITING = 'rate_limiting',

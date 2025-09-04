@@ -86,110 +86,56 @@ export class ShopifyService extends PartnerService {
     };
   }
 
-  public async getListOfOrders(dto: PaginateListOfOrdersDTO) {
-    const cursorCache = new Map<number, string>();
-    const { first, after, query } = buildGraphqlPaginationWithDate({
-      limit: dto.limit,
-      offset: dto.offset,
-      fromDate: dto.fromDate,
-      toDate: dto.toDate,
-      cursorMap: cursorCache,
-    });
-
-    const finalQuery = buildGraphqlQuery(query, dto.filter);
+  public async getListOfOrders(email?: string) {
+    const query = email ? `email:${email}` : undefined;
 
     const variables = {
-      first,
-      after,
-      query: finalQuery,
-      lineItemsFirst: 5,
+      first: 250,
+      query,
     };
 
     const gqlQuery = `
-      query getOrders($first: Int!, $after: String, $query: String, $lineItemsFirst: Int!) {
-        orders(
-          first: $first, 
-          after: $after, 
-          query: $query, 
-          sortKey: CREATED_AT,
-          reverse: true
-        ) {
-          edges {
-            cursor
-            node {
-              id
-              name
-              createdAt
-              displayFinancialStatus
-              displayFulfillmentStatus
-              totalPriceSet {
-                shopMoney {
-                  amount
-                  currencyCode
-                }
-              }
-              subtotalPriceSet {
-                shopMoney {
-                  amount
-                  currencyCode
-                }
-              }
-              email
-              shippingAddress {
-                address1
-                city
-                provinceCode
-                zip
-              }
-              lineItems(first: $lineItemsFirst) {
-                edges {
-                  node {
-                    name
-                    quantity
-                    sku
-                    variant {
-                      id
-                      title
-                      image {
-                        originalSrc
-                        altText
-                      }
-                      product {
-                        featuredImage {
-                        originalSrc
-                        altText
-                      }
-                    }
-                    }
+    query getOrders($first: Int!, $query: String) {
+      orders(
+        first: $first, 
+        query: $query, 
+        sortKey: CREATED_AT, 
+        reverse: true
+      ) {
+        edges {
+          node {
+            id
+            name
+            displayFinancialStatus
+            displayFulfillmentStatus
+            totalPriceSet { shopMoney { amount currencyCode } }
+            email
+            shippingAddress { firstName lastName address1 city countryCode phone }
+            lineItems(first: 5) {
+              edges {
+                node { 
+                  id
+                  title
+                  quantity
+                  image { url }
+                  variant {
+                    id
+                    position
+                    selectedOptions { name value }
                   }
-                }
+                } 
               }
             }
           }
         }
-        ordersCount(query: $query, limit: null) {
-          count
-        }
       }
-    `;
+    }
+  `;
 
     const response = await this.sendGraphql(gqlQuery, variables);
-    if (!response.success) {
-      return generateEmptyPaginationResult();
-    }
+    if (!response.success) return [];
 
-    const responseData = response.data;
-    const edges = responseData.orders?.edges || [];
-    const total = responseData.ordersCount?.count || 0;
-
-    const rows = edges.map((edge: any) => edge.node);
-
-    return {
-      rows,
-      total,
-      limit: first,
-      offset: dto.offset || 0,
-    };
+    return response.data.orders?.edges.map((e: any) => e.node) || [];
   }
 
   public async createOrder(payload: ShopifyOrderPayload) {
