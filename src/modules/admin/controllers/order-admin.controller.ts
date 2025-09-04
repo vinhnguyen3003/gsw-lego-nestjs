@@ -4,19 +4,25 @@ import { Body, Controller, Get, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { PaginateListOfOrdersDTO } from '@modules/order/order.dto';
+import { OrderService } from '@modules/order/order.service';
 import { ShopifyService } from '@modules/shopify/shopify.service';
 
 @ApiTags('Admin Order')
 @Controller('admin/orders')
 export class OrderAdminController {
-  constructor(protected shopifyService: ShopifyService) {}
+  constructor(
+    protected shopifyService: ShopifyService,
+    protected orderService: OrderService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'Get list of orders' })
   public async getListOfOrders(
     @Query() dto: PaginateListOfOrdersDTO,
   ): Promise<HttpResponse> {
-    const paginatedResult = await this.shopifyService.getListOfOrders(dto);
+    this.orderService.fetchAndReconcileOrdersFromShopify().catch(() => null);
+
+    const paginatedResult = await this.orderService.paginate(dto);
 
     return {
       success: true,
