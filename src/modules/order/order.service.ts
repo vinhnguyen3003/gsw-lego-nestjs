@@ -36,7 +36,7 @@ export class OrderService extends BaseCRUDService {
 
   protected async waitForExternalShopifyProductId(
     printifyProductId: string,
-    maxAttempts = 8,
+    maxAttempts = 10,
     initialDelayMs = 500,
   ): Promise<string | null> {
     let delayMs = initialDelayMs;
