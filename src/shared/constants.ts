@@ -61,6 +61,7 @@ export enum HEADER_KEY {
   AUTHORIZATION = 'Authorization',
   SHOPIFY_ACCESS_TOKEN = 'X-Shopify-Access-Token',
   SHOPIFY_HMAC_SHA256 = 'X-Shopify-Hmac-Sha256',
+  SHOPIFY_TOPIC = 'X-Shopify-Topic',
 }
 
 export const APP_ACTION = {
@@ -80,6 +81,9 @@ export const APP_ACTION = {
   ADMIN_LOGIN: 'ADMIN_LOGIN'.toLowerCase(),
   SEND_HTTP_REQUEST: 'SEND_HTTP_REQUEST'.toLowerCase(),
   SOCIAL_LOGIN: 'SOCIAL_LOGIN'.toLowerCase(),
+  UPSERT_ORDER_FROM_SHOPIFY: 'UPSERT_ORDER_FROM_SHOPIFY'.toLowerCase(),
+  DELETE_ORDER_FROM_SHOPIFY: 'DELETE_ORDER_FROM_SHOPIFY'.toLowerCase(),
+  SYNC_ORDER_FROM_SHOPIFY: 'SYNC_ORDER_FROM_SHOPIFY'.toLowerCase(),
 };
 
 export enum SOCIAL_TYPE {
@@ -608,13 +612,13 @@ export enum SHOPIFY_FINANCIAL_STATUS {
   VOIDED = 'voided',
 }
 
-export enum WEBHOOK_TYPE {
-  ORDERS_CREATE = 'orders-create',
-  ORDERS_EDITED = 'orders-edited',
-  ORDERS_CANCELLED = 'orders-cancelled',
-  ORDERS_DELETE = 'orders-delete',
-  ORDERS_FULFILLED = 'orders-fulfilled',
-  ORDERS_PAID = 'orders-paid',
-  ORDERS_RISK_ASSESSMENT_CHANGED = 'orders-risk-assessment-changed',
-  ORDERS_UPDATED = 'orders-updated',
+export enum SHOPIFY_WEBHOOK_TOPIC {
+  ORDERS_CREATE = 'orders/create',
+  ORDERS_EDITED = 'orders/edited',
+  ORDERS_CANCELLED = 'orders/cancelled',
+  ORDERS_DELETE = 'orders/delete',
+  ORDERS_FULFILLED = 'orders/fulfilled',
+  ORDERS_PAID = 'orders/paid',
+  ORDERS_RISK_ASSESSMENT_CHANGED = 'orders/risk_assessment_changed',
+  ORDERS_UPDATED = 'orders/updated',
 }
