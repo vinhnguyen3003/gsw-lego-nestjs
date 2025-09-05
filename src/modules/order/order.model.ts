@@ -3,6 +3,7 @@ import { HydratedDocument, SchemaTypes } from 'mongoose';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
 import {
+  SHOPIFY_DELIVERY_STATUS,
   SHOPIFY_FINANCIAL_STATUS,
   SHOPIFY_FULFILLMENT_STATUS,
 } from '@shared/constants';
@@ -28,8 +29,16 @@ export class Order {
   @Prop({
     type: String,
     enum: SHOPIFY_FULFILLMENT_STATUS,
+    required: false,
   })
   fulfillmentStatus: SHOPIFY_FULFILLMENT_STATUS;
+
+  @Prop({
+    type: String,
+    enum: SHOPIFY_DELIVERY_STATUS,
+    required: false,
+  })
+  deliveryStatus: SHOPIFY_DELIVERY_STATUS;
 
   @Prop({ type: SchemaTypes.Mixed })
   totalPrice: Record<string, any>;

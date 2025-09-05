@@ -105,6 +105,7 @@ export class ShopifyService extends PartnerService {
             totalPriceSet { shopMoney { amount currencyCode } }
             email
             shippingAddress { firstName lastName address1 city countryCode phone }
+            fulfillments(first: 5) { displayStatus }
             lineItems(first: 5) {
               edges {
                 node { 

@@ -4,12 +4,14 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  MaxLength,
   ValidateNested,
 } from 'class-validator';
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import {
+  SHOPIFY_DELIVERY_STATUS,
   SHOPIFY_FINANCIAL_STATUS,
   SHOPIFY_FULFILLMENT_STATUS,
 } from '@shared/constants';
@@ -104,6 +106,16 @@ export class PaginateListOfOrdersDTO extends PaginatedDateTimeDTO {
         financialStatus: this.financialStatus,
       });
     }
+
+    if (this.deliveryStatus && Array.isArray(this.deliveryStatus)) {
+      this.addFilter({
+        deliveryStatus: { $in: this.deliveryStatus },
+      });
+    } else if (this.deliveryStatus) {
+      this.addFilter({
+        deliveryStatus: this.deliveryStatus,
+      });
+    }
   }
 
   @ApiPropertyOptional({
@@ -128,4 +140,20 @@ export class PaginateListOfOrdersDTO extends PaginatedDateTimeDTO {
   @IsEnum(SHOPIFY_FINANCIAL_STATUS, { each: true })
   @Transform(({ value }) => value.split(','))
   financialStatus: SHOPIFY_FINANCIAL_STATUS[];
+
+  @ApiPropertyOptional({
+    description: 'The delivery status of the order',
+  })
+  @IsOptional()
+  @IsEnum(SHOPIFY_DELIVERY_STATUS, { each: true })
+  @Transform(({ value }) => value.split(','))
+  deliveryStatus: SHOPIFY_DELIVERY_STATUS[];
+
+  @ApiPropertyOptional({
+    description: 'Find order by alias order id (name)',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  keyword: string;
 }

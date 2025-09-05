@@ -7,6 +7,7 @@ import {
   SET_CACHE_POLICY,
   stringUtils,
 } from 'mvc-common-toolkit';
+import { tryParseStringIntoCorrectData } from 'mvc-common-toolkit/dist/src/pkg/object-helper';
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
@@ -17,19 +18,27 @@ import { ShopifyService } from '@modules/shopify/shopify.service';
 
 import {
   APP_ACTION,
+  CACHE_TTL_1_HOUR,
   CACHE_TTL_10_MINUTES,
   INJECTION_TOKEN,
+  SHOPIFY_DELIVERY_STATUS,
   SHOPIFY_FINANCIAL_STATUS,
   SHOPIFY_FULFILLMENT_STATUS,
   SHOPIFY_WEBHOOK_TOPIC,
 } from '@shared/constants';
-import { reconcileOrdersFromShopifyCacheKey } from '@shared/key';
+import {
+  generateFilterHash,
+  reconcileOrdersFromShopifyCacheKey,
+  viewTotalOrdersStatisticsCacheKey,
+} from '@shared/key';
+import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
 import { UserAuthProfile } from '@shared/types';
 import {
   generateBadRequestResult,
   generateInternalServerResult,
 } from '@shared/utils/operation-result';
+import { escapeRegex } from '@shared/utils/regex';
 import {
   buildOrderData,
   isWebhookOutdated,
@@ -316,6 +325,9 @@ export class OrderService extends BaseCRUDService {
               fulfillmentStatus:
                 o.displayFulfillmentStatus?.toLowerCase() ||
                 SHOPIFY_FULFILLMENT_STATUS.FULFILLED,
+              deliveryStatus:
+                o.fulfillments?.[0]?.displayStatus?.toLowerCase() ||
+                SHOPIFY_DELIVERY_STATUS.NOT_DELIVERED,
               totalPrice: o.totalPriceSet?.shopMoney,
               email: o.email,
               shippingAddress: o.shippingAddress,
@@ -341,5 +353,82 @@ export class OrderService extends BaseCRUDService {
         err.stack,
       );
     }
+  }
+
+  public getOrderFilterByKeyword(keyword: string) {
+    const escaped = escapeRegex(keyword);
+
+    return [
+      {
+        name: {
+          $regex: `.*${escaped}.*`,
+          $options: 'i',
+        },
+      },
+    ];
+  }
+
+  public async viewTotalOrdersStatistics(dto: PaginatedDateTimeDTO) {
+    const filterHash = generateFilterHash(dto.filter);
+    const cacheKey = viewTotalOrdersStatisticsCacheKey(filterHash);
+    const cachedData = await this.cacheService.get(cacheKey);
+
+    if (cachedData) {
+      return tryParseStringIntoCorrectData(cachedData);
+    }
+
+    const aggregateResult = await this.model.aggregate([
+      { $match: dto.filter },
+      {
+        $group: {
+          _id: null,
+          totalOrders: { $sum: 1 },
+          totalFulfilledOrders: {
+            $sum: {
+              $cond: [
+                {
+                  $eq: [
+                    '$fulfillmentStatus',
+                    SHOPIFY_FULFILLMENT_STATUS.FULFILLED,
+                  ],
+                },
+                1,
+                0,
+              ],
+            },
+          },
+          totalDeliveredOrders: {
+            $sum: {
+              $cond: [
+                { $eq: ['$deliveryStatus', SHOPIFY_DELIVERY_STATUS.DELIVERED] },
+                1,
+                0,
+              ],
+            },
+          },
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          totalOrders: 1,
+          totalFulfilledOrders: 1,
+          totalDeliveredOrders: 1,
+        },
+      },
+    ]);
+
+    const aggregateData = aggregateResult[0] || {
+      totalOrders: 0,
+      totalFulfilledOrders: 0,
+      totalDeliveredOrders: 0,
+    };
+
+    this.cacheService.set(cacheKey, JSON.stringify(aggregateData), {
+      policy: SET_CACHE_POLICY.WITH_TTL,
+      value: CACHE_TTL_1_HOUR,
+    });
+
+    return aggregateData;
   }
 }
