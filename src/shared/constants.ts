@@ -28,6 +28,7 @@ export const ERR_CODE = {
   CHARACTER_NOT_FOUND: 'CHARACTER_NOT_FOUND'.toLowerCase(),
   PASSWORD_OR_USERNAME_INCORRECT:
     'PASSWORD_OR_USERNAME_INCORRECT'.toLowerCase(),
+  ORDER_NOT_FOUND: 'ORDER_NOT_FOUND'.toLowerCase(),
 };
 
 export const MAX_CHARACTERS_CAN_CREATE = 6;
@@ -41,6 +42,7 @@ export const DEFAULT_MAX_CONCURRENT_CALL = 1;
 
 export const CACHE_TTL_1_MINUTE = 60;
 export const CACHE_TTL_10_MINUTES = 10 * CACHE_TTL_1_MINUTE;
+export const CACHE_TTL_1_HOUR = 6 * CACHE_TTL_10_MINUTES;
 
 export enum METADATA_KEY {
   MAX_CONCURRENCY_CALL = 'max_concurrency_call',
@@ -1618,4 +1620,24 @@ export enum SHOPIFY_WEBHOOK_TOPIC {
   ORDERS_PAID = 'orders/paid',
   ORDERS_RISK_ASSESSMENT_CHANGED = 'orders/risk_assessment_changed',
   ORDERS_UPDATED = 'orders/updated',
+}
+
+export enum SHOPIFY_DELIVERY_STATUS {
+  ATTEMPTED_DELIVERY = 'attempted_delivery',
+  CANCELED = 'canceled',
+  CONFIRMED = 'confirmed',
+  DELAYED = 'delayed',
+  DELIVERED = 'delivered',
+  FAILURE = 'failure',
+  FULFILLED = 'fulfilled',
+  IN_TRANSIT = 'in_transit',
+  LABEL_PRINTED = 'label_printed',
+  LABEL_PURCHASED = 'label_purchased',
+  LABEL_VOIDED = 'label_voided',
+  MARKED_AS_FULFILLED = 'marked_as_fulfilled',
+  NOT_DELIVERED = 'not_delivered',
+  OUT_FOR_DELIVERY = 'out_for_delivery',
+  PICKED_UP = 'picked_up',
+  READY_FOR_PICKUP = 'ready_for_pickup',
+  SUBMITTED = 'submitted',
 }

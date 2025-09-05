@@ -83,6 +83,8 @@ export const buildOrderData = (payload: any, webhookTime: Date): any => {
           id: item.id,
           title: item.title || `Item ${index + 1}`,
           quantity: item.quantity || 1,
+          image: item.image || {},
+          variant: item.variant || {},
         }))
       : [],
     shippingAddress: payload.shipping_address

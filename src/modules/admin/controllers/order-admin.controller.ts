@@ -1,13 +1,22 @@
 import { HttpResponse } from 'mvc-common-toolkit';
 
-import { Body, Controller, Get, Post, Query } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { PaginateListOfOrdersDTO } from '@modules/order/order.dto';
 import { OrderService } from '@modules/order/order.service';
 import { ShopifyService } from '@modules/shopify/shopify.service';
 
+import { ERR_CODE } from '@shared/constants';
+import { AdminAuthGuard } from '@shared/guards/admin-auth.guard';
+import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
+import { generateNotFoundResult } from '@shared/utils/operation-result';
+
+import { OrderIdDTO } from '../dtos/order-admin.dto';
+
 @ApiTags('Admin Order')
+@ApiBearerAuth()
+@UseGuards(AdminAuthGuard)
 @Controller('admin/orders')
 export class OrderAdminController {
   constructor(
@@ -22,6 +31,16 @@ export class OrderAdminController {
   ): Promise<HttpResponse> {
     this.orderService.fetchAndReconcileOrdersFromShopify().catch(() => null);
 
+    if (dto.keyword) {
+      const userKeywordFilters = this.orderService.getOrderFilterByKeyword(
+        dto.keyword,
+      );
+
+      dto.addFilter({
+        $or: userKeywordFilters,
+      });
+    }
+
     const paginatedResult = await this.orderService.paginate(dto);
 
     return {
@@ -30,9 +49,31 @@ export class OrderAdminController {
     };
   }
 
-  @Post()
-  @ApiOperation({ summary: 'Create order' })
-  public createOrder(@Body() dto: any): Promise<HttpResponse> {
-    return this.shopifyService.createOrder(dto);
+  @Get('stats')
+  @ApiOperation({ summary: 'View total orders statistics' })
+  public viewTotalOrdersStatistics(
+    @Query() dto: PaginatedDateTimeDTO,
+  ): Promise<HttpResponse> {
+    return this.orderService.viewTotalOrdersStatistics(dto);
+  }
+
+  @Get('details')
+  @ApiOperation({ summary: 'View order details' })
+  public async viewCharacterDetails(
+    @Query() order: OrderIdDTO,
+  ): Promise<HttpResponse> {
+    const getOrderResult = await this.orderService.getById(order.orderId);
+
+    if (!getOrderResult) {
+      return generateNotFoundResult(
+        'order not found',
+        ERR_CODE.ORDER_NOT_FOUND,
+      );
+    }
+
+    return {
+      success: true,
+      data: getOrderResult,
+    };
   }
 }
