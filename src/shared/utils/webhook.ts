@@ -1,5 +1,10 @@
 import * as crypto from 'crypto';
 
+import {
+  SHOPIFY_FINANCIAL_STATUS,
+  SHOPIFY_FULFILLMENT_STATUS,
+} from '@shared/constants';
+
 export const verifyShopifyWebhook = (
   rawBody: Buffer,
   hmacHeader: string,
@@ -66,8 +71,12 @@ export const buildOrderData = (payload: any, webhookTime: Date): any => {
   return {
     externalId: payload.admin_graphql_api_id,
     name: payload.name || `#${payload.order_number || payload.id}`,
-    financialStatus: payload.financial_status,
-    fulfillmentStatus: payload.fulfillment_status,
+    financialStatus:
+      payload.financial_status?.toLowerCase() ||
+      SHOPIFY_FINANCIAL_STATUS.PENDING,
+    fulfillmentStatus:
+      payload.fulfillment_status?.toLowerCase() ||
+      SHOPIFY_FULFILLMENT_STATUS.FULFILLED,
     email: payload.email,
     items: Array.isArray(payload.line_items)
       ? payload.line_items.map((item, index) => ({

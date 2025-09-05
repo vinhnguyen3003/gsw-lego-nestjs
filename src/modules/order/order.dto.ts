@@ -127,5 +127,5 @@ export class PaginateListOfOrdersDTO extends PaginatedDateTimeDTO {
   @IsOptional()
   @IsEnum(SHOPIFY_FINANCIAL_STATUS, { each: true })
   @Transform(({ value }) => value.split(','))
-  financialStatus: SHOPIFY_FINANCIAL_STATUS;
+  financialStatus: SHOPIFY_FINANCIAL_STATUS[];
 }
