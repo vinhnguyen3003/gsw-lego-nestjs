@@ -9,7 +9,10 @@ import {
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { SHOPIFY_FULFILLMENT_STATUS } from '@shared/constants';
+import {
+  SHOPIFY_FINANCIAL_STATUS,
+  SHOPIFY_FULFILLMENT_STATUS,
+} from '@shared/constants';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
 import {
   extractShopifyOrderId,
@@ -91,6 +94,16 @@ export class PaginateListOfOrdersDTO extends PaginatedDateTimeDTO {
         fulfillmentStatus: this.fulfillmentStatus,
       });
     }
+
+    if (this.financialStatus && Array.isArray(this.financialStatus)) {
+      this.addFilter({
+        financialStatus: { $in: this.financialStatus },
+      });
+    } else if (this.financialStatus) {
+      this.addFilter({
+        financialStatus: this.financialStatus,
+      });
+    }
   }
 
   @ApiPropertyOptional({
@@ -107,4 +120,12 @@ export class PaginateListOfOrdersDTO extends PaginatedDateTimeDTO {
   @IsEnum(SHOPIFY_FULFILLMENT_STATUS, { each: true })
   @Transform(({ value }) => value.split(','))
   fulfillmentStatus: SHOPIFY_FULFILLMENT_STATUS[];
+
+  @ApiPropertyOptional({
+    description: 'The financial status of the order',
+  })
+  @IsOptional()
+  @IsEnum(SHOPIFY_FINANCIAL_STATUS, { each: true })
+  @Transform(({ value }) => value.split(','))
+  financialStatus: SHOPIFY_FINANCIAL_STATUS;
 }
