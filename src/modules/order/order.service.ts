@@ -19,6 +19,8 @@ import {
   APP_ACTION,
   CACHE_TTL_10_MINUTES,
   INJECTION_TOKEN,
+  SHOPIFY_FINANCIAL_STATUS,
+  SHOPIFY_FULFILLMENT_STATUS,
   SHOPIFY_WEBHOOK_TOPIC,
 } from '@shared/constants';
 import { reconcileOrdersFromShopifyCacheKey } from '@shared/key';
@@ -308,8 +310,12 @@ export class OrderService extends BaseCRUDService {
             $set: {
               externalId: o.id,
               name: o.name,
-              financialStatus: o.displayFinancialStatus,
-              fulfillmentStatus: o.displayFulfillmentStatus,
+              financialStatus:
+                o.displayFinancialStatus?.toLowerCase() ||
+                SHOPIFY_FINANCIAL_STATUS.PENDING,
+              fulfillmentStatus:
+                o.displayFulfillmentStatus?.toLowerCase() ||
+                SHOPIFY_FULFILLMENT_STATUS.FULFILLED,
               totalPrice: o.totalPriceSet?.shopMoney,
               email: o.email,
               shippingAddress: o.shippingAddress,
