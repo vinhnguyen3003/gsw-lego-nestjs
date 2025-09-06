@@ -6,6 +6,7 @@ import {
   IsString,
   IsUrl,
   Length,
+  MaxLength,
   ValidateNested,
 } from 'class-validator';
 
@@ -46,6 +47,13 @@ export class PaginateItemsDTO extends PaginatedDateTimeDTO {
   @Transform(({ value }) => value.split(','))
   @TrimAndLowercase({ each: true })
   tagIds: string[];
+
+  @ApiPropertyOptional({
+    description: 'the keyword filter',
+  })
+  @IsOptional()
+  @MaxLength(60)
+  keyword: string;
 }
 
 class ImageDTO {

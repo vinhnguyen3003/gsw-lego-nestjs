@@ -36,6 +36,16 @@ export class ItemAdminController {
   public async paginateItems(
     @Query() dto: PaginateItemsDTO,
   ): Promise<HttpResponse> {
+    if (dto.keyword) {
+      const itemKeywordFilters = this.itemService.getItemFilterByKeyword(
+        dto.keyword,
+      );
+
+      dto.addFilter({
+        $or: itemKeywordFilters,
+      });
+    }
+
     const paginateResult = await this.itemService.paginate(dto, {
       select: {
         id: 1,
@@ -44,6 +54,7 @@ export class ItemAdminController {
         tagIds: 1,
         image: 1,
         metadata: 1,
+        createdAt: 1
       },
     });
 
