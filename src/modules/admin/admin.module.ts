@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { CharacterModule } from '@modules/character/character.module';
+import { ItemCategoryModule } from '@modules/item-category/item-category.module';
 import { ItemTagModule } from '@modules/item-tag/item-tag.module';
 import { ItemModule } from '@modules/item/item.module';
 import { OrderModule } from '@modules/order/order.module';
@@ -9,6 +10,7 @@ import { ShopifyModule } from '@modules/shopify/shopify.module';
 import { SystemUserModule } from '@modules/system-user/system-user.module';
 import { UserModule } from '@modules/user/user.module';
 
+import { ItemCategoryAdminController } from './controllers/admin-category.controller';
 import { AdminUploadController } from './controllers/admin-upload.controller';
 import { AuthAdminController } from './controllers/auth-admin.controller';
 import { CharacterAdminController } from './controllers/character-admin.controller';
@@ -29,6 +31,7 @@ import { UserAdminService } from './services/user-admin.service';
     ItemTagModule,
     OrderModule,
     OssModule,
+    ItemCategoryModule,
   ],
   controllers: [
     AuthAdminController,
@@ -38,6 +41,7 @@ import { UserAdminService } from './services/user-admin.service';
     OrderAdminController,
     TagAdminController,
     AdminUploadController,
+    ItemCategoryAdminController,
   ],
   providers: [UserAdminService, AuthAdminService],
 })
