@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { MongooseModule } from '@nestjs/mongoose';
 
+import { AdminModule } from '@modules/admin/admin.module';
 import { AuditModule } from '@modules/audit/audit.module';
 import { AuthModule } from '@modules/auth/auth.module';
 import { CharacterModule } from '@modules/character/character.module';
@@ -33,6 +34,7 @@ import { ENV_KEY } from '@shared/constants';
     CharacterModule,
     ItemModule,
     UserSocialAccountModule,
+    AdminModule,
   ],
 })
 export class AppModule {}
