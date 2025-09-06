@@ -3,9 +3,11 @@ import { Module } from '@nestjs/common';
 import { CharacterModule } from '@modules/character/character.module';
 import { ItemTagModule } from '@modules/item-tag/item-tag.module';
 import { ItemModule } from '@modules/item/item.module';
+import { OssModule } from '@modules/oss/oss.module';
 import { SystemUserModule } from '@modules/system-user/system-user.module';
 import { UserModule } from '@modules/user/user.module';
 
+import { AdminUploadController } from './controllers/admin-upload.controller';
 import { AuthAdminController } from './controllers/auth-admin.controller';
 import { CharacterAdminController } from './controllers/character-admin.controller';
 import { ItemAdminController } from './controllers/item-admin.controller';
@@ -21,6 +23,7 @@ import { UserAdminService } from './services/user-admin.service';
     CharacterModule,
     ItemModule,
     ItemTagModule,
+    OssModule,
   ],
   controllers: [
     AuthAdminController,
@@ -28,6 +31,7 @@ import { UserAdminService } from './services/user-admin.service';
     CharacterAdminController,
     ItemAdminController,
     TagAdminController,
+    AdminUploadController,
   ],
   providers: [UserAdminService, AuthAdminService],
 })
