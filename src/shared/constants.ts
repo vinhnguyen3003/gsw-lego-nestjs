@@ -86,6 +86,7 @@ export const APP_ACTION = {
   DELETE_ORDER_FROM_SHOPIFY: 'DELETE_ORDER_FROM_SHOPIFY'.toLowerCase(),
   FINALIZE_ORDER_PENDING: 'FINALIZE_ORDER_PENDING'.toLowerCase(),
   FETCH_AND_RECONCILE_ORDER: 'FETCH_AND_RECONCILE_ORDER'.toLowerCase(),
+  ADMIN_LOGIN: 'ADMIN_LOGIN'.toLowerCase(),
 };
 
 export enum ENTITY_STATUS {
@@ -178,6 +179,7 @@ export enum PRODUCT_STATUS {
   ACTIVE = 'active',
   PUBLISHED = 'published',
   FAILED = 'failed',
+  DEFAULT_ADMIN_ADDRESS = 'DEFAULT_ADMIN_ADDRESS',
 }
 
 export const ITEM_CATEGORIES: Record<string, ItemCategory> = {
