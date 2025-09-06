@@ -95,7 +95,7 @@ export class AuthController {
       subject: 'Please verify your email',
       content: {
         account: dto.email,
-        verifyUrl: this.verifyUrl + token,
+        message: this.verifyUrl + token,
       },
       emailTemplate: EMAIL_TEMPLATE.EXAMPLE_VERIFY,
     };
@@ -315,10 +315,12 @@ export class AuthController {
       token: null,
     });
 
+    const access_token = await this.jwtService.signAsync({ id: user.id });
+
     return {
       success: true,
       data: {
-        access_token: await this.jwtService.signAsync({ id: user.id }),
+        access_token,
         user: extractPublicUserInfo(user),
       },
     };

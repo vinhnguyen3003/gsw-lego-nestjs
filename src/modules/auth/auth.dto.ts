@@ -134,6 +134,12 @@ export class ChangePasswordDTO {
           ERR_CODE.NEW_PASSWORD_AND_OLD_PASSWORD_REQUIRED,
         );
       }
+      if (this.oldPassword === this.newPassword) {
+        return generateBadRequestResult(
+          'New password must be different from old password',
+          ERR_CODE.PASSWORD_SAME_AS_OLD,
+        );
+      }
     } else {
       if (!this.newPassword) {
         return generateBadRequestResult(

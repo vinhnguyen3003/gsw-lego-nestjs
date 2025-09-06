@@ -54,7 +54,7 @@ export class ItemAdminController {
         tagIds: 1,
         image: 1,
         metadata: 1,
-        createdAt: 1
+        createdAt: 1,
       },
     });
 
