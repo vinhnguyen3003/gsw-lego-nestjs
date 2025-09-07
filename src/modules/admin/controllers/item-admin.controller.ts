@@ -16,7 +16,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ItemService } from '@modules/item/item.service';
 
 import { AdminAuthGuard } from '@shared/guards/admin-auth.guard';
-import { generateNotFoundResult } from '@shared/utils/operation-result';
+import { generateConflictResult, generateNotFoundResult } from '@shared/utils/operation-result';
 
 import {
   CreateItemDTO,
@@ -71,11 +71,26 @@ export class ItemAdminController {
   @Post()
   @ApiOperation({ summary: 'Create new item' })
   public async createItem(@Body() dto: CreateItemDTO): Promise<HttpResponse> {
+    const existingItem = await this.itemService.getOne({
+      name: dto.name,
+    });
+
+    if (existingItem) {
+      return generateConflictResult('Item already exists');
+    }
+    const tagIds = dto.tagIds ? [...new Set(dto.tagIds.filter(Boolean))] : [];
+
+    const i18n = {
+      en: dto.i18n.en,
+      vi: dto.i18n.vi,
+    };
+
     const newItem = await this.itemService.create({
       image: dto.image,
       categoryId: dto.categoryId,
-      tagIds: dto.tagIds,
+      tagIds,
       name: dto.name,
+      metadata: { i18n },
     });
 
     return {
@@ -95,11 +110,22 @@ export class ItemAdminController {
       return generateNotFoundResult('item not found');
     }
 
+    const tagIds = dto.tagIds
+      ? [...new Set(dto.tagIds.filter(Boolean))]
+      : getItemResult.tagIds;
+
     const updatedItem = await this.itemService.updateById(itemId, {
-      image: dto.image,
-      categoryId: dto.categoryId,
-      tagId: dto.tagIds,
-      name: dto.name,
+      image: dto.image ?? getItemResult.image,
+      categoryId: dto.categoryId ?? getItemResult.categoryId,
+      tagIds,
+      name: dto.name ?? getItemResult.name,
+      metadata: {
+        ...getItemResult.metadata,
+        i18n: {
+          en: dto.i18n?.en ?? getItemResult.metadata?.i18n?.en,
+          vi: dto.i18n?.vi ?? getItemResult.metadata?.i18n?.vi,
+        },
+      },
     });
 
     return {

@@ -4,12 +4,11 @@ import {
   IsArray,
   IsOptional,
   IsString,
-  IsUrl,
   Length,
   ValidateNested,
 } from 'class-validator';
 
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 
 import { TrimAndLowercase } from '@shared/decorators/sanitize-input';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
@@ -48,28 +47,24 @@ export class PaginateItemsDTO extends PaginatedDateTimeDTO {
   tagIds: string[];
 }
 
-class ImageDTO {
-  @IsUrl(
-    {
-      protocols: ['https'],
-      require_protocol: true,
-      require_host: true,
-      require_valid_protocol: true,
-    },
-    { message: 'Invalid thumbnail URL' },
-  )
+export class ImageDTO {
+  @ApiProperty()
+  @IsString()
   thumbnail: string;
 
-  @IsUrl(
-    {
-      protocols: ['https'],
-      require_protocol: true,
-      require_host: true,
-      require_valid_protocol: true,
-    },
-    { message: 'Invalid display URL' },
-  )
+  @ApiProperty()
+  @IsString()
   display: string;
+}
+
+export class I18nDTO {
+  @ApiProperty({ description: 'English name' })
+  @IsString()
+  en: string;
+
+  @ApiProperty({ description: 'Vietnamese name' })
+  @IsString()
+  vi: string;
 }
 
 export class CreateItemDTO {
@@ -83,22 +78,31 @@ export class CreateItemDTO {
   @Length(24, 24)
   categoryId: string;
 
-  @ApiPropertyOptional({
+  @ApiProperty({
     description: 'The tags of the item',
+    type: [String],
   })
-  @IsOptional()
   @IsArray()
-  @Transform(({ value }) => value.split(','))
+  @IsString({ each: true })
   @TrimAndLowercase({ each: true })
   tagIds: string[];
 
-  @ApiPropertyOptional({
+  @ApiProperty({
     example: { thumbnail: 'thumbnail.png', display: 'display.png' },
     type: () => ImageDTO,
   })
   @ValidateNested()
   @Type(() => ImageDTO)
   image: ImageDTO;
+
+  @ApiProperty({
+    description: 'Internationalization fields',
+    type: () => I18nDTO,
+    example: { en: 'Tousled Hair', vi: 'Tóc rối' },
+  })
+  @ValidateNested()
+  @Type(() => I18nDTO)
+  i18n: I18nDTO;
 }
 
-export class UpdateItemDTO extends CreateItemDTO {}
+export class UpdateItemDTO extends PartialType(CreateItemDTO) {}
