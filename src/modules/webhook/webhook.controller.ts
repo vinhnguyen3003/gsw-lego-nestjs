@@ -4,6 +4,8 @@ import { Controller, Post, Req } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
+import { OrderService } from '@modules/order/order.service';
+
 import { ENV_KEY, HEADER_KEY } from '@shared/constants';
 import { verifyShopifyWebhook } from '@shared/utils/webhook';
 
@@ -11,7 +13,10 @@ import { verifyShopifyWebhook } from '@shared/utils/webhook';
 @Controller('webhooks')
 @ApiBearerAuth()
 export class WebhookController {
-  constructor(protected configService: ConfigService) {}
+  constructor(
+    protected configService: ConfigService,
+    protected orderService: OrderService,
+  ) {}
 
   @ApiOperation({ summary: 'Shopify webhook' })
   @Post('shopify')
@@ -29,7 +34,7 @@ export class WebhookController {
     }
 
     const body = JSON.parse(rawBody.toString('utf8'));
-    // await this.orderService.syncShopifyOrders(topic, body);
+    await this.orderService.syncShopifyOrders(topic, body);
 
     return {
       success: true,
