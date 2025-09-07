@@ -33,8 +33,15 @@ export class HttpLoggingInterceptor implements NestInterceptor {
       (request.headers['x-forwarded-for'] as string)?.split(',').shift() ||
       'unknown_ip';
 
+    const isWebhookRoute = request.url.includes('/webhooks');
+    const safeBody = isWebhookRoute
+      ? '[HIDDEN]'
+      : request.body
+        ? JSON.stringify(request.body, stringUtils.maskFn)
+        : '';
+
     this.logger.debug(
-      `[${logId} IP:${userIP}]: Request: ${request.method} ${request.url} ${request.body ? JSON.stringify(request.body, stringUtils.maskFn) : ''}`,
+      `[${logId} IP:${userIP}]: Request: ${request.method} ${request.url} ${safeBody}`,
     );
 
     return next.handle().pipe(
