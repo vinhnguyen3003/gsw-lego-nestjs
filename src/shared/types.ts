@@ -80,3 +80,25 @@ export interface ItemTag {
   };
   categoryName: string[];
 }
+
+export interface ShopifyShippingAddress {
+  firstName: string;
+  lastName: string;
+  address1: string;
+  countryCode: string;
+  phone: string;
+  city: string;
+}
+
+export interface ShopifyOrderPayload {
+  variantId: string;
+  userEmail: string;
+  quantity: number;
+  phoneNumber: string;
+  shippingAddress: ShopifyShippingAddress;
+}
+
+export interface ShopifyInvoicePayload {
+  orderId: string;
+  userEmail: string;
+}
