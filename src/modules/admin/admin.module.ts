@@ -16,7 +16,7 @@ import { AuthAdminController } from './controllers/auth-admin.controller';
 import { CharacterAdminController } from './controllers/character-admin.controller';
 import { ItemAdminController } from './controllers/item-admin.controller';
 import { OrderAdminController } from './controllers/order-admin.controller';
-import { TagAdminController } from './controllers/tag.controller';
+import { TagAdminController } from './controllers/tag-admin.controller';
 import { UserAdminController } from './controllers/user-admin.controller';
 import { AuthAdminService } from './services/auth-admin.service';
 import { UserAdminService } from './services/user-admin.service';

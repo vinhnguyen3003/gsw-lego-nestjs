@@ -65,9 +65,7 @@ export class TagAdminController {
   @Post()
   @ApiOperation({ summary: 'Create new tag' })
   public async createItem(@Body() dto: CreateTagDTO): Promise<HttpResponse> {
-    const existingTag = await this.itemTagService.getOne({
-      name: dto.name,
-    });
+    const existingTag = await this.itemTagService.getOne({ name: dto.name });
 
     if (existingTag) {
       return generateConflictResult(
@@ -76,14 +74,24 @@ export class TagAdminController {
       );
     }
 
-    const newItem = await this.itemTagService.create({
-      categoryIds: dto.categoryIds,
+    const categoryIds = dto.categoryIds
+      ? [...new Set(dto.categoryIds.filter(Boolean))]
+      : [];
+
+    const i18n = {
+      en: dto.i18n.en,
+      vi: dto.i18n.vi,
+    };
+
+    const newTag = await this.itemTagService.create({
       name: dto.name,
+      categoryIds,
+      metadata: { i18n },
     });
 
     return {
       success: true,
-      data: newItem,
+      data: newTag,
     };
   }
 
@@ -98,9 +106,7 @@ export class TagAdminController {
       return generateNotFoundResult('tag not found');
     }
 
-    const existingTag = await this.itemTagService.getOne({
-      name: dto.name,
-    });
+    const existingTag = await this.itemTagService.getOne({ name: dto.name });
     if (existingTag && existingTag.id !== tagId) {
       return generateConflictResult(
         'tag name already exists',
@@ -108,9 +114,20 @@ export class TagAdminController {
       );
     }
 
+    const categoryIds = dto.categoryIds
+      ? [...new Set(dto.categoryIds.filter(Boolean))]
+      : tag.categoryIds;
+
     const updatedTag = await this.itemTagService.updateById(tagId, {
-      name: dto.name,
-      categoryIds: dto.categoryIds,
+      name: dto.name ?? tag.name,
+      categoryIds,
+      metadata: {
+        ...tag.metadata,
+        i18n: {
+          en: dto.i18n?.en ?? tag.metadata?.i18n?.en,
+          vi: dto.i18n?.vi ?? tag.metadata?.i18n?.vi,
+        },
+      },
     });
 
     return {

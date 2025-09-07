@@ -1,6 +1,10 @@
-import { IsArray, IsString, Length } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsArray, IsString, ValidateNested } from 'class-validator';
 
+import { PartialType } from '@nestjs/mapped-types';
 import { ApiProperty } from '@nestjs/swagger';
+
+import { I18nDTO } from './item-admin.dto';
 
 export class CreateTagDTO {
   @ApiProperty({
@@ -18,6 +22,11 @@ export class CreateTagDTO {
   })
   @IsString()
   name: string;
+
+  @ApiProperty({ type: I18nDTO })
+  @ValidateNested()
+  @Type(() => I18nDTO)
+  i18n: I18nDTO;
 }
 
-export class UpdateTagDTO extends CreateTagDTO {}
+export class UpdateTagDTO extends PartialType(CreateTagDTO) {}
