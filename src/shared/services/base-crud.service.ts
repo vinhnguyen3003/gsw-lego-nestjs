@@ -213,4 +213,9 @@ export class BaseCRUDService {
   public bulkDelete(filter: any) {
     return this.domainModel.deleteMany(filter);
   }
+
+  public async bulkUpsert(payload: any[]): Promise<any> {
+    if (!payload.length) return [];
+    return this.domainModel.bulkWrite(payload, { ordered: false });
+  }
 }

@@ -1,17 +1,26 @@
 import { Model } from 'mongoose';
 import {
   AuditService,
+  CacheService,
   ErrorLog,
   OperationResult,
+  SET_CACHE_POLICY,
   stringUtils,
 } from 'mvc-common-toolkit';
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 
+import { ShopifyService } from '@modules/shopify/shopify.service';
+
+import { reconcileOrdersFromShopifyCacheKey } from '@shared/cache-key';
 import {
   APP_ACTION,
+  CACHE_TTL_10_MINUTES,
   INJECTION_TOKEN,
+  SHOPIFY_DELIVERY_STATUS,
+  SHOPIFY_FINANCIAL_STATUS,
+  SHOPIFY_FULFILLMENT_STATUS,
   SHOPIFY_WEBHOOK_TOPIC,
 } from '@shared/constants';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
@@ -34,6 +43,11 @@ export class OrderService extends BaseCRUDService {
 
     @Inject(INJECTION_TOKEN.AUDIT_SERVICE)
     protected auditService: AuditService,
+
+    @Inject(INJECTION_TOKEN.REDIS_SERVICE)
+    protected cacheService: CacheService,
+
+    protected shopifyService: ShopifyService,
   ) {
     super(model);
   }
@@ -142,6 +156,64 @@ export class OrderService extends BaseCRUDService {
       );
 
       return generateBadRequestResult(error.message);
+    }
+  }
+
+  public async fetchAndReconcileOrdersFromShopify(email?: string) {
+    const cacheKey = reconcileOrdersFromShopifyCacheKey(email || 'all');
+    const cachedData = await this.cacheService.get(cacheKey);
+
+    if (cachedData) {
+      this.logger.log(
+        `Skip reconcile, still in cache window for ${email || 'all users'}`,
+      );
+      return;
+    }
+
+    try {
+      const shopifyOrders = await this.shopifyService.getListOfOrders(email);
+      if (!shopifyOrders.length) return;
+
+      const bulkOps = shopifyOrders.map((o: any) => ({
+        updateOne: {
+          filter: { externalId: o.id },
+          update: {
+            $set: {
+              externalId: o.id,
+              name: o.name,
+              financialStatus:
+                o.displayFinancialStatus?.toLowerCase() ||
+                SHOPIFY_FINANCIAL_STATUS.PENDING,
+              fulfillmentStatus:
+                o.displayFulfillmentStatus?.toLowerCase() ||
+                SHOPIFY_FULFILLMENT_STATUS.FULFILLED,
+              deliveryStatus:
+                o.fulfillments?.[0]?.displayStatus?.toLowerCase() ||
+                SHOPIFY_DELIVERY_STATUS.NOT_DELIVERED,
+              totalPrice: o.totalPriceSet?.shopMoney,
+              email: o.email,
+              shippingAddress: o.shippingAddress,
+              items: o.lineItems?.edges.map((li: any) => li.node) || [],
+            },
+          },
+          upsert: true,
+        },
+      }));
+
+      await this.bulkUpsert(bulkOps);
+      this.logger.log(
+        `Reconciled ${bulkOps.length} orders for ${email || 'all users'}`,
+      );
+
+      await this.cacheService.set(cacheKey, '1', {
+        policy: SET_CACHE_POLICY.WITH_TTL,
+        value: CACHE_TTL_10_MINUTES,
+      });
+    } catch (err) {
+      this.logger.error(
+        `Reconcile failed for ${email || 'all users'}`,
+        err.stack,
+      );
     }
   }
 }

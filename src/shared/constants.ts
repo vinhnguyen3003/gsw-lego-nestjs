@@ -39,7 +39,11 @@ export const MAX_SEND_EMAIL_RECORDS_PER_MINUTE = 2;
 export const CALL_QUEUE_SAFE_THRESHOLD = 60 * 5;
 export const SPAM_BAN_EXPIRAION_SECS = 60 * 5;
 export const DEFAULT_MAX_CONCURRENT_CALL = 1;
-export const CACHE_TTL_1_DAY = 60 * 60 * 24;
+
+export const CACHE_TTL_1_MINUTE = 60;
+export const CACHE_TTL_10_MINUTES = 10 * CACHE_TTL_1_MINUTE;
+export const CACHE_TTL_1_HOUR = 6 * CACHE_TTL_10_MINUTES;
+export const CACHE_TTL_1_DAY = 24 * CACHE_TTL_1_HOUR;
 
 export enum METADATA_KEY {
   MAX_CONCURRENCY_CALL = 'max_concurrency_call',
