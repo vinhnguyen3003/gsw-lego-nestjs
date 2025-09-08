@@ -16,7 +16,10 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ItemService } from '@modules/item/item.service';
 
 import { AdminAuthGuard } from '@shared/guards/admin-auth.guard';
-import { generateConflictResult, generateNotFoundResult } from '@shared/utils/operation-result';
+import {
+  generateConflictResult,
+  generateNotFoundResult,
+} from '@shared/utils/operation-result';
 
 import {
   CreateItemDTO,
@@ -36,15 +39,25 @@ export class ItemAdminController {
   public async paginateItems(
     @Query() dto: PaginateItemsDTO,
   ): Promise<HttpResponse> {
+    if (dto.keyword) {
+      const itemKeywordFilters = this.itemService.getItemFilterByKeyword(
+        dto.keyword,
+      );
+
+      dto.addFilter({
+        $or: itemKeywordFilters,
+      });
+    }
+
     const paginateResult = await this.itemService.paginate(dto, {
       select: {
         id: 1,
         name: 1,
-        type: 1,
         categoryId: 1,
-        tag: 1,
+        tagIds: 1,
         image: 1,
         metadata: 1,
+        createdAt: 1,
       },
     });
 

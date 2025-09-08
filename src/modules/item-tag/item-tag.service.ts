@@ -15,6 +15,7 @@ import { GetAllItemTagsByFilterDTO } from '@modules/item/item.dto';
 import { getAllItemTagsByFilterCacheKey } from '@shared/cache-key';
 import { CACHE_TTL_1_DAY, INJECTION_TOKEN, ITEM_TAGS } from '@shared/constants';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
+import { escapeRegex } from '@shared/utils/regex';
 
 import { ItemCategoryService } from './../item-category/item-category.service';
 import { ItemTag, ItemTagDocument } from './item-tag.model';
@@ -33,6 +34,30 @@ export class ItemTagService extends BaseCRUDService {
     protected itemCategoryService: ItemCategoryService,
   ) {
     super(model);
+  }
+
+  public getTagsFilterByKeyword(keyword: string) {
+    const escaped = escapeRegex(keyword);
+    return [
+      {
+        name: {
+          $regex: `.*${escaped}.*`,
+          $options: 'i',
+        },
+      },
+      {
+        'metadata.i18n.en': {
+          $regex: `.*${escaped}.*`,
+          $options: 'i',
+        },
+      },
+      {
+        'metadata.i18n.vi': {
+          $regex: `.*${escaped}.*`,
+          $options: 'i',
+        },
+      },
+    ];
   }
 
   public async initDefaultItemTags() {

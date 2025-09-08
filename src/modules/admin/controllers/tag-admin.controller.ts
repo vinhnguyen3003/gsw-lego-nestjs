@@ -47,6 +47,16 @@ export class TagAdminController {
   async getAllItemTagsByFilter(
     @Query() dto: PaginateTagsDTO,
   ): Promise<HttpResponse> {
+    if (dto.keyword) {
+      const tagsKeywordFilters = this.itemTagService.getTagsFilterByKeyword(
+        dto.keyword,
+      );
+
+      dto.addFilter({
+        $or: tagsKeywordFilters,
+      });
+    }
+
     const paginateResult = await this.itemTagService.paginate(dto);
 
     return {

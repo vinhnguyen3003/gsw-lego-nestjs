@@ -10,6 +10,7 @@ import { DEFAULT_ITEMS } from '@shared/constants';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
 
 import { Item, ItemDocument } from './item.model';
+import { escapeRegex } from '@shared/utils/regex';
 
 @Injectable()
 export class ItemService extends BaseCRUDService implements OnModuleInit {
@@ -23,6 +24,36 @@ export class ItemService extends BaseCRUDService implements OnModuleInit {
     protected itemTagService: ItemTagService,
   ) {
     super(model);
+  }
+
+  public getItemFilterByKeyword(keyword: string) {
+    const escaped = escapeRegex(keyword);
+    return [
+      {
+        name: {
+          $regex: `.*${escaped}.*`,
+          $options: 'i',
+        },
+      },
+      {
+        'metadata.i18n.en': {
+          $regex: `.*${escaped}.*`,
+          $options: 'i',
+        },
+      },
+      {
+        'metadata.i18n.vi': {
+          $regex: `.*${escaped}.*`,
+          $options: 'i',
+        },
+      },
+    ];
+  }
+
+  public findItemsByKeyword(keyword: string): Promise<ItemDocument[]> {
+    return this.getAll({
+      $or: this.getItemFilterByKeyword(keyword),
+    });
   }
 
   public async onModuleInit() {
