@@ -15,8 +15,8 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { ItemTagService } from '@modules/item-tag/item-tag.service';
-import { GetAllItemTagsByFilterDTO } from '@modules/item/item.dto';
 
+import { cacheAllTagPattern } from '@shared/cache-key';
 import { ERR_CODE, INJECTION_TOKEN } from '@shared/constants';
 import { AdminAuthGuard } from '@shared/guards/admin-auth.guard';
 import {
@@ -24,8 +24,11 @@ import {
   generateNotFoundResult,
 } from '@shared/utils/operation-result';
 
-import { CreateTagDTO, UpdateTagDTO } from '../dtos/tag-admin.dto';
-import { cacheAllTagPattern } from '@shared/cache-key';
+import {
+  CreateTagDTO,
+  PaginateTagsDTO,
+  UpdateTagDTO,
+} from '../dtos/tag-admin.dto';
 
 @ApiTags('Admin Tag')
 @ApiBearerAuth()
@@ -42,16 +45,13 @@ export class TagAdminController {
   @Get()
   @ApiOperation({ summary: 'Get all tags by filter' })
   async getAllItemTagsByFilter(
-    @Query() dto: GetAllItemTagsByFilterDTO,
+    @Query() dto: PaginateTagsDTO,
   ): Promise<HttpResponse> {
-    const getAllItemTagsResult =
-      await this.itemTagService.getAllItemTagsByFilter(dto);
-
-    if (!getAllItemTagsResult.success) return getAllItemTagsResult;
+    const paginateResult = await this.itemTagService.paginate(dto);
 
     return {
       success: true,
-      data: getAllItemTagsResult.data,
+      data: paginateResult,
     };
   }
 
