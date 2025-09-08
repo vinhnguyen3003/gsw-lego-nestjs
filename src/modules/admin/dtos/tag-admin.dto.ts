@@ -1,12 +1,11 @@
-import { Transform, Type } from 'class-transformer';
-import { IsAlphanumeric, IsArray, IsOptional, IsString, ValidateNested } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsArray, IsOptional, IsString, ValidateNested } from 'class-validator';
 
-import { PartialType } from '@nestjs/mapped-types';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { I18nDTO } from './item-admin.dto';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
-import { TrimAndLowercase } from '@shared/decorators/sanitize-input';
+
+import { I18nDTO } from './item-admin.dto';
 
 export class PaginateTagsDTO extends PaginatedDateTimeDTO {
   protected parseFilters(): void {
@@ -37,4 +36,32 @@ export class CreateTagDTO {
   i18n: I18nDTO;
 }
 
-export class UpdateTagDTO extends PartialType(CreateTagDTO) {}
+export class UpdateTagDTO {
+  @ApiPropertyOptional({
+    type: [String],
+    example: ['64e8f3a2b7d3f1c2a1234567', '64e8f3a2b7d3f1c2a7654321'],
+    description: 'List of category IDs',
+  })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  categoryIds: string[];
+
+  @ApiPropertyOptional({
+    example: 'Weapon',
+    description: 'Tag name',
+  })
+  @IsOptional()
+  @IsString()
+  name: string;
+
+  @ApiPropertyOptional({
+    description: 'Internationalization fields',
+    type: () => I18nDTO,
+    example: { en: 'Tousled Hair', vi: 'Tóc rối' },
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => I18nDTO)
+  i18n: I18nDTO;
+}
