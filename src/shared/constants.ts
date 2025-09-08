@@ -159,6 +159,13 @@ export enum CREATE_ORDER_FAIL_REASON {
   CREATE_SHOPIFY_ORDER_FAILED = 'create_shopify_order_failed',
 }
 
+export enum PRODUCT_STATUS {
+  DRAFT = 'draft',
+  ACTIVE = 'active',
+  PUBLISHED = 'published',
+  FAILED = 'failed',
+}
+
 export const ITEM_CATEGORIES: Record<string, ItemCategory> = {
   HATS_AND_HAIR: {
     name: 'hats_and_hair',
