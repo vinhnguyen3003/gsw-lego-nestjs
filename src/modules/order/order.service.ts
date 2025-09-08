@@ -21,6 +21,7 @@ import {
   CACHE_TTL_1_HOUR,
   CACHE_TTL_10_MINUTES,
   INJECTION_TOKEN,
+  ORDER_STATUS,
   SHOPIFY_DELIVERY_STATUS,
   SHOPIFY_FINANCIAL_STATUS,
   SHOPIFY_FULFILLMENT_STATUS,
@@ -69,82 +70,12 @@ export class OrderService extends BaseCRUDService {
     super(model);
   }
 
-  protected async waitForExternalShopifyProductId(
-    printifyProductId: string,
-    maxAttempts = 8,
-    initialDelayMs = 500,
-  ): Promise<string | null> {
-    let delayMs = initialDelayMs;
-
-    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-      const viewPrintifyProductResult =
-        await this.printifyService.getProductById(printifyProductId);
-
-      if (viewPrintifyProductResult.success) {
-        const externalId = viewPrintifyProductResult.data?.external?.id;
-        if (externalId) {
-          return externalId;
-        }
-      }
-
-      await new Promise((resolve) => setTimeout(resolve, delayMs));
-      delayMs = Math.min(delayMs * 2, 10000);
-    }
-
-    return null;
-  }
-
   public async placeOrder(
     user: UserAuthProfile,
     dto: PlaceOrderDTO,
   ): Promise<OperationResult> {
-    const createProductResult = await this.productService.createProduct(
-      dto,
-      user,
-    );
-
-    if (!createProductResult.success) {
-      return createProductResult;
-    }
-
-    const { productId, printifyProductId } = createProductResult.data;
-
-    const publishProductResult =
-      await this.productService.publishProductToShopify(
-        productId,
-        printifyProductId,
-      );
-
-    if (!publishProductResult.success) {
-      return generateInternalServerResult('Failed to publish product');
-    }
-
-    const shopifyProductId =
-      await this.waitForExternalShopifyProductId(printifyProductId);
-
-    if (!shopifyProductId) {
-      return generateInternalServerResult('Shopify product not ready');
-    }
-
-    const getShopifyProductVariantIdResult =
-      await this.shopifyService.getShopifyProductVariantIdByPrintifyProductId(
-        shopifyProductId,
-      );
-
-    if (!getShopifyProductVariantIdResult.success) {
-      return generateInternalServerResult(
-        'Failed to get shopify product variant id',
-      );
-    }
-
-    const { id: shopifyProductVariantId } =
-      getShopifyProductVariantIdResult.data;
-
-    const createOrderResult = await this.shopifyService.createOrder({
-      variantId: shopifyProductVariantId,
-      quantity: dto.quantity || 1,
-      userEmail: user.email,
-      phoneNumber: user.phone || dto.shippingAddress.phone,
+    const order = await this.create({
+      email: user.email,
       shippingAddress: {
         firstName: dto.shippingAddress.firstName,
         lastName: dto.shippingAddress.lastName,
@@ -153,43 +84,171 @@ export class OrderService extends BaseCRUDService {
         phone: dto.shippingAddress.phone,
         city: dto.shippingAddress.city,
       },
-    });
-
-    if (!createOrderResult.success) {
-      return generateInternalServerResult('Failed to create order');
-    }
-
-    const createOrderResultData = createOrderResult.data;
-    const orderId = createOrderResultData.id;
-
-    await this.create({
-      externalId: orderId,
-      name: createOrderResultData.name,
-      fulfillmentStatus:
-        createOrderResultData.displayFulfillmentStatus.toLowerCase(),
-      totalPrice: {
-        amount: createOrderResultData.totalPriceSet.shopMoney.amount,
-        currencyCode:
-          createOrderResultData.totalPriceSet.shopMoney.currencyCode,
+      status: ORDER_STATUS.SUBMITTED,
+      metadata: {
+        requestedQuantity: dto.quantity || 1,
       },
-      shippingAddress: createOrderResultData.shippingAddress,
-      items: [createOrderResultData.lineItems.nodes[0]],
-      email: createOrderResultData.email,
     });
 
-    const sendInvoiceResult = await this.shopifyService.sendInvoice({
-      orderId,
-      userEmail: user.email,
-    });
+    try {
+      const createProductResult = await this.productService.createProduct(
+        dto,
+        user,
+      );
+      if (!createProductResult.success) return createProductResult;
 
-    if (!sendInvoiceResult.success) {
-      return generateInternalServerResult('Failed to send invoice');
+      const { productId, printifyProductId } = createProductResult.data;
+
+      const publishResult = await this.productService.publishProductToShopify(
+        productId,
+        printifyProductId,
+      );
+      if (!publishResult.success) {
+        await this.updateById(order.id, {
+          status: ORDER_STATUS.FAILED,
+          metadata: {
+            ...order.metadata,
+            printifyProductId,
+            error: 'Failed to publish product to Shopify',
+          },
+        });
+
+        return generateInternalServerResult(
+          'Failed to publish product to Shopify',
+        );
+      }
+
+      await this.updateById(order.id, {
+        status: ORDER_STATUS.SHOPIFY_PROCESSING,
+        metadata: {
+          ...order.metadata,
+          printifyProductId,
+        },
+      });
+
+      return { success: true, data: order };
+    } catch (error) {
+      await this.updateById(order.id, {
+        status: ORDER_STATUS.FAILED,
+        metadata: { ...order.metadata, error: error.message },
+      });
+
+      this.logger.error(error.message, error.stack);
+
+      return generateInternalServerResult('Unexpected error placing order');
     }
+  }
 
-    return {
-      success: true,
-      data: createOrderResult.data,
-    };
+  public async finalizePendingOrders(
+    user: UserAuthProfile,
+  ): Promise<OperationResult> {
+    const pendingOrders = await this.getAll({
+      email: user.email,
+      status: { $in: [ORDER_STATUS.SHOPIFY_PROCESSING, ORDER_STATUS.FAILED] },
+    });
+    if (!pendingOrders.length) return;
+
+    for (const order of pendingOrders) {
+      try {
+        const { printifyProductId, requestedQuantity } = order.metadata || {};
+        if (!printifyProductId) continue;
+
+        const shopifyProduct =
+          await this.printifyService.getProductById(printifyProductId);
+        if (!shopifyProduct.success) {
+          continue;
+        }
+
+        const shopifyProductId = shopifyProduct.data?.external?.id;
+
+        const getShopifyProductVariantIdResult =
+          await this.shopifyService.getShopifyProductVariantIdByPrintifyProductId(
+            shopifyProductId,
+          );
+        if (!getShopifyProductVariantIdResult.success) {
+          await this.updateById(order.id, {
+            status: ORDER_STATUS.FAILED,
+            metadata: { ...order.metadata, error: 'Failed to get variantId' },
+          });
+          continue;
+        }
+
+        const { id: shopifyProductVariantId } =
+          getShopifyProductVariantIdResult.data;
+
+        const createShopifyOrderResult = await this.shopifyService.createOrder({
+          variantId: shopifyProductVariantId,
+          quantity: requestedQuantity,
+          userEmail: user.email,
+          phoneNumber: user.phone || order.shippingAddress.phone,
+          shippingAddress: {
+            firstName: order.shippingAddress.firstName,
+            lastName: order.shippingAddress.lastName,
+            address1: order.shippingAddress.address1,
+            countryCode: order.shippingAddress.countryCode,
+            phone: order.shippingAddress.phone,
+            city: order.shippingAddress.city,
+          },
+        });
+
+        if (!createShopifyOrderResult.success) {
+          await this.updateById(order.id, {
+            status: ORDER_STATUS.FAILED,
+            metadata: {
+              ...order.metadata,
+              error: 'Failed to create order on Shopify',
+            },
+          });
+          continue;
+        }
+
+        const createdShopifyOrderResultData = createShopifyOrderResult.data;
+        const shopifyOrderId = createdShopifyOrderResultData.id;
+
+        if (shopifyOrderId) {
+          await this.updateById(order.id, {
+            externalId: shopifyOrderId,
+            name: createdShopifyOrderResultData.name,
+            financialStatus:
+              createdShopifyOrderResultData.displayFinancialStatus?.toLowerCase() ||
+              SHOPIFY_FINANCIAL_STATUS.PENDING,
+            fulfillmentStatus:
+              createdShopifyOrderResultData.displayFulfillmentStatus?.toLowerCase() ||
+              SHOPIFY_FULFILLMENT_STATUS.UNFULFILLED,
+            deliveryStatus:
+              createdShopifyOrderResultData.fulfillments?.[0]?.displayStatus?.toLowerCase() ||
+              SHOPIFY_DELIVERY_STATUS.NOT_DELIVERED,
+            totalPrice: {
+              amount:
+                createdShopifyOrderResultData.totalPriceSet?.shopMoney
+                  ?.amount || null,
+              currencyCode:
+                createdShopifyOrderResultData.totalPriceSet?.shopMoney
+                  ?.currencyCode || null,
+            },
+            items: [createdShopifyOrderResultData.lineItems?.nodes[0] || {}],
+            status: ORDER_STATUS.ORDER_CREATED,
+            metadata: {},
+          });
+
+          const sendInvoiceResult = await this.shopifyService.sendInvoice({
+            orderId: shopifyOrderId,
+            userEmail: user.email,
+          });
+
+          if (!sendInvoiceResult.success) {
+            return generateInternalServerResult('Failed to send invoice');
+          }
+        }
+      } catch (error) {
+        this.logger.error(`Finalize order ${order.id} failed`, error.stack);
+
+        await this.updateById(order.id, {
+          status: ORDER_STATUS.FAILED,
+          metadata: { ...order.metadata, error: error.message },
+        });
+      }
+    }
   }
 
   public async syncShopifyOrders(topic: string, payload: any) {
@@ -322,7 +381,7 @@ export class OrderService extends BaseCRUDService {
                 SHOPIFY_FINANCIAL_STATUS.PENDING,
               fulfillmentStatus:
                 o.displayFulfillmentStatus?.toLowerCase() ||
-                SHOPIFY_FULFILLMENT_STATUS.FULFILLED,
+                SHOPIFY_FULFILLMENT_STATUS.UNFULFILLED,
               deliveryStatus:
                 o.fulfillments?.[0]?.displayStatus?.toLowerCase() ||
                 SHOPIFY_DELIVERY_STATUS.NOT_DELIVERED,

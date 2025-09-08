@@ -22,6 +22,7 @@ import { BaseCRUDService } from '@shared/services/base-crud.service';
 import { CharacterMetadata } from '@shared/types';
 import {
   generateBadRequestResult,
+  generateConflictResult,
   generateForbiddenResult,
   generateInternalServerResult,
   generateNotFoundResult,
@@ -98,6 +99,17 @@ export class CharacterService extends BaseCRUDService {
         return generateBadRequestResult('maximum number of characters reached');
       }
 
+      const existingCharacterName = await this.getOne({
+        userId,
+        name: dto.name,
+      });
+      if (existingCharacterName) {
+        return generateConflictResult(
+          'character name already existed',
+          ERR_CODE.CHARACTER_NAME_ALREADY_EXISTED,
+        );
+      }
+
       const result = await this.create({
         userId: userId,
         name: dto.name,
@@ -138,6 +150,19 @@ export class CharacterService extends BaseCRUDService {
 
       if (existingCharacter.userId !== userId) {
         return generateForbiddenResult('permission denied');
+      }
+
+      if (dto.name && dto.name !== existingCharacter.name) {
+        const existingCharacterName = await this.getOne({
+          userId,
+          name: dto.name,
+        });
+        if (existingCharacterName) {
+          return generateConflictResult(
+            'character name already existed',
+            ERR_CODE.CHARACTER_NAME_ALREADY_EXISTED,
+          );
+        }
       }
 
       const updatedCharacter = await this.updateById(characterId, {
