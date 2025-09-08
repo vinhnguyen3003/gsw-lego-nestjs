@@ -6,11 +6,15 @@ import { InjectModel } from '@nestjs/mongoose';
 
 import { PrintifyService } from '@modules/printify/printify.service';
 
+import { PRODUCT_STATUS } from '@shared/constants';
 import { productTitleKey } from '@shared/key';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
 import { UserAuthProfile } from '@shared/types';
 import { generateBadRequestResult } from '@shared/utils/operation-result';
-import { mapVariantWithOptions } from '@shared/utils/printify';
+import {
+  extractEnabledVariants,
+  formatVariantPrice,
+} from '@shared/utils/printify';
 
 import { CreateProductDTO } from './product.dto';
 import { Product } from './product.model';
@@ -29,7 +33,7 @@ export class ProductService extends BaseCRUDService {
   public async getVariantFromProduct() {
     const products = await this.printifyService.getBaseProduct();
 
-    return mapVariantWithOptions(products);
+    return extractEnabledVariants(products);
   }
 
   public async createProduct(
@@ -45,7 +49,7 @@ export class ProductService extends BaseCRUDService {
       variants: [
         {
           id: dto.variantId,
-          price: variantDetail.price,
+          price: formatVariantPrice(variantDetail.price),
           isEnabled: true,
         },
       ],
@@ -79,6 +83,10 @@ export class ProductService extends BaseCRUDService {
       await this.printifyService.createProduct(productData);
 
     if (!createPrintifyProductRes.success) {
+      await this.updateById(createInternalProduct.id, {
+        status: PRODUCT_STATUS.FAILED,
+      });
+
       return generateBadRequestResult(
         createPrintifyProductRes.message,
         createPrintifyProductRes.code,
@@ -87,6 +95,7 @@ export class ProductService extends BaseCRUDService {
 
     await this.updateById(createInternalProduct.id, {
       externalProductId: createPrintifyProductRes.data.id,
+      status: PRODUCT_STATUS.ACTIVE,
     });
 
     return {
@@ -100,7 +109,16 @@ export class ProductService extends BaseCRUDService {
 
   public async publishProduct(productId: string) {
     const publishProductRes =
-      await this.printifyService.publishProducintIntoOrder(productId);
+      await this.printifyService.publishProduct(productId);
+
+    if (publishProductRes.success) {
+      await this.updateOne(
+        { externalProductId: productId },
+        {
+          status: PRODUCT_STATUS.PUBLISHED,
+        },
+      );
+    }
 
     return publishProductRes;
   }

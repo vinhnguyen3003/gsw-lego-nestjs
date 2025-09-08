@@ -44,43 +44,15 @@ export const DEFAULT_PRINTIFY_PROVIDER = {
 };
 
 export const DEFAULT_SHOP = {
-  id: 23966509,
-  title: 'podbrick-staging',
+  id: 23900653,
+  title: 'PODBrick.com',
   sales_channel: 'shopify',
-  type: 'staging',
+  type: 'production ',
 };
 
 export const DEFAULT_PRODUCT_BASE_ID = '68afe1b8d30d17df120dd59d';
 
-export function extractEnabledVariants(product: any): any[] {
-  return product.variants
-    .filter((v) => v.is_enabled === true)
-    .map((v) => {
-      let color: string | null = null;
-      let size: string | null = null;
-
-      product.options.forEach((opt, idx) => {
-        const valueId = v.options[idx];
-        const valueTitle = opt.values.find((val) => val.id === valueId)?.title;
-
-        if (!valueTitle) return;
-
-        const optNameLower = opt.name.toLowerCase();
-        if (optNameLower.includes('color')) color = valueTitle;
-        if (optNameLower.includes('size')) size = valueTitle;
-      });
-
-      return {
-        id: v.id,
-        sku: v.sku,
-        price: v.price,
-        color,
-        size,
-      };
-    });
-}
-
-export function mapVariantWithOptions(product: any) {
+export function extractEnabledVariants(product: any) {
   const valueIdToOption = new Map<number, any>();
 
   for (const opt of product?.options ?? []) {
@@ -105,6 +77,8 @@ export function mapVariantWithOptions(product: any) {
         .map((valueId: number) => valueIdToOption.get(valueId))
         .filter((x: any) => Boolean(x));
 
+      variant.price = formatVariantPrice(variant.price);
+
       return {
         ...variant,
         options: mappedOptions,
@@ -121,3 +95,11 @@ export function mapVariantWithOptions(product: any) {
 
   return { variants, printAreas };
 }
+
+export const formatVariantPrice = (price: number) => {
+  if (price.toString().includes('.')) {
+    return price * 100;
+  }
+
+  return price / 100;
+};

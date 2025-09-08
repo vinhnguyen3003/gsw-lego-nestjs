@@ -6,7 +6,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { UploadImageDTO } from '@modules/printify/printify.dto';
 import { PrintifyService } from '@modules/printify/printify.service';
 
-import { ENTITY_STATUS, INJECTION_TOKEN } from '@shared/constants';
+import { INJECTION_TOKEN } from '@shared/constants';
 import { RequestUser } from '@shared/decorators/request-user';
 import { AuthGuard } from '@shared/guards/auth.guard';
 import { UserAuthProfile } from '@shared/types';
@@ -26,47 +26,6 @@ export class ProductController {
     @Inject(INJECTION_TOKEN.REDIS_SERVICE)
     protected redisService: RedisService,
   ) {}
-
-  @ApiOperation({ summary: 'create product in printify' })
-  @Post()
-  public async createProduct(
-    @RequestUser() user: UserAuthProfile,
-    @Body() dto: CreateProductDTO,
-  ): Promise<HttpResponse> {
-    const createProductRes = await this.productService.createProduct(dto, user);
-
-    if (!createProductRes.success) {
-      return createProductRes;
-    }
-
-    const { productId, printifyProductId } = createProductRes.data;
-
-    const publishProductRes =
-      await this.productService.publishProduct(printifyProductId);
-
-    if (!publishProductRes.success) {
-      return publishProductRes;
-    }
-
-    await this.productService.updateById(productId, {
-      status: ENTITY_STATUS.ACTIVE,
-    });
-
-    return {
-      success: true,
-    };
-  }
-
-  @ApiOperation({ summary: 'get product in printify' })
-  @Get()
-  public async getProduct(): Promise<HttpResponse> {
-    const paginateResult = await this.printifyService.getBaseProduct();
-
-    return {
-      success: true,
-      data: paginateResult,
-    };
-  }
 
   @ApiOperation({ summary: 'Get list of variants' })
   @Get('variants')

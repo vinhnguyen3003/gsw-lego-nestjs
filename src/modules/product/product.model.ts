@@ -2,6 +2,7 @@ import { HydratedDocument, SchemaTypes } from 'mongoose';
 
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
+import { PRODUCT_STATUS } from '@shared/constants';
 import { HasTimestamp } from '@shared/types';
 
 export type ProductDocument = HydratedDocument<Product> & HasTimestamp;
@@ -21,9 +22,11 @@ export class Product {
   externalProductId: string;
 
   @Prop({
+    type: String,
+    default: PRODUCT_STATUS.DRAFT,
     index: true,
   })
-  status: string;
+  status: PRODUCT_STATUS;
 
   @Prop({
     type: SchemaTypes.Mixed,

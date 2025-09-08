@@ -155,6 +155,13 @@ export enum ENV_KEY {
   PRINTIFY_ACCESS_TOKEN = 'PRINTIFY_ACCESS_TOKEN',
 }
 
+export enum PRODUCT_STATUS {
+  DRAFT = 'draft',
+  ACTIVE = 'active',
+  PUBLISHED = 'published',
+  FAILED = 'failed',
+}
+
 export const ITEM_CATEGORIES: Record<string, ItemCategory> = {
   HATS_AND_HAIR: {
     name: 'hats_and_hair',
