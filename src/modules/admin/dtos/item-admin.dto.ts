@@ -9,7 +9,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { TrimAndLowercase } from '@shared/decorators/sanitize-input';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
@@ -113,4 +113,44 @@ export class CreateItemDTO {
   i18n: I18nDTO;
 }
 
-export class UpdateItemDTO extends PartialType(CreateItemDTO) {}
+export class UpdateItemDTO {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @Length(3, 100)
+  name: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Length(24, 24)
+  categoryId: string;
+
+  @ApiPropertyOptional({
+    description: 'The tags of the item',
+    type: [String],
+  })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  @TrimAndLowercase({ each: true })
+  tagIds: string[];
+
+  @ApiPropertyOptional({
+    example: { thumbnail: 'thumbnail.png', display: 'display.png' },
+    type: () => ImageDTO,
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ImageDTO)
+  image: ImageDTO;
+
+  @ApiPropertyOptional({
+    description: 'Internationalization fields',
+    type: () => I18nDTO,
+    example: { en: 'Tousled Hair', vi: 'Tóc rối' },
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => I18nDTO)
+  i18n: I18nDTO;
+}
