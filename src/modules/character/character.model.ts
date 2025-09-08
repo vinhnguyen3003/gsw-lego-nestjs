@@ -9,7 +9,7 @@ export type CharacterDocument = HydratedDocument<Character> & HasTimestamp;
 
 @Schema({ collection: 'characters', timestamps: true })
 export class Character {
-  @Prop({ type: String, trim: true })
+  @Prop({ type: String, trim: true, unique: true })
   name: string;
 
   @Prop({

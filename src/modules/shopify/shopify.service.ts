@@ -115,7 +115,6 @@ export class ShopifyService extends PartnerService {
                   image { url }
                   variant {
                     id
-                    position
                     selectedOptions { name value }
                   }
                 } 
@@ -154,7 +153,6 @@ export class ShopifyService extends PartnerService {
       },
     };
 
-    // TODO - update DTO orderInput here
     const variables = {
       order,
       //NOTE - if do not want to send confirmation mail, remove options here
@@ -187,7 +185,6 @@ export class ShopifyService extends PartnerService {
               image { url }
               variant {
                 id
-                position
                 selectedOptions { name value }
               }
             }
