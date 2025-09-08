@@ -38,6 +38,8 @@ export const ERR_CODE = {
   TAG_ALREADY_EXISTED: 'TAG_ALREADY_EXISTED'.toLowerCase(),
   ORDER_NOT_FOUND: 'ORDER_NOT_FOUND'.toLowerCase(),
   PASSWORD_SAME_AS_OLD: 'PASSWORD_SAME_AS_OLD'.toLowerCase(),
+  CHARACTER_NAME_ALREADY_EXISTED:
+    'CHARACTER_NAME_ALREADY_EXISTED'.toLowerCase(),
 };
 
 export const MAX_CHARACTERS_CAN_CREATE = 6;
@@ -605,6 +607,13 @@ export const SOCIAL_CONFIG = {
     extraParams: { access_type: 'offline' },
   },
 };
+
+export enum ORDER_STATUS {
+  SUBMITTED = 'submitted',
+  SHOPIFY_PROCESSING = 'shopify_processing',
+  ORDER_CREATED = 'order_created',
+  FAILED = 'failed',
+}
 
 export enum SHOPIFY_FULFILLMENT_STATUS {
   FULFILLED = 'fulfilled',
