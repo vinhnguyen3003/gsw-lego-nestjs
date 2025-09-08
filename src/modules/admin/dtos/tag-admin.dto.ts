@@ -1,10 +1,18 @@
-import { Type } from 'class-transformer';
-import { IsArray, IsString, ValidateNested } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { IsAlphanumeric, IsArray, IsOptional, IsString, ValidateNested } from 'class-validator';
 
 import { PartialType } from '@nestjs/mapped-types';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { I18nDTO } from './item-admin.dto';
+import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
+import { TrimAndLowercase } from '@shared/decorators/sanitize-input';
+
+export class PaginateTagsDTO extends PaginatedDateTimeDTO {
+  protected parseFilters(): void {
+    super.parseFilters();
+  }
+}
 
 export class CreateTagDTO {
   @ApiProperty({
