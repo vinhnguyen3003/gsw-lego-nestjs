@@ -1589,6 +1589,13 @@ export const SOCIAL_CONFIG = {
   },
 };
 
+export enum ORDER_STATUS {
+  SUBMITTED = 'submitted',
+  SHOPIFY_PROCESSING = 'shopify_processing',
+  ORDER_CREATED = 'order_created',
+  FAILED = 'failed',
+}
+
 export enum SHOPIFY_FULFILLMENT_STATUS {
   UNSHIPPED = 'unshipped',
   SHIPPED = 'shipped',

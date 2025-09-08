@@ -3,6 +3,7 @@ import { HydratedDocument, SchemaTypes } from 'mongoose';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
 import {
+  ORDER_STATUS,
   SHOPIFY_DELIVERY_STATUS,
   SHOPIFY_FINANCIAL_STATUS,
   SHOPIFY_FULFILLMENT_STATUS,
@@ -13,11 +14,18 @@ export type OrderDocument = HydratedDocument<Order> & HasTimestamp;
 
 @Schema({ collection: 'orders', timestamps: true })
 export class Order {
-  @Prop({ type: String, required: true, unique: true, index: true })
+  @Prop({ type: String, required: false, unique: true, index: true })
   externalId: string;
 
   @Prop({ type: String, index: true })
   name: string;
+
+  @Prop({
+    type: String,
+    enum: ORDER_STATUS,
+    default: ORDER_STATUS.SUBMITTED,
+  })
+  status: ORDER_STATUS;
 
   @Prop({
     type: String,
