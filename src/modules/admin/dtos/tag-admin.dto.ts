@@ -1,8 +1,9 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { IsArray, IsOptional, IsString, ValidateNested } from 'class-validator';
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
+import { TrimAndLowercase } from '@shared/decorators/sanitize-input';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
 
 import { I18nDTO } from './item-admin.dto';
@@ -10,7 +11,22 @@ import { I18nDTO } from './item-admin.dto';
 export class PaginateTagsDTO extends PaginatedDateTimeDTO {
   protected parseFilters(): void {
     super.parseFilters();
+
+    if (this.categoryIds?.length > 0) {
+      this.addFilter({
+        categoryIds: { $in: this.categoryIds },
+      });
+    }
   }
+
+  @ApiPropertyOptional({
+    description: 'The category of the item',
+  })
+  @IsOptional()
+  @IsArray()
+  @Transform(({ value }) => value.split(','))
+  @TrimAndLowercase({ each: true })
+  categoryIds: string[];
 }
 
 export class CreateTagDTO {
