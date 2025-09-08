@@ -48,10 +48,12 @@ export class PaginateItemsDTO extends PaginatedDateTimeDTO {
   tagIds: string[];
 
   @ApiPropertyOptional({
-    description: 'the keyword filter',
+    name: 'keyword',
+    description: 'find tag by name, en, vi',
   })
-  @IsOptional()
   @MaxLength(60)
+  @IsString()
+  @IsOptional()
   keyword: string;
 }
 

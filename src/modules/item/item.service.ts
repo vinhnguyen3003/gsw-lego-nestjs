@@ -37,6 +37,18 @@ export class ItemService extends BaseCRUDService implements OnModuleInit {
           $options: 'i',
         },
       },
+      {
+        'metadata.i18n.en': {
+          $regex: `.*${escaped}.*`,
+          $options: 'i',
+        },
+      },
+      {
+        'metadata.i18n.vi': {
+          $regex: `.*${escaped}.*`,
+          $options: 'i',
+        },
+      },
     ];
   }
 

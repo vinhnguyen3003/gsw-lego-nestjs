@@ -1,5 +1,5 @@
 import { Transform, Type } from 'class-transformer';
-import { IsArray, IsOptional, IsString, ValidateNested } from 'class-validator';
+import { IsArray, IsOptional, IsString, MaxLength, ValidateNested } from 'class-validator';
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -18,6 +18,15 @@ export class PaginateTagsDTO extends PaginatedDateTimeDTO {
       });
     }
   }
+
+  @ApiPropertyOptional({
+    name: 'keyword',
+    description: 'find tag by name, en, vi',
+  })
+  @MaxLength(60)
+  @IsString()
+  @IsOptional()
+  keyword: string;
 
   @ApiPropertyOptional({
     description: 'The category of the item',
