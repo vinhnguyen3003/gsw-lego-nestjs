@@ -48,6 +48,12 @@ export class ShippingAddressDTO {
   })
   @IsString()
   city: string;
+
+  @ApiProperty({
+    example: '70000',
+  })
+  @IsString()
+  zip: string;
 }
 
 export class PlaceOrderDTO {

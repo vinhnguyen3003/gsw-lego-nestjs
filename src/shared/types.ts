@@ -112,6 +112,7 @@ export interface ShopifyShippingAddress {
   countryCode: string;
   phone: string;
   city: string;
+  zip: string;
 }
 
 export interface ShopifyOrderPayload {

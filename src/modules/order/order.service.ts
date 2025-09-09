@@ -83,6 +83,7 @@ export class OrderService extends BaseCRUDService {
         countryCode: dto.shippingAddress.countryCode,
         phone: dto.shippingAddress.phone,
         city: dto.shippingAddress.city,
+        zip: dto.shippingAddress.zip,
       },
       status: ORDER_STATUS.SUBMITTED,
       metadata: {
@@ -188,6 +189,7 @@ export class OrderService extends BaseCRUDService {
             countryCode: order.shippingAddress.countryCode,
             phone: order.shippingAddress.phone,
             city: order.shippingAddress.city,
+            zip: order.shippingAddress.zip,
           },
         });
 
