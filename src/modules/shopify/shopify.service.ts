@@ -115,7 +115,6 @@ export class ShopifyService extends PartnerService {
                   image { url }
                   variant {
                     id
-                    position
                     selectedOptions { name value }
                   }
                 } 
@@ -186,7 +185,6 @@ export class ShopifyService extends PartnerService {
               image { url }
               variant {
                 id
-                position
                 selectedOptions { name value }
               }
             }

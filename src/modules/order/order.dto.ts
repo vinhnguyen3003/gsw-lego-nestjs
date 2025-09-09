@@ -4,25 +4,16 @@ import { IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 import {
+  ORDER_STATUS,
   SHOPIFY_DELIVERY_STATUS,
   SHOPIFY_FINANCIAL_STATUS,
   SHOPIFY_FULFILLMENT_STATUS,
 } from '@shared/constants';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
-import {
-  extractShopifyOrderId,
-  isValidShopifyOrderGid,
-} from '@shared/utils/shopify';
 
 export class PaginateListOfOrdersDTO extends PaginatedDateTimeDTO {
   protected parseFilters(): void {
     super.parseFilters();
-
-    if (this.orderId && isValidShopifyOrderGid(this.orderId)) {
-      this.addFilter({
-        id: extractShopifyOrderId(this.orderId),
-      });
-    }
 
     if (this.fulfillmentStatus && Array.isArray(this.fulfillmentStatus)) {
       this.addFilter({
@@ -53,6 +44,16 @@ export class PaginateListOfOrdersDTO extends PaginatedDateTimeDTO {
         deliveryStatus: this.deliveryStatus,
       });
     }
+
+    if (this.orderStatus && Array.isArray(this.orderStatus)) {
+      this.addFilter({
+        status: { $in: this.orderStatus },
+      });
+    } else if (this.orderStatus) {
+      this.addFilter({
+        status: this.orderStatus,
+      });
+    }
   }
 
   @ApiPropertyOptional({
@@ -61,6 +62,14 @@ export class PaginateListOfOrdersDTO extends PaginatedDateTimeDTO {
   @IsOptional()
   @IsString()
   orderId: string;
+
+  @ApiPropertyOptional({
+    description: 'The status of order',
+  })
+  @IsOptional()
+  @IsEnum(ORDER_STATUS, { each: true })
+  @Transform(({ value }) => value.split(','))
+  orderStatus: ORDER_STATUS[];
 
   @ApiPropertyOptional({
     description: 'The fulfillment status of order from Shopify',

@@ -32,6 +32,8 @@ export class OrderController {
       email: user.email,
     });
 
+    this.orderService.finalizePendingOrders(user).catch(() => null);
+
     this.orderService
       .fetchAndReconcileOrdersFromShopify(user.email)
       .catch(() => null);

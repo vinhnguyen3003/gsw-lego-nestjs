@@ -1,4 +1,4 @@
-import { HydratedDocument } from 'mongoose';
+import { HydratedDocument, SchemaTypes } from 'mongoose';
 
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
@@ -23,7 +23,7 @@ export class User {
 
   @Prop({
     type: String,
-    unique: true,
+    nullable: true,
   })
   username: string;
 
@@ -60,10 +60,30 @@ export class User {
 
   @Prop({
     type: String,
+  })
+  city: string;
+
+  @Prop({
+    type: String,
+  })
+  phone: string;
+
+  @Prop({
+    type: String,
+  })
+  location: string;
+
+  @Prop({
+    type: String,
     index: true,
     default: ENTITY_STATUS.ACTIVE,
   })
   status: ENTITY_STATUS;
+
+  @Prop({
+    type: SchemaTypes.Mixed,
+  })
+  metadata: Record<string, any>;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
