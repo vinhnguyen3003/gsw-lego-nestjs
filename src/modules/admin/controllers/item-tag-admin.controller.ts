@@ -34,7 +34,7 @@ import {
 @ApiBearerAuth()
 @UseGuards(AdminAuthGuard)
 @Controller('admin/tags')
-export class TagAdminController {
+export class ItemTagAdminController {
   constructor(
     protected itemTagService: ItemTagService,
 

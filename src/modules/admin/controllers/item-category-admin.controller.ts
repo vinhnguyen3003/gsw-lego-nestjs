@@ -16,7 +16,7 @@ export class ItemCategoryAdminController {
   constructor(protected itemCategoryService: ItemCategoryService) {}
 
   @Get()
-  @ApiOperation({ summary: 'get paginated item categories' })
+  @ApiOperation({ summary: 'Get paginated item categories' })
   public async paginateItemCategories(
     @Query() dto: PaginatedDateTimeDTO,
   ): Promise<HttpResponse> {

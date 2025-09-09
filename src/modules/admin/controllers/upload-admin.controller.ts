@@ -27,7 +27,7 @@ import { AdminAuthGuard } from '../../../shared/guards/admin-auth.guard';
 @ApiBearerAuth()
 @UseGuards(AdminAuthGuard)
 @Controller('admin/uploads')
-export class AdminUploadController {
+export class UploadAdminController {
   constructor(
     @Inject(OSS_GATEWAY)
     protected ossGateway: CloudStorageClient,

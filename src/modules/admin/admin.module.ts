@@ -10,13 +10,13 @@ import { ShopifyModule } from '@modules/shopify/shopify.module';
 import { SystemUserModule } from '@modules/system-user/system-user.module';
 import { UserModule } from '@modules/user/user.module';
 
-import { ItemCategoryAdminController } from './controllers/admin-category.controller';
-import { AdminUploadController } from './controllers/admin-upload.controller';
 import { AuthAdminController } from './controllers/auth-admin.controller';
 import { CharacterAdminController } from './controllers/character-admin.controller';
 import { ItemAdminController } from './controllers/item-admin.controller';
+import { ItemCategoryAdminController } from './controllers/item-category-admin.controller';
+import { ItemTagAdminController } from './controllers/item-tag-admin.controller';
 import { OrderAdminController } from './controllers/order-admin.controller';
-import { TagAdminController } from './controllers/tag-admin.controller';
+import { UploadAdminController } from './controllers/upload-admin.controller';
 import { UserAdminController } from './controllers/user-admin.controller';
 import { AuthAdminService } from './services/auth-admin.service';
 import { UserAdminService } from './services/user-admin.service';
@@ -39,8 +39,8 @@ import { UserAdminService } from './services/user-admin.service';
     CharacterAdminController,
     ItemAdminController,
     OrderAdminController,
-    TagAdminController,
-    AdminUploadController,
+    ItemTagAdminController,
+    UploadAdminController,
     ItemCategoryAdminController,
   ],
   providers: [UserAdminService, AuthAdminService],
