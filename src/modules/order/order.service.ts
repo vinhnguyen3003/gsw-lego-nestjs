@@ -114,6 +114,7 @@ export class OrderService extends BaseCRUDService {
             countryCode: order.shippingAddress.countryCode,
             phone: order.shippingAddress.phone,
             city: order.shippingAddress.city,
+            zip: order.shippingAddress.zip,
           },
         });
 

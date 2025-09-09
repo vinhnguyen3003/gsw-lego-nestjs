@@ -104,7 +104,7 @@ export class ShopifyService extends PartnerService {
             displayFulfillmentStatus
             totalPriceSet { shopMoney { amount currencyCode } }
             email
-            shippingAddress { firstName lastName address1 city countryCode phone }
+            shippingAddress { firstName lastName address1 city countryCode phone zip }
             fulfillments(first: 5) { displayStatus }
             lineItems(first: 5) {
               edges {
@@ -150,6 +150,7 @@ export class ShopifyService extends PartnerService {
         countryCode: payload.shippingAddress.countryCode,
         phone: payload.shippingAddress.phone,
         city: payload.shippingAddress.city,
+        zip: payload.shippingAddress.zip,
       },
     };
 
@@ -176,7 +177,7 @@ export class ShopifyService extends PartnerService {
           displayFinancialStatus
           displayFulfillmentStatus
           totalPriceSet { shopMoney { amount currencyCode } }
-          shippingAddress { firstName lastName address1 city countryCode phone }
+          shippingAddress { firstName lastName address1 city countryCode phone zip }
           lineItems(first: 1) {
             nodes {
               id

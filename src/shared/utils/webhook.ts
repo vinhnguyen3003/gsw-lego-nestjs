@@ -95,6 +95,7 @@ export const buildOrderData = (payload: any, webhookTime: Date): any => {
           address1: payload.shipping_address.address1 || '',
           phone: payload.shipping_address.phone || '',
           city: payload.shipping_address.city || '',
+          zip: payload.shipping_address.zip || '',
         }
       : null,
     totalPrice: extractTotalPrice(payload),
