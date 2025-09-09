@@ -95,7 +95,7 @@ export class AuthController {
       subject: 'Please verify your email',
       content: {
         account: dto.email,
-        message: this.verifyUrl + token,
+        verifyUrl: this.verifyUrl + token,
       },
       emailTemplate: EMAIL_TEMPLATE.EXAMPLE_VERIFY,
     };
