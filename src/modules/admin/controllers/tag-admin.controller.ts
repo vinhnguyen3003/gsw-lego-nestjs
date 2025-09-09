@@ -55,7 +55,7 @@ export class TagAdminController {
     };
   }
 
-  @Get(':tagId/details')
+  @Get(':tagId')
   @ApiOperation({ summary: 'Get tag by ID' })
   public async getItem(@Param('tagId') tagId: string): Promise<HttpResponse> {
     const getItemResult = await this.itemTagService.getById(tagId);
@@ -85,15 +85,10 @@ export class TagAdminController {
       ? [...new Set(dto.categoryIds.filter(Boolean))]
       : [];
 
-    const i18n = {
-      en: dto.i18n.en,
-      vi: dto.i18n.vi,
-    };
-
     const newTag = await this.itemTagService.create({
       name: dto.name,
       categoryIds,
-      metadata: { i18n },
+      metadata: { i18n: dto.i18n },
     });
 
     await this.cacheService.deleteByPattern(cacheAllTagPattern);
