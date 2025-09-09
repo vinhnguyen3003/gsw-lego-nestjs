@@ -11,6 +11,7 @@ import {
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import {
+  ORDER_STATUS,
   SHOPIFY_DELIVERY_STATUS,
   SHOPIFY_FINANCIAL_STATUS,
   SHOPIFY_FULFILLMENT_STATUS,
@@ -106,6 +107,16 @@ export class PaginateListOfOrdersDTO extends PaginatedDateTimeDTO {
         deliveryStatus: this.deliveryStatus,
       });
     }
+
+    if (this.orderStatus && Array.isArray(this.orderStatus)) {
+      this.addFilter({
+        status: { $in: this.orderStatus },
+      });
+    } else if (this.orderStatus) {
+      this.addFilter({
+        status: this.orderStatus,
+      });
+    }
   }
 
   @ApiPropertyOptional({
@@ -114,6 +125,14 @@ export class PaginateListOfOrdersDTO extends PaginatedDateTimeDTO {
   @IsOptional()
   @IsString()
   orderId: string;
+
+  @ApiPropertyOptional({
+    description: 'The status of order',
+  })
+  @IsOptional()
+  @IsEnum(ORDER_STATUS, { each: true })
+  @Transform(({ value }) => value.split(','))
+  orderStatus: ORDER_STATUS[];
 
   @ApiPropertyOptional({
     description: 'The fulfillment status of order from Shopify',
