@@ -1,5 +1,7 @@
 import { Request } from 'express';
 
+import { ENTITY_STATUS } from './constants';
+
 export interface UserAuthProfile {
   id: string;
   email: string;
@@ -7,6 +9,8 @@ export interface UserAuthProfile {
   firstName: string;
   lastName: string;
   birthdate: Date;
+  country: string;
+  status: ENTITY_STATUS;
 }
 
 export interface HasTimestamp {
