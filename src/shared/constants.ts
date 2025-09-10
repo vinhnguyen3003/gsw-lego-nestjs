@@ -58,8 +58,8 @@ export enum HEADER_KEY {
   ACCESS_KEY_SECRET = 'X-Access-Key-Secret',
 
   SHOPIFY_ACCESS_TOKEN = 'X-Shopify-Access-Token',
-  SHOPIFY_HMAC_SHA256 = 'X-Shopify-Hmac-Sha256',
-  SHOPIFY_TOPIC = 'X-Shopify-Topic',
+  SHOPIFY_HMAC_SHA256 = 'x-shopify-hmac-sha256',
+  SHOPIFY_TOPIC = 'x-shopify-topic',
 }
 
 export const APP_ACTION = {

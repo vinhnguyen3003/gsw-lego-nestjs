@@ -25,8 +25,8 @@ export class WebhookController {
       ENV_KEY.SHOPIFY_API_SECRET_KEY,
     );
 
-    const hmac = req.headers[HEADER_KEY.SHOPIFY_HMAC_SHA256.toLowerCase()];
-    const topic = req.headers[HEADER_KEY.SHOPIFY_TOPIC.toLowerCase()];
+    const hmac = req.headers[HEADER_KEY.SHOPIFY_HMAC_SHA256];
+    const topic = req.headers[HEADER_KEY.SHOPIFY_TOPIC];
     const rawBody: Buffer = req.body;
 
     if (!verifyShopifyWebhook(rawBody, hmac, shopifyApiSecretKey)) {
