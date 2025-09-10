@@ -1,3 +1,4 @@
+import * as _ from 'lodash';
 import { HttpResponse } from 'mvc-common-toolkit';
 
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';
@@ -6,10 +7,12 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { PaginateListOfOrdersDTO } from '@modules/order/order.dto';
 import { OrderService } from '@modules/order/order.service';
 import { ShopifyService } from '@modules/shopify/shopify.service';
+import { UserService } from '@modules/user/user.service';
 
-import { ERR_CODE } from '@shared/constants';
+import { ERR_CODE, ORDER_STATUS } from '@shared/constants';
 import { AdminAuthGuard } from '@shared/guards/admin-auth.guard';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
+import { UserAuthProfile } from '@shared/types';
 import { generateNotFoundResult } from '@shared/utils/operation-result';
 
 import { OrderIdDTO } from '../dtos/order-admin.dto';
@@ -22,6 +25,7 @@ export class OrderAdminController {
   constructor(
     protected shopifyService: ShopifyService,
     protected orderService: OrderService,
+    protected userService: UserService,
   ) {}
 
   @Get()
@@ -29,7 +33,30 @@ export class OrderAdminController {
   public async getListOfOrders(
     @Query() dto: PaginateListOfOrdersDTO,
   ): Promise<HttpResponse> {
-    this.orderService.fetchAndReconcileOrdersFromShopify().catch(() => null);
+    const pendingOrders = await this.orderService.getAll({
+      status: { $in: [ORDER_STATUS.SHOPIFY_PROCESSING, ORDER_STATUS.FAILED] },
+    });
+
+    if (pendingOrders) {
+      const userEmails = Array.from(
+        new Set(pendingOrders.map((order) => order.email)),
+      );
+
+      const arrayOfUsers = await this.userService.getAll({
+        email: { $in: userEmails },
+      });
+
+      const usersByEmail = _.keyBy(arrayOfUsers, 'email');
+
+      userEmails.forEach((email: string) => {
+        const user = usersByEmail[email] as UserAuthProfile;
+        if (!user) return;
+
+        this.orderService.handleFinalizePendingOrders(user);
+      });
+    }
+
+    this.orderService.handleFetchAndReconcileOrdersFromShopify();
 
     if (dto.keyword) {
       const userKeywordFilters = this.orderService.getOrderFilterByKeyword(

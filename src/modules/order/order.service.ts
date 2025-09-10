@@ -490,4 +490,34 @@ export class OrderService extends BaseCRUDService {
 
     return aggregateData;
   }
+
+  public handleFinalizePendingOrders(user: UserAuthProfile) {
+    this.finalizePendingOrders(user).catch((error: any) => {
+      this.logger.error(error.message, error.stack);
+
+      this.auditService.emitLog(
+        new ErrorLog({
+          logId: stringUtils.generateRandomId(),
+          message: error.message,
+          payload: user,
+          action: APP_ACTION.FINALIZE_ORDER_PENDING,
+        }),
+      );
+    });
+  }
+
+  public handleFetchAndReconcileOrdersFromShopify(email?: string) {
+    this.fetchAndReconcileOrdersFromShopify(email).catch((error: any) => {
+      this.logger.error(error.message, error.stack);
+
+      this.auditService.emitLog(
+        new ErrorLog({
+          logId: stringUtils.generateRandomId(),
+          message: error.message,
+          payload: email || null,
+          action: APP_ACTION.FETCH_AND_RECONCILE_ORDER,
+        }),
+      );
+    });
+  }
 }
