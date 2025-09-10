@@ -32,11 +32,8 @@ export class OrderController {
       email: user.email,
     });
 
-    this.orderService.finalizePendingOrders(user).catch(() => null);
-
-    this.orderService
-      .fetchAndReconcileOrdersFromShopify(user.email)
-      .catch(() => null);
+    this.orderService.handleFinalizePendingOrders(user);
+    this.orderService.handleFetchAndReconcileOrdersFromShopify(user.email);
 
     const paginatedResult = await this.orderService.paginate(dto);
 
