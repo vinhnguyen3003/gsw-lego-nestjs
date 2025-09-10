@@ -127,6 +127,8 @@ export class OrderService extends BaseCRUDService {
         },
       });
 
+      this.cacheService.del(reconcileOrdersFromShopifyCacheKey(user.email));
+
       return { success: true, data: order };
     } catch (error) {
       await this.updateById(order.id, {
@@ -233,6 +235,8 @@ export class OrderService extends BaseCRUDService {
             metadata: {},
           });
 
+          this.cacheService.del(reconcileOrdersFromShopifyCacheKey(user.email));
+
           const sendInvoiceResult = await this.shopifyService.sendInvoice({
             orderId: shopifyOrderId,
             userEmail: user.email,
@@ -304,16 +308,18 @@ export class OrderService extends BaseCRUDService {
       }
 
       const orderData = buildOrderData(payload, webhookTime);
+      let result: any;
 
       if (existing) {
         const updateData = Object.assign({}, existing.toObject(), orderData);
-        const updated = await this.updateById(existing.id, updateData);
-
-        return { success: true, data: updated };
+        result = await this.updateById(existing.id, updateData);
       } else {
-        const created = await this.create(orderData);
-        return { success: true, data: created };
+        result = await this.create(orderData);
       }
+
+      this.cacheService.del(reconcileOrdersFromShopifyCacheKey(result.email));
+
+      return { success: true, data: result };
     } catch (error) {
       this.logger.error(error.message, error.stack);
 
@@ -339,6 +345,7 @@ export class OrderService extends BaseCRUDService {
       }
 
       await this.deleteById(existing.id);
+      this.cacheService.del(reconcileOrdersFromShopifyCacheKey(existing.email));
 
       return { success: true };
     } catch (error) {
