@@ -6,11 +6,14 @@ import { InjectModel } from '@nestjs/mongoose';
 
 import { PrintifyService } from '@modules/printify/printify.service';
 
-import { PRODUCT_STATUS } from '@shared/constants';
+import { ENTITY_STATUS, PRODUCT_STATUS } from '@shared/constants';
 import { productTitleKey } from '@shared/key';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
 import { UserAuthProfile } from '@shared/types';
-import { generateBadRequestResult } from '@shared/utils/operation-result';
+import {
+  generateBadRequestResult,
+  generateInternalServerResult,
+} from '@shared/utils/operation-result';
 import {
   extractEnabledVariants,
   formatVariantPrice,
@@ -107,19 +110,23 @@ export class ProductService extends BaseCRUDService {
     };
   }
 
-  public async publishProduct(productId: string) {
+  public async publishProduct(productId: string, printifyProductId: string) {
     const publishProductRes =
-      await this.printifyService.publishProduct(productId);
+      await this.printifyService.publishProductIntoOrder(printifyProductId);
 
-    if (publishProductRes.success) {
-      await this.updateOne(
-        { externalProductId: productId },
-        {
-          status: PRODUCT_STATUS.PUBLISHED,
-        },
+    if (!publishProductRes.success) {
+      return generateInternalServerResult(
+        'Failed to publish product',
+        publishProductRes.message,
       );
     }
 
-    return publishProductRes;
+    await this.updateById(productId, {
+      status: ENTITY_STATUS.ACTIVE,
+    });
+
+    return {
+      success: true,
+    };
   }
 }

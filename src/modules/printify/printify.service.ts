@@ -101,7 +101,7 @@ export class PrintifyService extends PartnerService {
     );
   }
 
-  public publishProduct(productId: string) {
+  public publishProductIntoOrder(productId: string) {
     return this.sendToPartner(
       'post',
       `/shops/${this.printifyShopId}/products/${productId}/publish.json`,
