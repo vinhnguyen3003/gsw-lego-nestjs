@@ -12,12 +12,6 @@ import { ENV_KEY, HEADER_KEY, INJECTION_TOKEN } from '@shared/constants';
 import { PartnerService } from '@shared/services/partner.service';
 import { httpAgent, httpsAgent } from '@shared/utils/http-agent';
 import { generateInternalServerResult } from '@shared/utils/operation-result';
-import {
-  DEFAULT_PRINTIFY_BLUEPRINT,
-  DEFAULT_PRINTIFY_PROVIDER,
-  DEFAULT_PRODUCT_BASE_ID,
-  DEFAULT_SHOP,
-} from '@shared/utils/printify';
 import { normalizeDTO } from '@shared/utils/string-case';
 
 @Injectable()
@@ -38,6 +32,22 @@ export class PrintifyService extends PartnerService {
 
   protected get partnerServerUrl(): string {
     return this.configService.getOrThrow<string>(ENV_KEY.PRINTIFY_URL);
+  }
+
+  protected get printifyBlueprintId(): string {
+    return this.configService.getOrThrow<string>(ENV_KEY.PRINTIFY_BLUEPRINT_ID);
+  }
+
+  protected get printifyProviderId(): string {
+    return this.configService.getOrThrow<string>(ENV_KEY.PRINTIFY_PROVIDER_ID);
+  }
+
+  protected get printifyProductId(): string {
+    return this.configService.getOrThrow<string>(ENV_KEY.PRINTIFY_PRODUCT_ID);
+  }
+
+  protected get printifyShopId(): string {
+    return this.configService.getOrThrow<string>(ENV_KEY.PRINTIFY_SHOP_ID);
   }
 
   protected partnerRequestOption() {
@@ -69,7 +79,7 @@ export class PrintifyService extends PartnerService {
   public async getBaseProduct() {
     const response = await this.sendToPartner(
       'get',
-      `/shops/${DEFAULT_SHOP.id}/products/${DEFAULT_PRODUCT_BASE_ID}.json`,
+      `/shops/${this.printifyShopId}/products/${this.printifyProductId}.json`,
     );
 
     return response.data;
@@ -79,22 +89,22 @@ export class PrintifyService extends PartnerService {
     const payload = normalizeDTO(dto);
 
     const body = {
-      blueprint_id: DEFAULT_PRINTIFY_BLUEPRINT.id,
-      print_provider_id: DEFAULT_PRINTIFY_PROVIDER.id,
+      blueprint_id: this.printifyBlueprintId,
+      print_provider_id: this.printifyProviderId,
       ...payload,
     };
 
     return this.sendToPartner(
       'post',
-      `/shops/${DEFAULT_SHOP.id}/products.json`,
+      `/shops/${this.printifyShopId}/products.json`,
       { ...body },
     );
   }
 
-  public publishProducintIntoOrder(productId: string) {
+  public publishProductIntoOrder(productId: string) {
     return this.sendToPartner(
       'post',
-      `/shops/${DEFAULT_SHOP.id}/products/${productId}/publish.json`,
+      `/shops/${this.printifyShopId}/products/${productId}/publish.json`,
       {
         title: true,
         description: true,
@@ -107,17 +117,10 @@ export class PrintifyService extends PartnerService {
     );
   }
 
-  public uploadImage(dto: UploadImageDTO) {
-    return this.sendToPartner('post', '/uploads/images.json', {
-      file_name: dto.fileName,
-      contents: dto.contents,
-    });
-  }
-
   public async getProductById(productId: string) {
     const res = await this.sendToPartner(
       'get',
-      `/shops/${DEFAULT_SHOP.id}/products/${productId}.json`,
+      `/shops/${this.printifyShopId}/products/${productId}.json`,
     );
 
     if (!res.success) {
@@ -128,5 +131,12 @@ export class PrintifyService extends PartnerService {
       success: true,
       data: res.data,
     };
+  }
+
+  public uploadImage(dto: UploadImageDTO) {
+    return this.sendToPartner('post', '/uploads/images.json', {
+      file_name: dto.fileName,
+      contents: dto.contents,
+    });
   }
 }

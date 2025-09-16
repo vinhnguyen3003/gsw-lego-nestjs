@@ -6,8 +6,8 @@ import { InjectModel } from '@nestjs/mongoose';
 
 import { PrintifyService } from '@modules/printify/printify.service';
 
-import { ENTITY_STATUS } from '@shared/constants';
-import { productTitleCacheKey } from '@shared/key';
+import { ENTITY_STATUS, PRODUCT_STATUS } from '@shared/constants';
+import { productTitleKey } from '@shared/key';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
 import { UserAuthProfile } from '@shared/types';
 import {
@@ -15,8 +15,8 @@ import {
   generateInternalServerResult,
 } from '@shared/utils/operation-result';
 import {
+  extractEnabledVariants,
   formatVariantPrice,
-  mapVariantWithOptions,
 } from '@shared/utils/printify';
 
 import { CreateProductDTO } from './product.dto';
@@ -36,7 +36,7 @@ export class ProductService extends BaseCRUDService {
   public async getVariantFromProduct() {
     const products = await this.printifyService.getBaseProduct();
 
-    return mapVariantWithOptions(products);
+    return extractEnabledVariants(products);
   }
 
   public async createProduct(
@@ -48,7 +48,7 @@ export class ProductService extends BaseCRUDService {
     const variantDetail = variant.variants.find((v) => v.id === dto.variantId);
 
     const productData = {
-      title: productTitleCacheKey(user.email),
+      title: productTitleKey(user.email),
       variants: [
         {
           id: dto.variantId,
@@ -86,6 +86,10 @@ export class ProductService extends BaseCRUDService {
       await this.printifyService.createProduct(productData);
 
     if (!createPrintifyProductRes.success) {
+      await this.updateById(createInternalProduct.id, {
+        status: PRODUCT_STATUS.FAILED,
+      });
+
       return generateBadRequestResult(
         createPrintifyProductRes.message,
         createPrintifyProductRes.code,
@@ -94,6 +98,7 @@ export class ProductService extends BaseCRUDService {
 
     await this.updateById(createInternalProduct.id, {
       externalProductId: createPrintifyProductRes.data.id,
+      status: PRODUCT_STATUS.ACTIVE,
     });
 
     return {
@@ -105,12 +110,9 @@ export class ProductService extends BaseCRUDService {
     };
   }
 
-  public async publishProductToShopify(
-    productId: string,
-    printifyProductId: string,
-  ) {
+  public async publishProduct(productId: string, printifyProductId: string) {
     const publishProductRes =
-      await this.printifyService.publishProducintIntoOrder(printifyProductId);
+      await this.printifyService.publishProductIntoOrder(printifyProductId);
 
     if (!publishProductRes.success) {
       return generateInternalServerResult(

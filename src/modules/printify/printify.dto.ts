@@ -17,20 +17,6 @@ import { ApiProperty } from '@nestjs/swagger';
 import { TrimAndLowercase } from '@shared/decorators/sanitize-input';
 import { PaginationDTO } from '@shared/models/pagination.dto';
 
-export class GetListOfVariantsDTO {
-  @ApiProperty()
-  @IsString()
-  @MaxLength(20)
-  @TrimAndLowercase()
-  blueprintId: string;
-
-  @ApiProperty()
-  @IsString()
-  @MaxLength(20)
-  @TrimAndLowercase()
-  providerId: string;
-}
-
 export class PaginationVariantDTO extends PaginationDTO {}
 
 export class GetListOfProdcutsByShopIdDTO extends PaginationDTO {

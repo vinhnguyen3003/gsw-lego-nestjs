@@ -70,78 +70,6 @@ export class OrderService extends BaseCRUDService {
     super(model);
   }
 
-  public async placeOrder(
-    user: UserAuthProfile,
-    dto: PlaceOrderDTO,
-  ): Promise<OperationResult> {
-    const order = await this.create({
-      email: user.email,
-      shippingAddress: {
-        firstName: dto.shippingAddress.firstName,
-        lastName: dto.shippingAddress.lastName,
-        address1: dto.shippingAddress.address,
-        countryCode: dto.shippingAddress.countryCode,
-        phone: dto.shippingAddress.phone,
-        city: dto.shippingAddress.city,
-        zip: dto.shippingAddress.zip,
-      },
-      status: ORDER_STATUS.SUBMITTED,
-      metadata: {
-        requestedQuantity: dto.quantity || 1,
-      },
-    });
-
-    try {
-      const createProductResult = await this.productService.createProduct(
-        dto,
-        user,
-      );
-      if (!createProductResult.success) return createProductResult;
-
-      const { productId, printifyProductId } = createProductResult.data;
-
-      const publishResult = await this.productService.publishProductToShopify(
-        productId,
-        printifyProductId,
-      );
-      if (!publishResult.success) {
-        await this.updateById(order.id, {
-          status: ORDER_STATUS.FAILED,
-          metadata: {
-            ...order.metadata,
-            printifyProductId,
-            error: 'Failed to publish product to Shopify',
-          },
-        });
-
-        return generateInternalServerResult(
-          'Failed to publish product to Shopify',
-        );
-      }
-
-      await this.updateById(order.id, {
-        status: ORDER_STATUS.SHOPIFY_PROCESSING,
-        metadata: {
-          ...order.metadata,
-          printifyProductId,
-        },
-      });
-
-      this.cacheService.del(reconcileOrdersFromShopifyCacheKey(user.email));
-
-      return { success: true, data: order };
-    } catch (error) {
-      await this.updateById(order.id, {
-        status: ORDER_STATUS.FAILED,
-        metadata: { ...order.metadata, error: error.message },
-      });
-
-      this.logger.error(error.message, error.stack);
-
-      return generateInternalServerResult('Unexpected error placing order');
-    }
-  }
-
   public async finalizePendingOrders(
     user: UserAuthProfile,
   ): Promise<OperationResult> {
@@ -149,6 +77,7 @@ export class OrderService extends BaseCRUDService {
       email: user.email,
       status: { $in: [ORDER_STATUS.SHOPIFY_PROCESSING, ORDER_STATUS.FAILED] },
     });
+
     if (!pendingOrders.length) return;
 
     for (const order of pendingOrders) {
@@ -158,9 +87,8 @@ export class OrderService extends BaseCRUDService {
 
         const shopifyProduct =
           await this.printifyService.getProductById(printifyProductId);
-        if (!shopifyProduct.success) {
-          continue;
-        }
+
+        if (!shopifyProduct.success) continue;
 
         const shopifyProductId = shopifyProduct.data?.external?.id;
 
@@ -168,13 +96,8 @@ export class OrderService extends BaseCRUDService {
           await this.shopifyService.getShopifyProductVariantIdByPrintifyProductId(
             shopifyProductId,
           );
-        if (!getShopifyProductVariantIdResult.success) {
-          await this.updateById(order.id, {
-            status: ORDER_STATUS.FAILED,
-            metadata: { ...order.metadata, error: 'Failed to get variantId' },
-          });
-          continue;
-        }
+
+        if (!getShopifyProductVariantIdResult.success) continue;
 
         const { id: shopifyProductVariantId } =
           getShopifyProductVariantIdResult.data;
@@ -203,6 +126,7 @@ export class OrderService extends BaseCRUDService {
               error: 'Failed to create order on Shopify',
             },
           });
+
           continue;
         }
 
@@ -293,15 +217,16 @@ export class OrderService extends BaseCRUDService {
       const externalId = payload.admin_graphql_api_id;
       const webhookTime = new Date(payload.updated_at);
 
-      const existing = await this.getOne({ externalId });
+      const existingOrder = await this.getOne({ externalId });
 
-      if (existing && isWebhookOutdated(existing, webhookTime)) {
+      if (existingOrder && isWebhookOutdated(existingOrder, webhookTime)) {
         return { success: false, message: 'Outdated webhook' };
       }
 
       if (shouldSoftDelete(payload)) {
-        if (existing) {
-          const deleted = await this.deleteById(existing.id);
+        if (existingOrder) {
+          const deleted = await this.deleteById(existingOrder.id);
+
           return { success: true, data: deleted };
         }
         return { success: false, message: 'Order not found for deletion' };
@@ -310,9 +235,13 @@ export class OrderService extends BaseCRUDService {
       const orderData = buildOrderData(payload, webhookTime);
       let result: any;
 
-      if (existing) {
-        const updateData = Object.assign({}, existing.toObject(), orderData);
-        result = await this.updateById(existing.id, updateData);
+      if (existingOrder) {
+        const updateData = Object.assign(
+          {},
+          existingOrder.toObject(),
+          orderData,
+        );
+        result = await this.updateById(existingOrder.id, updateData);
       } else {
         result = await this.create(orderData);
       }
@@ -418,6 +347,78 @@ export class OrderService extends BaseCRUDService {
         `Reconcile failed for ${email || 'all users'}`,
         err.stack,
       );
+    }
+  }
+
+  public async placeOrder(
+    user: UserAuthProfile,
+    dto: PlaceOrderDTO,
+  ): Promise<OperationResult> {
+    const order = await this.create({
+      email: user.email,
+      shippingAddress: {
+        firstName: dto.shippingAddress.firstName,
+        lastName: dto.shippingAddress.lastName,
+        address1: dto.shippingAddress.address,
+        countryCode: dto.shippingAddress.countryCode,
+        phone: dto.shippingAddress.phone,
+        city: dto.shippingAddress.city,
+        zip: dto.shippingAddress.zip,
+      },
+      status: ORDER_STATUS.SUBMITTED,
+      metadata: {
+        requestedQuantity: dto.quantity || 1,
+      },
+    });
+
+    try {
+      const createProductResult = await this.productService.createProduct(
+        dto,
+        user,
+      );
+      if (!createProductResult.success) return createProductResult;
+
+      const { productId, printifyProductId } = createProductResult.data;
+
+      const publishResult = await this.productService.publishProduct(
+        productId,
+        printifyProductId,
+      );
+      if (!publishResult.success) {
+        await this.updateById(order.id, {
+          status: ORDER_STATUS.FAILED,
+          metadata: {
+            ...order.metadata,
+            printifyProductId,
+            error: 'Failed to publish product to Shopify',
+          },
+        });
+
+        return generateInternalServerResult(
+          'Failed to publish product to Shopify',
+        );
+      }
+
+      await this.updateById(order.id, {
+        status: ORDER_STATUS.SHOPIFY_PROCESSING,
+        metadata: {
+          ...order.metadata,
+          printifyProductId,
+        },
+      });
+
+      this.cacheService.del(reconcileOrdersFromShopifyCacheKey(user.email));
+
+      return { success: true, data: order };
+    } catch (error) {
+      await this.updateById(order.id, {
+        status: ORDER_STATUS.FAILED,
+        metadata: { ...order.metadata, error: error.message },
+      });
+
+      this.logger.error(error.message, error.stack);
+
+      return generateInternalServerResult('Unexpected error placing order');
     }
   }
 

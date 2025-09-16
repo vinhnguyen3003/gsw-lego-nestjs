@@ -13,11 +13,11 @@ export const variantCachekey = (limit: number, offset: number) =>
 export const productCachekey = (limit: number, offset: number) =>
   `product-${limit}-${offset}`;
 
-export const productTitleCacheKey = (email: string) =>
-  `Sản phẩm custom của ${email}`;
-
 export const reconcileOrdersFromShopifyCacheKey = (email: string) =>
   `orders:reconcile:${email}`;
 
 export const viewTotalOrdersStatisticsCacheKey = (filterHash: string) =>
   `orders:stats:${filterHash}`;
+
+export const productTitleKey = (email: string) =>
+  `This is a custom product of ${email}`;
