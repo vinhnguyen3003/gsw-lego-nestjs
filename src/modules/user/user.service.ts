@@ -16,12 +16,10 @@ import { CheckValidationDTO } from '@modules/auth/auth.dto';
 import { APP_ACTION, ERR_CODE, INJECTION_TOKEN } from '@shared/constants';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
 import {
-  generateBadRequestResult,
   generateConflictResult,
   generateInternalServerResult,
 } from '@shared/utils/operation-result';
 import { escapeRegex } from '@shared/utils/regex';
-import { isValidDate } from '@shared/utils/validation';
 
 import { UpdateUserDTO } from './user.dto';
 import { User, UserDocument } from './user.model';
@@ -108,16 +106,15 @@ export class UserService extends BaseCRUDService {
     dto: UpdateUserDTO,
   ): Promise<OperationResult<UserDocument>> {
     try {
-      const user = await this.getById(userId);
-      const updateData = Object.assign({}, user.toObject(), dto);
+      const validationResult = dto.validate();
 
-      if (dto.birthdate && !isValidDate(dto.birthdate)) {
-        return generateBadRequestResult(
-          'birthdate is invalid',
-          ERR_CODE.BIRTHDATE_INVALID,
-        );
+      if (!validationResult.success) {
+        return validationResult;
       }
 
+      const user = await this.getById(userId);
+
+      const updateData = Object.assign({}, user.toObject(), dto);
       const updatedUser = await this.updateById(user.id, updateData);
 
       return {

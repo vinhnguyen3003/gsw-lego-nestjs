@@ -7,7 +7,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { OrderService } from '@modules/order/order.service';
 
 import { ENV_KEY, HEADER_KEY } from '@shared/constants';
-import { verifyShopifyWebhook } from '@shared/utils/webhook';
+import { isShopifyWebhookValid } from '@shared/utils/webhook';
 
 @ApiTags('Webhook')
 @Controller('webhooks')
@@ -29,7 +29,7 @@ export class WebhookController {
     const topic = req.headers[HEADER_KEY.SHOPIFY_TOPIC.toLowerCase()];
     const rawBody: Buffer = req.body;
 
-    if (!verifyShopifyWebhook(rawBody, hmac, shopifyApiSecretKey)) {
+    if (!isShopifyWebhookValid(rawBody, hmac, shopifyApiSecretKey)) {
       throw new Error('Invalid HMAC for incoming webhook');
     }
 

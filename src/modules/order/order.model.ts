@@ -14,7 +14,7 @@ export type OrderDocument = HydratedDocument<Order> & HasTimestamp;
 
 @Schema({ collection: 'orders', timestamps: true })
 export class Order {
-  @Prop({ type: String, index: true })
+  @Prop({ type: String, required: false, unique: true, index: true })
   externalId: string;
 
   @Prop({ type: String, index: true })
@@ -30,12 +30,14 @@ export class Order {
   @Prop({
     type: String,
     enum: SHOPIFY_FINANCIAL_STATUS,
+    required: false,
   })
   financialStatus: SHOPIFY_FINANCIAL_STATUS;
 
   @Prop({
     type: String,
     enum: SHOPIFY_FULFILLMENT_STATUS,
+    required: false,
   })
   fulfillmentStatus: SHOPIFY_FULFILLMENT_STATUS;
 
