@@ -11,6 +11,7 @@ import {
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 
+import { PrintifyService } from '@modules/printify/printify.service';
 import { ShopifyService } from '@modules/shopify/shopify.service';
 
 import { reconcileOrdersFromShopifyCacheKey } from '@shared/cache-key';
@@ -53,6 +54,7 @@ export class OrderService extends BaseCRUDService {
     protected cacheService: CacheService,
 
     protected shopifyService: ShopifyService,
+    protected printifyService: PrintifyService,
   ) {
     super(model);
   }
@@ -65,6 +67,7 @@ export class OrderService extends BaseCRUDService {
       email: user.email,
       status: { $in: [ORDER_STATUS.SHOPIFY_PROCESSING, ORDER_STATUS.FAILED] },
     });
+
     if (!pendingOrders.length) return;
 
     for (const order of pendingOrders) {
@@ -72,17 +75,9 @@ export class OrderService extends BaseCRUDService {
         const { printifyProductId, requestedQuantity } = order.metadata || {};
         if (!printifyProductId) continue;
 
-        // TODO: Rebase and fix
-        const shopifyProduct = {
-          success: true,
-          data: {
-            external: {
-              id: '1',
-            },
-          },
-        };
-        // const shopifyProduct =
-        //   await this.printifyService.getProductById(printifyProductId);
+        const shopifyProduct =
+          await this.printifyService.getProductById(printifyProductId);
+
         if (!shopifyProduct.success) {
           continue;
         }
@@ -98,6 +93,7 @@ export class OrderService extends BaseCRUDService {
             status: ORDER_STATUS.FAILED,
             metadata: { ...order.metadata, error: 'Failed to get variantId' },
           });
+
           continue;
         }
 
@@ -129,6 +125,7 @@ export class OrderService extends BaseCRUDService {
               error: 'Failed to create order on Shopify',
             },
           });
+
           continue;
         }
 
@@ -228,6 +225,7 @@ export class OrderService extends BaseCRUDService {
       if (shouldSoftDelete(payload)) {
         if (existingOrder) {
           const deleted = await this.deleteById(existingOrder.id);
+
           return { success: true, data: deleted };
         }
         return { success: false, message: 'Order not found for deletion' };
