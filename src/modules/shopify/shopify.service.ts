@@ -57,18 +57,21 @@ export class ShopifyService extends PartnerService {
     };
   }
 
+  protected get shopifyAdminUrl(): string {
+    return this.configService.get(
+      ENV_KEY.SHOPIFY_ADMIN_URL,
+      '/admin/api/2025-07/graphql.json',
+    );
+  }
+
   protected async sendGraphql(
     query: string,
     variables?: Record<string, any>,
   ): Promise<HttpResponse> {
-    const response = await this.sendToPartner(
-      'post',
-      '/admin/api/2025-07/graphql.json',
-      {
-        query,
-        variables,
-      },
-    );
+    const response = await this.sendToPartner('post', this.shopifyAdminUrl, {
+      query,
+      variables,
+    });
 
     if (!response.success) {
       return response;
