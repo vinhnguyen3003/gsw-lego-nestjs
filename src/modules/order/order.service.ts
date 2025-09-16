@@ -63,8 +63,9 @@ export class OrderService extends BaseCRUDService {
     // TODO: When permanently failed vs temp failed
     const pendingOrders = await this.getAll({
       email: user.email,
-      status: { $in: [ORDER_STATUS.SHOPIFY_PROCESSING, ORDER_STATUS.FAILED] },
+      status: ORDER_STATUS.SHOPIFY_PROCESSING,
     });
+
     if (!pendingOrders.length) return;
 
     for (const order of pendingOrders) {
@@ -83,23 +84,17 @@ export class OrderService extends BaseCRUDService {
         };
         // const shopifyProduct =
         //   await this.printifyService.getProductById(printifyProductId);
-        if (!shopifyProduct.success) {
-          continue;
-        }
+        const shopifyProductId: string | undefined =
+          shopifyProduct?.data?.external?.id;
 
-        const shopifyProductId = shopifyProduct.data?.external?.id;
+        if (!shopifyProduct?.success || !shopifyProductId) continue;
 
         const getShopifyProductVariantIdResult =
           await this.shopifyService.getShopifyProductVariantIdByPrintifyProductId(
             shopifyProductId,
           );
-        if (!getShopifyProductVariantIdResult.success) {
-          await this.updateById(order.id, {
-            status: ORDER_STATUS.FAILED,
-            metadata: { ...order.metadata, error: 'Failed to get variantId' },
-          });
-          continue;
-        }
+
+        if (!getShopifyProductVariantIdResult.success) continue;
 
         const { id: shopifyProductVariantId } =
           getShopifyProductVariantIdResult.data;
@@ -129,6 +124,7 @@ export class OrderService extends BaseCRUDService {
               error: 'Failed to create order on Shopify',
             },
           });
+
           continue;
         }
 

@@ -6,10 +6,28 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
+import { OperationResult } from 'mvc-common-toolkit';
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
+import { ERR_CODE } from '@shared/constants';
+import { generateBadRequestResult } from '@shared/utils/operation-result';
+import { isValidDate } from '@shared/utils/validation';
+
 export class UpdateUserDTO {
+  public validate(): OperationResult {
+    if (this.birthdate && !isValidDate(this.birthdate)) {
+      return generateBadRequestResult(
+        'birthdate is invalid',
+        ERR_CODE.BIRTHDATE_INVALID,
+      );
+    }
+
+    return {
+      success: true,
+    };
+  }
+
   @ApiPropertyOptional({ example: 'John' })
   @IsOptional()
   @MinLength(2)
