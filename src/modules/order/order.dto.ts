@@ -1,13 +1,15 @@
-import { Transform } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsEnum,
+  IsNumber,
   IsOptional,
   IsString,
   MaxLength,
   MinLength,
+  ValidateNested,
 } from 'class-validator';
 
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import {
   ORDER_STATUS,
@@ -100,4 +102,66 @@ export class PaginateListOfOrdersDTO extends PaginatedDateTimeDTO {
     allowedSymbols: false,
   })
   keyword: string;
+}
+
+export class ShippingAddressDTO {
+  @ApiProperty()
+  @IsString()
+  firstName: string;
+
+  @ApiProperty()
+  @IsString()
+  lastName: string;
+
+  @ApiProperty()
+  @IsString()
+  address: string;
+
+  @ApiProperty({
+    example: 'VN',
+  })
+  @IsString()
+  countryCode: string;
+
+  @ApiProperty({
+    example: '0909091234',
+  })
+  @IsString()
+  phone: string;
+
+  @ApiProperty({
+    example: 'Ho Chi Minh',
+  })
+  @IsString()
+  city: string;
+
+  @ApiProperty({
+    example: '70000',
+  })
+  @IsString()
+  zip: string;
+}
+
+export class PlaceOrderDTO {
+  @ApiProperty()
+  @IsString()
+  imageId: string;
+
+  @ApiProperty()
+  @IsNumber()
+  variantId: number;
+
+  @ApiProperty()
+  @IsString()
+  position: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsNumber()
+  quantity: number;
+
+  @ApiProperty({ type: ShippingAddressDTO })
+  @ValidateNested()
+  @Type(() => ShippingAddressDTO)
+  shippingAddress: ShippingAddressDTO;
 }
