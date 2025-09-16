@@ -52,6 +52,8 @@ export enum HEADER_KEY {
   SESSION_TOKEN = 'X-Session-Token',
   ACCESS_KEY_ID = 'X-Access-Key-ID',
   ACCESS_KEY_SECRET = 'X-Access-Key-Secret',
+
+  SHOPIFY_ACCESS_TOKEN = 'X-Shopify-Access-Token',
 }
 
 export const APP_ACTION = {
@@ -69,6 +71,7 @@ export const APP_ACTION = {
   PRINT_CHARACTER: 'PRINT_CHARACTER'.toLowerCase(),
   GET_ALL_CHARACTERS: 'GET_ALL_CHARACTERS'.toLowerCase(),
   SOCIAL_LOGIN: 'SOCIAL_LOGIN'.toLowerCase(),
+  SEND_HTTP_REQUEST: 'SEND_HTTP_REQUEST'.toLowerCase(),
 };
 
 export enum ENTITY_STATUS {
@@ -129,6 +132,11 @@ export enum ENV_KEY {
   GOOGLE_CLIENT_ID = 'GOOGLE_CLIENT_ID',
   GOOGLE_CLIENT_SECRET = 'GOOGLE_CLIENT_SECRET',
   GOOGLE_CALLBACK_URL = 'GOOGLE_CALLBACK_URL',
+
+  SHOPIFY_URL = 'SHOPIFY_URL',
+  SHOPIFY_ADMIN_URL = 'SHOPIFY_ADMIN_URL',
+  SHOPIFY_ACCESS_TOKEN = 'SHOPIFY_ACCESS_TOKEN',
+  SHOPIFY_API_SECRET_KEY = 'SHOPIFY_API_SECRET_KEY',
 }
 
 export const ITEM_CATEGORIES: Record<string, ItemCategory> = {
@@ -1569,3 +1577,46 @@ export const SOCIAL_CONFIG = {
     extraParams: { access_type: 'offline' },
   },
 };
+
+export enum SHOPIFY_FULFILLMENT_STATUS {
+  FULFILLED = 'fulfilled',
+  PARTIALLY_FULFILLED = 'partially_fulfilled',
+  PENDING_FULFILLMENT = 'pending_fulfillment',
+  REQUEST_DECLINED = 'request_declined',
+  RESTOCKED = 'restocked',
+  SCHEDULED = 'scheduled',
+  ON_HOLD = 'on_hold',
+  UNFULFILLED = 'unfulfilled',
+  OPEN = 'open',
+}
+
+export enum SHOPIFY_FINANCIAL_STATUS {
+  AUTHORIZED = 'authorized',
+  EXPIRED = 'expired',
+  PAID = 'paid',
+  PARTIALLY_PAID = 'partially_paid',
+  PARTIALLY_REFUNDED = 'partially_refunded',
+  PENDING = 'pending',
+  REFUNDED = 'refunded',
+  VOIDED = 'voided',
+}
+
+export enum SHOPIFY_DELIVERY_STATUS {
+  ATTEMPTED_DELIVERY = 'attempted_delivery',
+  CANCELED = 'canceled',
+  CONFIRMED = 'confirmed',
+  DELAYED = 'delayed',
+  DELIVERED = 'delivered',
+  FAILURE = 'failure',
+  FULFILLED = 'fulfilled',
+  IN_TRANSIT = 'in_transit',
+  LABEL_PRINTED = 'label_printed',
+  LABEL_PURCHASED = 'label_purchased',
+  LABEL_VOIDED = 'label_voided',
+  MARKED_AS_FULFILLED = 'marked_as_fulfilled',
+  NOT_DELIVERED = 'not_delivered',
+  OUT_FOR_DELIVERY = 'out_for_delivery',
+  PICKED_UP = 'picked_up',
+  READY_FOR_PICKUP = 'ready_for_pickup',
+  SUBMITTED = 'submitted',
+}
