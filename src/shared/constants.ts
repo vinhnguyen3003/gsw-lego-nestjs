@@ -39,7 +39,11 @@ export const MAX_SEND_EMAIL_RECORDS_PER_MINUTE = 2;
 export const CALL_QUEUE_SAFE_THRESHOLD = 60 * 5;
 export const SPAM_BAN_EXPIRAION_SECS = 60 * 5;
 export const DEFAULT_MAX_CONCURRENT_CALL = 1;
-export const CACHE_TTL_1_DAY = 60 * 60 * 24;
+
+export const CACHE_TTL_1_MINUTE = 60;
+export const CACHE_TTL_10_MINUTES = 10 * CACHE_TTL_1_MINUTE;
+export const CACHE_TTL_1_HOUR = 6 * CACHE_TTL_10_MINUTES;
+export const CACHE_TTL_1_DAY = 24 * CACHE_TTL_1_HOUR;
 
 export enum METADATA_KEY {
   MAX_CONCURRENCY_CALL = 'max_concurrency_call',
@@ -54,6 +58,8 @@ export enum HEADER_KEY {
   ACCESS_KEY_SECRET = 'X-Access-Key-Secret',
 
   SHOPIFY_ACCESS_TOKEN = 'X-Shopify-Access-Token',
+  SHOPIFY_HMAC_SHA256 = 'x-shopify-hmac-sha256',
+  SHOPIFY_TOPIC = 'x-shopify-topic',
 }
 
 export const APP_ACTION = {
@@ -72,6 +78,11 @@ export const APP_ACTION = {
   GET_ALL_CHARACTERS: 'GET_ALL_CHARACTERS'.toLowerCase(),
   SOCIAL_LOGIN: 'SOCIAL_LOGIN'.toLowerCase(),
   SEND_HTTP_REQUEST: 'SEND_HTTP_REQUEST'.toLowerCase(),
+  SYNC_ORDER_FROM_SHOPIFY: 'SYNC_ORDER_FROM_SHOPIFY'.toLowerCase(),
+  UPSERT_ORDER_FROM_SHOPIFY: 'UPSERT_ORDER_FROM_SHOPIFY'.toLowerCase(),
+  DELETE_ORDER_FROM_SHOPIFY: 'DELETE_ORDER_FROM_SHOPIFY'.toLowerCase(),
+  FINALIZE_ORDER_PENDING: 'FINALIZE_ORDER_PENDING'.toLowerCase(),
+  FETCH_AND_RECONCILE_ORDER: 'FETCH_AND_RECONCILE_ORDER'.toLowerCase(),
 };
 
 export enum ENTITY_STATUS {
@@ -1578,6 +1589,13 @@ export const SOCIAL_CONFIG = {
   },
 };
 
+export enum ORDER_STATUS {
+  SUBMITTED = 'submitted',
+  SHOPIFY_PROCESSING = 'shopify_processing',
+  ORDER_CREATED = 'order_created',
+  FAILED = 'failed',
+}
+
 export enum SHOPIFY_FULFILLMENT_STATUS {
   FULFILLED = 'fulfilled',
   PARTIALLY_FULFILLED = 'partially_fulfilled',
@@ -1599,6 +1617,17 @@ export enum SHOPIFY_FINANCIAL_STATUS {
   PENDING = 'pending',
   REFUNDED = 'refunded',
   VOIDED = 'voided',
+}
+
+export enum SHOPIFY_WEBHOOK_TOPIC {
+  ORDERS_CREATE = 'orders/create',
+  ORDERS_EDITED = 'orders/edited',
+  ORDERS_CANCELLED = 'orders/cancelled',
+  ORDERS_DELETE = 'orders/delete',
+  ORDERS_FULFILLED = 'orders/fulfilled',
+  ORDERS_PAID = 'orders/paid',
+  ORDERS_RISK_ASSESSMENT_CHANGED = 'orders/risk_assessment_changed',
+  ORDERS_UPDATED = 'orders/updated',
 }
 
 export enum SHOPIFY_DELIVERY_STATUS {

@@ -4,7 +4,34 @@ import { UserAuthProfile } from '@shared/types';
 
 export const extractPublicUserInfo = (user: UserDocument): UserAuthProfile => {
   if (!user) return null;
-  const { id, username, email, firstName, lastName, birthdate } = user;
 
-  return { id, username, email, firstName, lastName, birthdate };
+  const {
+    id,
+    username,
+    email,
+    firstName,
+    lastName,
+    birthdate,
+    country,
+    status,
+    password,
+    location,
+    phone,
+    city,
+  } = user;
+
+  return {
+    id,
+    username,
+    email,
+    firstName,
+    lastName,
+    birthdate,
+    country,
+    status,
+    hasPassword: password != null,
+    location,
+    phone,
+    city,
+  };
 };

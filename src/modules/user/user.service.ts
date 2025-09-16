@@ -92,7 +92,7 @@ export class UserService extends BaseCRUDService {
       const user = await this.getById(userId);
       const updateData = Object.assign({}, user.toObject(), dto);
 
-      if (!isValidDate(updateData.birthdate)) {
+      if (dto.birthdate && !isValidDate(dto.birthdate)) {
         return generateBadRequestResult(
           'birthdate is invalid',
           ERR_CODE.BIRTHDATE_INVALID,

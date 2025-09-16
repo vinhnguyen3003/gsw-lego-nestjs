@@ -11,6 +11,7 @@ import { ItemModule } from '@modules/item/item.module';
 import { OrderModule } from '@modules/order/order.module';
 import { UserSocialAccountModule } from '@modules/user-social-account/user-social-account.module';
 import { UserModule } from '@modules/user/user.module';
+import { WebhookModule } from '@modules/webhook/webhook.module';
 
 import { ENV_KEY } from '@shared/constants';
 
@@ -34,6 +35,8 @@ import { ENV_KEY } from '@shared/constants';
     CharacterModule,
     ItemModule,
     UserSocialAccountModule,
+    OrderModule,
+    WebhookModule,
     OrderModule,
   ],
 })
