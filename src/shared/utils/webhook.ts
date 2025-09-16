@@ -5,7 +5,7 @@ import {
   SHOPIFY_FULFILLMENT_STATUS,
 } from '@shared/constants';
 
-export const verifyShopifyWebhook = (
+export const isShopifyWebhookValid = (
   rawBody: Buffer,
   hmacHeader: string,
   secretKey: string,

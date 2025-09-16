@@ -60,6 +60,7 @@ export class OrderService extends BaseCRUDService {
   public async finalizePendingOrders(
     user: UserAuthProfile,
   ): Promise<OperationResult> {
+    // TODO: When permanently failed vs temp failed
     const pendingOrders = await this.getAll({
       email: user.email,
       status: { $in: [ORDER_STATUS.SHOPIFY_PROCESSING, ORDER_STATUS.FAILED] },
@@ -71,6 +72,7 @@ export class OrderService extends BaseCRUDService {
         const { printifyProductId, requestedQuantity } = order.metadata || {};
         if (!printifyProductId) continue;
 
+        // TODO: Rebase and fix
         const shopifyProduct = {
           success: true,
           data: {
@@ -102,6 +104,7 @@ export class OrderService extends BaseCRUDService {
         const { id: shopifyProductVariantId } =
           getShopifyProductVariantIdResult.data;
 
+        // TODO: Check if order already created and got conflict. Why update to fail?
         const createShopifyOrderResult = await this.shopifyService.createOrder({
           variantId: shopifyProductVariantId,
           quantity: requestedQuantity,
@@ -348,35 +351,5 @@ export class OrderService extends BaseCRUDService {
         err.stack,
       );
     }
-  }
-
-  public handleFinalizePendingOrders(user: UserAuthProfile) {
-    this.finalizePendingOrders(user).catch((error: any) => {
-      this.logger.error(error.message, error.stack);
-
-      this.auditService.emitLog(
-        new ErrorLog({
-          logId: stringUtils.generateRandomId(),
-          message: error.message,
-          payload: user,
-          action: APP_ACTION.FINALIZE_ORDER_PENDING,
-        }),
-      );
-    });
-  }
-
-  public handleFetchAndReconcileOrdersFromShopify(email?: string) {
-    this.fetchAndReconcileOrdersFromShopify(email).catch((error: any) => {
-      this.logger.error(error.message, error.stack);
-
-      this.auditService.emitLog(
-        new ErrorLog({
-          logId: stringUtils.generateRandomId(),
-          message: error.message,
-          payload: email || null,
-          action: APP_ACTION.FETCH_AND_RECONCILE_ORDER,
-        }),
-      );
-    });
   }
 }

@@ -22,6 +22,7 @@ export class OrderController {
     protected orderService: OrderService,
   ) {}
 
+  // TODO: Add rate limit interceptor
   @Get('history')
   @ApiOperation({ summary: 'Get list of orders by user id' })
   public async paginateListOfOrders(
@@ -32,8 +33,9 @@ export class OrderController {
       email: user.email,
     });
 
-    this.orderService.handleFinalizePendingOrders(user);
-    this.orderService.handleFetchAndReconcileOrdersFromShopify(user.email);
+    // TODO: Revise order flow
+    this.orderService.finalizePendingOrders(user);
+    this.orderService.fetchAndReconcileOrdersFromShopify(user.email);
 
     const paginatedResult = await this.orderService.paginate(dto);
 
