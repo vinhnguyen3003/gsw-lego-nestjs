@@ -1,6 +1,6 @@
 import { HttpResponse } from 'mvc-common-toolkit';
 
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { PrintifyService } from '@modules/printify/printify.service';
@@ -10,7 +10,7 @@ import { RequestUser } from '@shared/decorators/request-user';
 import { AuthGuard } from '@shared/guards/auth.guard';
 import { UserAuthProfile } from '@shared/types';
 
-import { PaginateListOfOrdersDTO } from './order.dto';
+import { PaginateListOfOrdersDTO, PlaceOrderDTO } from './order.dto';
 import { OrderService } from './order.service';
 
 @ApiTags('Order')
@@ -43,6 +43,22 @@ export class OrderController {
     return {
       success: true,
       data: paginatedResult,
+    };
+  }
+
+  @Post('place')
+  public async placeOrder(
+    @RequestUser() user: UserAuthProfile,
+    @Body() dto: PlaceOrderDTO,
+  ): Promise<HttpResponse> {
+    const placeOrderResult = await this.orderService.placeOrder(user, dto);
+
+    if (!placeOrderResult.success) {
+      return placeOrderResult;
+    }
+
+    return {
+      success: true,
     };
   }
 }

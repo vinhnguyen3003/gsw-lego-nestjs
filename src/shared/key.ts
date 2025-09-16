@@ -1,2 +1,2 @@
 export const productTitleKey = (email: string) =>
-  `Sản phẩm custom của ${email}`;
+  `This is a custom product of ${email}`;

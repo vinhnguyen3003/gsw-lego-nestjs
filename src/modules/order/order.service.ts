@@ -12,6 +12,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 
 import { PrintifyService } from '@modules/printify/printify.service';
+import { ProductService } from '@modules/product/product.service';
 import { ShopifyService } from '@modules/shopify/shopify.service';
 
 import { reconcileOrdersFromShopifyCacheKey } from '@shared/cache-key';
@@ -37,6 +38,7 @@ import {
   shouldSoftDelete,
 } from '@shared/utils/webhook';
 
+import { PlaceOrderDTO } from './order.dto';
 import { Order, OrderDocument } from './order.model';
 
 @Injectable()
@@ -55,6 +57,7 @@ export class OrderService extends BaseCRUDService {
 
     protected shopifyService: ShopifyService,
     protected printifyService: PrintifyService,
+    protected productService: ProductService,
   ) {
     super(model);
   }
@@ -78,9 +81,7 @@ export class OrderService extends BaseCRUDService {
         const shopifyProduct =
           await this.printifyService.getProductById(printifyProductId);
 
-        if (!shopifyProduct.success) {
-          continue;
-        }
+        if (!shopifyProduct.success) continue;
 
         const shopifyProductId = shopifyProduct.data?.external?.id;
 
@@ -88,14 +89,8 @@ export class OrderService extends BaseCRUDService {
           await this.shopifyService.getShopifyProductVariantIdByPrintifyProductId(
             shopifyProductId,
           );
-        if (!getShopifyProductVariantIdResult.success) {
-          await this.updateById(order.id, {
-            status: ORDER_STATUS.FAILED,
-            metadata: { ...order.metadata, error: 'Failed to get variantId' },
-          });
 
-          continue;
-        }
+        if (!getShopifyProductVariantIdResult.success) continue;
 
         const { id: shopifyProductVariantId } =
           getShopifyProductVariantIdResult.data;
@@ -348,6 +343,80 @@ export class OrderService extends BaseCRUDService {
         `Reconcile failed for ${email || 'all users'}`,
         err.stack,
       );
+    }
+  }
+
+  public async placeOrder(
+    user: UserAuthProfile,
+    dto: PlaceOrderDTO,
+  ): Promise<OperationResult> {
+    const order = await this.create({
+      email: user.email,
+      shippingAddress: {
+        firstName: dto.shippingAddress.firstName,
+        lastName: dto.shippingAddress.lastName,
+        address1: dto.shippingAddress.address,
+        countryCode: dto.shippingAddress.countryCode,
+        phone: dto.shippingAddress.phone,
+        city: dto.shippingAddress.city,
+        zip: dto.shippingAddress.zip,
+      },
+      status: ORDER_STATUS.SUBMITTED,
+      metadata: {
+        requestedQuantity: dto.quantity || 1,
+      },
+    });
+
+    try {
+      const createProductResult = await this.productService.createProduct(
+        dto,
+        user,
+      );
+
+      if (!createProductResult.success) return createProductResult;
+
+      const { productId, printifyProductId } = createProductResult.data;
+
+      const publishResult = await this.productService.publishProduct(
+        productId,
+        printifyProductId,
+      );
+
+      if (!publishResult.success) {
+        await this.updateById(order.id, {
+          status: ORDER_STATUS.FAILED,
+          metadata: {
+            ...order.metadata,
+            printifyProductId,
+            error: 'Failed to publish product to Shopify',
+          },
+        });
+
+        return generateInternalServerResult(
+          'Failed to publish product to Shopify',
+        );
+      }
+
+      await this.updateById(order.id, {
+        status: ORDER_STATUS.SHOPIFY_PROCESSING,
+        metadata: {
+          ...order.metadata,
+          printifyProductId,
+        },
+      });
+
+      this.cacheService.del(reconcileOrdersFromShopifyCacheKey(user.email));
+
+      return { success: true, data: order };
+    } catch (error) {
+      await this.updateById(order.id, {
+        status: ORDER_STATUS.FAILED,
+        metadata: { ...order.metadata, error: error.message },
+      });
+
+      this.logger.error(error.message, error.stack);
+
+      return generateInternalServerResult('Unexpected error placing order');
     }
   }
 }
