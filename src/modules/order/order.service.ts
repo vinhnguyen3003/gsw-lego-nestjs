@@ -17,6 +17,7 @@ import { reconcileOrdersFromShopifyCacheKey } from '@shared/cache-key';
 import {
   APP_ACTION,
   CACHE_TTL_10_MINUTES,
+  CREATE_ORDER_FAIL_REASON,
   INJECTION_TOKEN,
   ORDER_STATUS,
   SHOPIFY_DELIVERY_STATUS,
@@ -87,6 +88,7 @@ export class OrderService extends BaseCRUDService {
         const shopifyProductId: string | undefined =
           shopifyProduct?.data?.external?.id;
 
+        // Shopify product still not available yet after publishing from Printify
         if (!shopifyProduct?.success || !shopifyProductId) continue;
 
         const getShopifyProductVariantIdResult =
@@ -121,6 +123,7 @@ export class OrderService extends BaseCRUDService {
             status: ORDER_STATUS.FAILED,
             metadata: {
               ...order.metadata,
+              reason: CREATE_ORDER_FAIL_REASON.CREATE_SHOPIFY_ORDER_FAILED,
               error: 'Failed to create order on Shopify',
             },
           });

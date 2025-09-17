@@ -150,6 +150,10 @@ export enum ENV_KEY {
   SHOPIFY_API_SECRET_KEY = 'SHOPIFY_API_SECRET_KEY',
 }
 
+export enum CREATE_ORDER_FAIL_REASON {
+  CREATE_SHOPIFY_ORDER_FAILED = 'create_shopify_order_failed',
+}
+
 export const ITEM_CATEGORIES: Record<string, ItemCategory> = {
   HATS_AND_HAIR: {
     name: 'hats_and_hair',
