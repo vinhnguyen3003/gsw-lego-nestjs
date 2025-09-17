@@ -356,7 +356,7 @@ export class OrderService extends BaseCRUDService {
     user: UserAuthProfile,
     dto: PlaceOrderDTO,
   ): Promise<OperationResult> {
-    const order = await this.create({
+    const order: OrderDocument = await this.create({
       email: user.email,
       shippingAddress: {
         firstName: dto.shippingAddress.firstName,

@@ -3,7 +3,6 @@ import { HttpResponse } from 'mvc-common-toolkit';
 import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { PrintifyService } from '@modules/printify/printify.service';
 import { ShopifyService } from '@modules/shopify/shopify.service';
 
 import { RequestUser } from '@shared/decorators/request-user';
@@ -61,6 +60,7 @@ export class OrderController {
 
     return {
       success: true,
+      data: placeOrderResult.data,
     };
   }
 }

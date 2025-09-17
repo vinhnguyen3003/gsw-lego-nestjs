@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 
+import { PrintifyModule } from '@modules/printify/printify.module';
+import { ProductModule } from '@modules/product/product.module';
 import { ShopifyModule } from '@modules/shopify/shopify.module';
 import { UserModule } from '@modules/user/user.module';
 
@@ -17,6 +19,8 @@ import { OrderService } from './order.service';
     ]),
     UserModule,
     ShopifyModule,
+    PrintifyModule,
+    ProductModule,
   ],
   providers: [OrderService],
   exports: [OrderService],
