@@ -376,7 +376,18 @@ export class OrderService extends BaseCRUDService {
         dto,
         user,
       );
-      if (!createProductResult.success) return createProductResult;
+
+      if (!createProductResult.success) {
+        await this.updateById(order.id, {
+          status: ORDER_STATUS.FAILED,
+          metadata: {
+            ...order.metadata,
+            error: 'Failed to create product',
+          },
+        });
+
+        return createProductResult;
+      }
 
       const { productId, printifyProductId } = createProductResult.data;
 
@@ -384,6 +395,7 @@ export class OrderService extends BaseCRUDService {
         productId,
         printifyProductId,
       );
+
       if (!publishResult.success) {
         await this.updateById(order.id, {
           status: ORDER_STATUS.FAILED,
@@ -411,12 +423,12 @@ export class OrderService extends BaseCRUDService {
 
       return { success: true, data: order };
     } catch (error) {
+      this.logger.error(error.message, error.stack);
+
       await this.updateById(order.id, {
         status: ORDER_STATUS.FAILED,
         metadata: { ...order.metadata, error: error.message },
       });
-
-      this.logger.error(error.message, error.stack);
 
       return generateInternalServerResult('Unexpected error placing order');
     }
