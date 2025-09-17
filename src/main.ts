@@ -18,6 +18,7 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   const logger = new Logger();
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
   const expressApp = app.getHttpAdapter().getInstance();
 
   expressApp.use(

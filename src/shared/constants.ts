@@ -42,6 +42,7 @@ export const DEFAULT_MAX_CONCURRENT_CALL = 1;
 
 export const CACHE_TTL_1_MINUTE = 60;
 export const CACHE_TTL_10_MINUTES = 10 * CACHE_TTL_1_MINUTE;
+export const CACHE_TTL_5_MINUTES = 5 * CACHE_TTL_1_MINUTE;
 export const CACHE_TTL_1_HOUR = 6 * CACHE_TTL_10_MINUTES;
 export const CACHE_TTL_1_DAY = 24 * CACHE_TTL_1_HOUR;
 
@@ -60,6 +61,8 @@ export enum HEADER_KEY {
   SHOPIFY_ACCESS_TOKEN = 'X-Shopify-Access-Token',
   SHOPIFY_HMAC_SHA256 = 'x-shopify-hmac-sha256',
   SHOPIFY_TOPIC = 'x-shopify-topic',
+
+  AUTHORIZATION = 'Authorization',
 }
 
 export const APP_ACTION = {
@@ -148,10 +151,33 @@ export enum ENV_KEY {
   SHOPIFY_ADMIN_URL = 'SHOPIFY_ADMIN_URL',
   SHOPIFY_ACCESS_TOKEN = 'SHOPIFY_ACCESS_TOKEN',
   SHOPIFY_API_SECRET_KEY = 'SHOPIFY_API_SECRET_KEY',
+
+  PRINTIFY_URL = 'PRINTIFY_URL',
+  PRINTIFY_ACCESS_TOKEN = 'PRINTIFY_ACCESS_TOKEN',
+
+  PRINTIFY_BLUEPRINT_ID = 'PRINTIFY_BLUEPRINT_ID',
+  PRINTIFY_PROVIDER_ID = 'PRINTIFY_PROVIDER_ID',
+  PRINTIFY_PRODUCT_ID = 'PRINTIFY_PRODUCT_ID',
+
+  PRINTIFY_SHOP_ID = 'PRINTIFY_SHOP_ID',
 }
 
 export enum CREATE_ORDER_FAIL_REASON {
   CREATE_SHOPIFY_ORDER_FAILED = 'create_shopify_order_failed',
+  CREATE_PRINTIFY_PRODUCT_FAILED = 'create_printify_product_failed',
+  PUBLISH_PRODUCT_TO_SHOPIFY_FAILED = 'publish_product_to_shopify_failed',
+}
+
+export enum APP_EVENT {
+  ORDER_CREATED = 'orders.created',
+  ORDER_UPDATED = 'orders.updated',
+}
+
+export enum PRODUCT_STATUS {
+  DRAFT = 'draft',
+  ACTIVE = 'active',
+  PUBLISHED = 'published',
+  FAILED = 'failed',
 }
 
 export const ITEM_CATEGORIES: Record<string, ItemCategory> = {
