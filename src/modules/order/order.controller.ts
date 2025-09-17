@@ -3,11 +3,11 @@ import { HttpResponse } from 'mvc-common-toolkit';
 import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { PrintifyService } from '@modules/printify/printify.service';
 import { ShopifyService } from '@modules/shopify/shopify.service';
 
 import { RequestUser } from '@shared/decorators/request-user';
 import { AuthGuard } from '@shared/guards/auth.guard';
+import { UseCallQueue } from '@shared/interceptors/call-queue.interceptor';
 import { UserAuthProfile } from '@shared/types';
 
 import { PaginateListOfOrdersDTO, PlaceOrderDTO } from './order.dto';
@@ -46,6 +46,7 @@ export class OrderController {
     };
   }
 
+  @UseCallQueue()
   @Post('place')
   public async placeOrder(
     @RequestUser() user: UserAuthProfile,
@@ -59,6 +60,7 @@ export class OrderController {
 
     return {
       success: true,
+      data: placeOrderResult.data,
     };
   }
 }

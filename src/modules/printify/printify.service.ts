@@ -34,12 +34,12 @@ export class PrintifyService extends PartnerService {
     return this.configService.getOrThrow<string>(ENV_KEY.PRINTIFY_URL);
   }
 
-  protected get printifyBlueprintId(): string {
-    return this.configService.getOrThrow<string>(ENV_KEY.PRINTIFY_BLUEPRINT_ID);
+  protected get printifyBlueprintId(): number {
+    return Number(this.configService.getOrThrow(ENV_KEY.PRINTIFY_BLUEPRINT_ID));
   }
 
-  protected get printifyProviderId(): string {
-    return this.configService.getOrThrow<string>(ENV_KEY.PRINTIFY_PROVIDER_ID);
+  protected get printifyProviderId(): number {
+    return Number(this.configService.getOrThrow(ENV_KEY.PRINTIFY_PROVIDER_ID));
   }
 
   protected get printifyProductId(): string {

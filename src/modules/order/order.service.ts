@@ -75,7 +75,7 @@ export class OrderService extends BaseCRUDService {
   ): Promise<OperationResult> {
     const pendingOrders = await this.getAll({
       email: user.email,
-      status: { $in: [ORDER_STATUS.SHOPIFY_PROCESSING, ORDER_STATUS.FAILED] },
+      status: { $in: [ORDER_STATUS.SHOPIFY_PROCESSING] },
     });
 
     if (!pendingOrders.length) return;
@@ -354,7 +354,7 @@ export class OrderService extends BaseCRUDService {
     user: UserAuthProfile,
     dto: PlaceOrderDTO,
   ): Promise<OperationResult> {
-    const order = await this.create({
+    const order: OrderDocument = await this.create({
       email: user.email,
       shippingAddress: {
         firstName: dto.shippingAddress.firstName,
