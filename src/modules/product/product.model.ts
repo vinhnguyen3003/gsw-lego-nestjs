@@ -32,6 +32,11 @@ export class Product {
     type: SchemaTypes.Mixed,
   })
   productData: any;
+
+  @Prop({
+    type: SchemaTypes.Mixed,
+  })
+  metadata: any;
 }
 
 export const ProductSchema = SchemaFactory.createForClass(Product);

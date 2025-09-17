@@ -9,15 +9,19 @@ import {
 } from 'mvc-common-toolkit';
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 
 import { PrintifyService } from '@modules/printify/printify.service';
 import { ProductService } from '@modules/product/product.service';
 import { ShopifyService } from '@modules/shopify/shopify.service';
 
+import { OrderCreatedEvent, OrderUpdatedEvent } from '@shared/app-events';
 import { reconcileOrdersFromShopifyCacheKey } from '@shared/cache-key';
 import {
   APP_ACTION,
+  APP_EVENT,
+  CACHE_TTL_5_MINUTES,
   CACHE_TTL_10_MINUTES,
   CREATE_ORDER_FAIL_REASON,
   INJECTION_TOKEN,
@@ -59,14 +63,21 @@ export class OrderService extends BaseCRUDService {
     protected shopifyService: ShopifyService,
     protected printifyService: PrintifyService,
     protected productService: ProductService,
+
+    protected eventEmitter: EventEmitter2,
   ) {
     super(model);
   }
 
+  /**
+   * Create shopify orders for published products from Printify.
+   * We only publish from printify, but for shopify we need to create the order
+   * @param user
+   * @returns
+   */
   public async finalizePendingOrders(
     user: UserAuthProfile,
   ): Promise<OperationResult> {
-    // TODO: When permanently failed vs temp failed
     const pendingOrders = await this.getAll({
       email: user.email,
       status: ORDER_STATUS.SHOPIFY_PROCESSING,
@@ -74,11 +85,14 @@ export class OrderService extends BaseCRUDService {
 
     if (!pendingOrders.length) return;
 
+    let hasUpdatedOrder = false;
+
     for (const order of pendingOrders) {
       try {
         const { printifyProductId, requestedQuantity } = order.metadata || {};
         if (!printifyProductId) continue;
 
+        // TODO: Check error code to disable audit
         const shopifyProduct =
           await this.printifyService.getProductById(printifyProductId);
 
@@ -159,7 +173,9 @@ export class OrderService extends BaseCRUDService {
             metadata: {},
           });
 
-          this.cacheService.del(reconcileOrdersFromShopifyCacheKey(user.email));
+          if (!hasUpdatedOrder) {
+            hasUpdatedOrder = true;
+          }
 
           const sendInvoiceResult = await this.shopifyService.sendInvoice({
             orderId: shopifyOrderId,
@@ -169,6 +185,12 @@ export class OrderService extends BaseCRUDService {
           if (!sendInvoiceResult.success) {
             return generateInternalServerResult('Failed to send invoice');
           }
+        }
+
+        if (hasUpdatedOrder) {
+          this.eventEmitter.emit(APP_EVENT.ORDER_UPDATED, {
+            email: user.email,
+          } as OrderUpdatedEvent);
         }
       } catch (error) {
         this.logger.error(`Finalize order ${order.id} failed`, error.stack);
@@ -246,7 +268,9 @@ export class OrderService extends BaseCRUDService {
         result = await this.create(orderData);
       }
 
-      this.cacheService.del(reconcileOrdersFromShopifyCacheKey(result.email));
+      this.eventEmitter.emit(APP_EVENT.ORDER_UPDATED, {
+        email: result.email,
+      } as OrderUpdatedEvent);
 
       return { success: true, data: result };
     } catch (error) {
@@ -295,16 +319,6 @@ export class OrderService extends BaseCRUDService {
   }
 
   public async fetchAndReconcileOrdersFromShopify(email?: string) {
-    const cacheKey = reconcileOrdersFromShopifyCacheKey(email || 'all');
-    const cachedData = await this.cacheService.get(cacheKey);
-
-    if (cachedData) {
-      this.logger.log(
-        `Skip reconcile, still in cache window for ${email || 'all users'}`,
-      );
-      return;
-    }
-
     try {
       const shopifyOrders = await this.shopifyService.getListOfOrders(email);
       if (!shopifyOrders.length) return;
@@ -339,12 +353,15 @@ export class OrderService extends BaseCRUDService {
       this.logger.log(
         `Reconciled ${bulkOps.length} orders for ${email || 'all users'}`,
       );
-
-      await this.cacheService.set(cacheKey, '1', {
-        policy: SET_CACHE_POLICY.WITH_TTL,
-        value: CACHE_TTL_10_MINUTES,
-      });
     } catch (err) {
+      this.auditService.emitLog(
+        new ErrorLog({
+          action: APP_ACTION.FETCH_AND_RECONCILE_ORDER,
+          message: err.message,
+          logId: stringUtils.generateRandomId(),
+        }),
+      );
+
       this.logger.error(
         `Reconcile failed for ${email || 'all users'}`,
         err.stack,
@@ -384,7 +401,7 @@ export class OrderService extends BaseCRUDService {
           status: ORDER_STATUS.FAILED,
           metadata: {
             ...order.metadata,
-            error: 'Failed to create product',
+            reason: 'Failed to create product',
           },
         });
 
@@ -404,7 +421,7 @@ export class OrderService extends BaseCRUDService {
           metadata: {
             ...order.metadata,
             printifyProductId,
-            error: 'Failed to publish product to Shopify',
+            reason: CREATE_ORDER_FAIL_REASON.PUBLISH_PRODUCT_TO_SHOPIFY_FAILED,
           },
         });
 
@@ -421,7 +438,10 @@ export class OrderService extends BaseCRUDService {
         },
       });
 
-      this.cacheService.del(reconcileOrdersFromShopifyCacheKey(user.email));
+      this.eventEmitter.emit(APP_EVENT.ORDER_CREATED, {
+        email: user.email,
+        orderId: order.id,
+      } as OrderCreatedEvent);
 
       return { success: true, data: order };
     } catch (error) {

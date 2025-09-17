@@ -7,11 +7,9 @@ import { UploadImageDTO } from '@modules/printify/printify.dto';
 import { PrintifyService } from '@modules/printify/printify.service';
 
 import { INJECTION_TOKEN } from '@shared/constants';
-import { RequestUser } from '@shared/decorators/request-user';
 import { AuthGuard } from '@shared/guards/auth.guard';
-import { UserAuthProfile } from '@shared/types';
+import { UseCallQueue } from '@shared/interceptors/call-queue.interceptor';
 
-import { CreateProductDTO } from './product.dto';
 import { ProductService } from './product.service';
 
 @ApiTags('Products')
@@ -40,6 +38,7 @@ export class ProductController {
 
   @ApiOperation({ summary: 'upload image to printify' })
   @Post('uploads/images')
+  @UseCallQueue(5)
   public uploadImage(@Body() dto: UploadImageDTO): Promise<HttpResponse> {
     return this.printifyService.uploadImage(dto);
   }
