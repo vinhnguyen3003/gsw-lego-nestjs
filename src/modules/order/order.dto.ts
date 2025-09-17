@@ -1,5 +1,11 @@
 import { Transform } from 'class-transformer';
-import { IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
+import {
+  IsEnum,
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -9,49 +15,34 @@ import {
   SHOPIFY_FINANCIAL_STATUS,
   SHOPIFY_FULFILLMENT_STATUS,
 } from '@shared/constants';
+import { OnlyTextAndNumbers } from '@shared/decorators/sanitize-input';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
 
 export class PaginateListOfOrdersDTO extends PaginatedDateTimeDTO {
   protected parseFilters(): void {
     super.parseFilters();
 
-    if (this.fulfillmentStatus && Array.isArray(this.fulfillmentStatus)) {
+    if (this.fulfillmentStatus) {
       this.addFilter({
         fulfillmentStatus: { $in: this.fulfillmentStatus },
       });
-    } else if (this.fulfillmentStatus) {
-      this.addFilter({
-        fulfillmentStatus: this.fulfillmentStatus,
-      });
     }
 
-    if (this.financialStatus && Array.isArray(this.financialStatus)) {
+    if (this.financialStatus) {
       this.addFilter({
         financialStatus: { $in: this.financialStatus },
       });
-    } else if (this.financialStatus) {
-      this.addFilter({
-        financialStatus: this.financialStatus,
-      });
     }
 
-    if (this.deliveryStatus && Array.isArray(this.deliveryStatus)) {
+    if (this.deliveryStatus) {
       this.addFilter({
         deliveryStatus: { $in: this.deliveryStatus },
       });
-    } else if (this.deliveryStatus) {
-      this.addFilter({
-        deliveryStatus: this.deliveryStatus,
-      });
     }
 
-    if (this.orderStatus && Array.isArray(this.orderStatus)) {
+    if (this.orderStatus) {
       this.addFilter({
         status: { $in: this.orderStatus },
-      });
-    } else if (this.orderStatus) {
-      this.addFilter({
-        status: this.orderStatus,
       });
     }
   }
@@ -100,6 +91,13 @@ export class PaginateListOfOrdersDTO extends PaginatedDateTimeDTO {
   })
   @IsOptional()
   @IsString()
+  @MinLength(3)
   @MaxLength(60)
+  @OnlyTextAndNumbers({
+    includeWhitespaces: true,
+    onlyASCII: false,
+    throwOnError: true,
+    allowedSymbols: false,
+  })
   keyword: string;
 }

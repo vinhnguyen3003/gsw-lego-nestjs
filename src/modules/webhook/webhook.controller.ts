@@ -2,7 +2,7 @@ import { HttpResponse } from 'mvc-common-toolkit';
 
 import { Controller, Post, Req } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { OrderService } from '@modules/order/order.service';
 
@@ -11,7 +11,6 @@ import { isShopifyWebhookValid } from '@shared/utils/webhook';
 
 @ApiTags('Webhook')
 @Controller('webhooks')
-@ApiBearerAuth()
 export class WebhookController {
   constructor(
     protected configService: ConfigService,
