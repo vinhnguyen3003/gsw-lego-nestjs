@@ -107,38 +107,94 @@ export class PaginateListOfOrdersDTO extends PaginatedDateTimeDTO {
 export class ShippingAddressDTO {
   @ApiProperty()
   @IsString()
+  @MinLength(1)
+  @MaxLength(60)
+  @OnlyTextAndNumbers({
+    includeWhitespaces: true,
+    onlyASCII: false,
+    throwOnError: true,
+    allowedSymbols: false,
+  })
   firstName: string;
 
   @ApiProperty()
   @IsString()
+  @MinLength(1)
+  @MaxLength(60)
+  @OnlyTextAndNumbers({
+    includeWhitespaces: true,
+    onlyASCII: false,
+    throwOnError: true,
+    allowedSymbols: false,
+  })
   lastName: string;
 
   @ApiProperty()
   @IsString()
+  @MinLength(1)
+  @MaxLength(100)
+  @OnlyTextAndNumbers({
+    includeWhitespaces: true,
+    onlyASCII: false,
+    throwOnError: true,
+    allowedSymbols: false,
+  })
   address: string;
 
   @ApiProperty({
     example: 'VN',
   })
   @IsString()
+  @MinLength(1)
+  @MaxLength(10)
+  @OnlyTextAndNumbers({
+    includeWhitespaces: true,
+    onlyASCII: false,
+    throwOnError: true,
+    allowedSymbols: false,
+  })
   countryCode: string;
 
   @ApiProperty({
     example: '0909091234',
   })
   @IsString()
+  @MinLength(1)
+  @MaxLength(15)
+  @OnlyTextAndNumbers({
+    includeWhitespaces: true,
+    onlyASCII: false,
+    throwOnError: true,
+    allowedSymbols: false,
+  })
   phone: string;
 
   @ApiProperty({
     example: 'Ho Chi Minh',
   })
   @IsString()
+  @MinLength(1)
+  @MaxLength(100)
+  @OnlyTextAndNumbers({
+    includeWhitespaces: true,
+    onlyASCII: false,
+    throwOnError: true,
+    allowedSymbols: false,
+  })
   city: string;
 
   @ApiProperty({
     example: '70000',
   })
   @IsString()
+  @MinLength(1)
+  @MaxLength(60)
+  @OnlyTextAndNumbers({
+    includeWhitespaces: true,
+    onlyASCII: false,
+    throwOnError: true,
+    allowedSymbols: false,
+  })
   zip: string;
 }
 
