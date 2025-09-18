@@ -6,6 +6,8 @@ import { ProductModule } from '@modules/product/product.module';
 import { ShopifyModule } from '@modules/shopify/shopify.module';
 import { UserModule } from '@modules/user/user.module';
 
+import { OrderCronService } from './order-cron.service';
+import { OrderEventHandlerService } from './order-event-handler.service';
 import { OrderController } from './order.controller';
 import { Order, OrderSchema } from './order.model';
 import { OrderService } from './order.service';
@@ -19,11 +21,11 @@ import { OrderService } from './order.service';
       },
     ]),
     ShopifyModule,
-    ProductModule,
     UserModule,
     PrintifyModule,
+    ProductModule,
   ],
-  providers: [OrderService],
+  providers: [OrderService, OrderEventHandlerService, OrderCronService],
   exports: [OrderService],
   controllers: [OrderController],
 })

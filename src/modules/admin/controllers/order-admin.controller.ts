@@ -56,8 +56,6 @@ export class OrderAdminController {
       });
     }
 
-    this.orderService.handleFetchAndReconcileOrdersFromShopify();
-
     if (dto.keyword) {
       const userKeywordFilters = this.orderService.getOrderFilterByKeyword(
         dto.keyword,

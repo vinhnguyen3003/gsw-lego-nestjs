@@ -8,6 +8,7 @@ import { PrintifyService } from '@modules/printify/printify.service';
 
 import { INJECTION_TOKEN } from '@shared/constants';
 import { AuthGuard } from '@shared/guards/auth.guard';
+import { UseCallQueue } from '@shared/interceptors/call-queue.interceptor';
 
 import { ProductService } from './product.service';
 
@@ -37,6 +38,7 @@ export class ProductController {
 
   @ApiOperation({ summary: 'upload image to printify' })
   @Post('uploads/images')
+  @UseCallQueue(5)
   public uploadImage(@Body() dto: UploadImageDTO): Promise<HttpResponse> {
     return this.printifyService.uploadImage(dto);
   }

@@ -6,13 +6,17 @@ import { InjectModel } from '@nestjs/mongoose';
 
 import { PrintifyService } from '@modules/printify/printify.service';
 
-import { ENTITY_STATUS, PRODUCT_STATUS } from '@shared/constants';
-import { productTitleKey } from '@shared/key';
+import { productTitleCacheKey } from '@shared/cache-key';
+import {
+  CREATE_ORDER_FAIL_REASON,
+  ENTITY_STATUS,
+  PRODUCT_STATUS,
+} from '@shared/constants';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
 import { UserAuthProfile } from '@shared/types';
 import {
-  generateBadRequestResult,
   generateInternalServerResult,
+  generateUnprocessableEntityResult,
 } from '@shared/utils/operation-result';
 import {
   extractEnabledVariants,
@@ -43,12 +47,18 @@ export class ProductService extends BaseCRUDService {
     dto: CreateProductDTO,
     user: UserAuthProfile,
   ): Promise<OperationResult> {
-    const variant = await this.getVariantFromProduct();
+    const { variants } = await this.getVariantFromProduct();
 
-    const variantDetail = variant.variants.find((v) => v.id === dto.variantId);
+    const variantDetail = variants.find((v) => v.id === dto.variantId);
+    if (!variantDetail) {
+      return {
+        success: false,
+        message: `variant ${dto.variantId} not found`,
+      };
+    }
 
     const productData = {
-      title: productTitleKey(user.email),
+      title: productTitleCacheKey(user.email),
       variants: [
         {
           id: dto.variantId,
@@ -88,9 +98,12 @@ export class ProductService extends BaseCRUDService {
     if (!createPrintifyProductRes.success) {
       await this.updateById(createInternalProduct.id, {
         status: PRODUCT_STATUS.FAILED,
+        metadata: {
+          reason: CREATE_ORDER_FAIL_REASON.CREATE_PRINTIFY_PRODUCT_FAILED,
+        },
       });
 
-      return generateBadRequestResult(
+      return generateUnprocessableEntityResult(
         createPrintifyProductRes.message,
         createPrintifyProductRes.code,
       );

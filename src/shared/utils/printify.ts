@@ -1,17 +1,3 @@
-import { PaginationDTO } from '@shared/models/pagination.dto';
-
-export function normalizePrintifyPaginateResult(dto: PaginationDTO) {
-  const limit = dto.limit || 10;
-  const offset = dto.offset || 0;
-
-  const page = Math.floor(offset / limit) + 1;
-
-  return {
-    limit,
-    page,
-  };
-}
-
 export const DEFAULT_PRINTIFY_BLUEPRINT = {
   id: 145,
   title: 'Unisex Softstyle T-Shirt',
@@ -44,10 +30,10 @@ export const DEFAULT_PRINTIFY_PROVIDER = {
 };
 
 export const DEFAULT_SHOP = {
-  id: 23966509,
-  title: 'podbrick-staging',
+  id: 23900653,
+  title: 'PODBrick.com',
   sales_channel: 'shopify',
-  type: 'staging',
+  type: 'production ',
 };
 
 export const DEFAULT_PRODUCT_BASE_ID = '68afe1b8d30d17df120dd59d';
