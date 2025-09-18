@@ -30,10 +30,10 @@ export const DEFAULT_PRINTIFY_PROVIDER = {
 };
 
 export const DEFAULT_SHOP = {
-  id: 23900653,
-  title: 'PODBrick.com',
+  id: 23966509,
+  title: 'podbrick-staging',
   sales_channel: 'shopify',
-  type: 'production ',
+  type: 'staging',
 };
 
 export const DEFAULT_PRODUCT_BASE_ID = '68afe1b8d30d17df120dd59d';

@@ -52,7 +52,7 @@ export class OrderAdminController {
         const user = usersByEmail[email] as UserAuthProfile;
         if (!user) return;
 
-        this.orderService.handleFinalizePendingOrders(user);
+        this.orderService.finalizePendingOrders(user);
       });
     }
 

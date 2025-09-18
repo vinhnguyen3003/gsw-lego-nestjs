@@ -80,11 +80,9 @@ export const buildOrderData = (payload: any, webhookTime: Date): any => {
     email: payload.email,
     items: Array.isArray(payload.line_items)
       ? payload.line_items.map((item, index) => ({
-          id: item.id,
+          id: item.admin_graphql_api_id,
           title: item.title || `Item ${index + 1}`,
           quantity: item.quantity || 1,
-          image: item.image || {},
-          variant: item.variant || {},
         }))
       : [],
     shippingAddress: payload.shipping_address
