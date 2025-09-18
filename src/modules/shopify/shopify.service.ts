@@ -82,13 +82,13 @@ export class ShopifyService extends PartnerService {
 
   public async getListOfOrders(
     email?: string,
-    options?: { updated_at_min?: string; cursor?: string },
+    options?: { updatedSince?: string; cursor?: string },
   ) {
     let queryParts: string[] = [];
 
     if (email) queryParts.push(`email:${email}`);
-    if (options?.updated_at_min) {
-      queryParts.push(`updated_at:>"${options.updated_at_min}"`);
+    if (options?.updatedSince) {
+      queryParts.push(`updated_at:>"${options.updatedSince}"`);
     }
 
     const query = queryParts.length ? queryParts.join(' ') : undefined;

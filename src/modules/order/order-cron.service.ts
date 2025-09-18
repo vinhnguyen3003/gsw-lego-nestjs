@@ -47,7 +47,12 @@ export class OrderCronService {
         (await this.orderService.getMaxUpdatedAt());
 
       if (!lastUpdatedAt) {
-        lastUpdatedAt = new Date(2000, 0, 1).toISOString();
+        const today = new Date();
+
+        const thirtyDaysAgo = new Date(today);
+        thirtyDaysAgo.setDate(today.getDate() - 30);
+
+        lastUpdatedAt = thirtyDaysAgo.toISOString();
       }
 
       this.logger.log(`Fetching orders updated since ${lastUpdatedAt}`);
@@ -61,7 +66,7 @@ export class OrderCronService {
         const { orders, pageInfo } = await this.shopifyService.getListOfOrders(
           email,
           {
-            updated_at_min: lastUpdatedAt,
+            updatedSince: lastUpdatedAt,
             cursor,
           },
         );
@@ -111,12 +116,12 @@ export class OrderCronService {
         `Reconciled ${bulkOps.length} orders for ${email || 'all users'}`,
       );
 
-      const maxUpdatedAt = allOrders.reduce((max, o) => {
-        const cur = new Date(o.updatedAt).getTime();
-        return cur > max ? cur : max;
+      const latestUpdatedAt = allOrders.reduce((latestTime, order) => {
+        const orderTime = new Date(order.updatedAt).getTime();
+        return orderTime > latestTime ? orderTime : latestTime;
       }, new Date(lastUpdatedAt).getTime());
 
-      this.cacheService.set(cacheKey, new Date(maxUpdatedAt).toISOString(), {
+      this.cacheService.set(cacheKey, new Date(latestUpdatedAt).toISOString(), {
         policy: SET_CACHE_POLICY.WITH_TTL,
         value: CACHE_TTL_1_HOUR,
       });
@@ -124,7 +129,7 @@ export class OrderCronService {
       this.logger.log(
         `Reconciled ${bulkOps.length} orders for ${
           email || 'all users'
-        } | lastUpdatedAt=${new Date(maxUpdatedAt).toISOString()}`,
+        } | lastUpdatedAt=${new Date(latestUpdatedAt).toISOString()}`,
       );
     } catch (err) {
       this.auditService.emitLog(

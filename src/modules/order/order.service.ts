@@ -217,7 +217,7 @@ export class OrderService extends BaseCRUDService {
         break;
 
       default:
-        this.logger.error('Unhandled webhook topic');
+        this.logger.error(`Unhandled webhook topic: ${topic}`);
 
         this.auditService.emitLog(
           new ErrorLog({
@@ -255,11 +255,26 @@ export class OrderService extends BaseCRUDService {
       let result: any;
 
       if (existingOrder) {
-        const updateData = Object.assign(
-          {},
-          existingOrder.toObject(),
-          orderData,
-        );
+        const updateData = {
+          email: orderData.email ?? existingOrder.email,
+          financialStatus:
+            orderData.financialStatus ?? existingOrder.financialStatus,
+          fulfillmentStatus:
+            orderData.fulfillmentStatus ?? existingOrder.fulfillmentStatus,
+          shippingAddress:
+            orderData.shippingAddress ?? existingOrder.shippingAddress,
+          totalPrice: orderData.totalPrice ?? existingOrder.totalPrice,
+          webhookUpdatedAt: webhookTime,
+          lastWebhookType:
+            orderData.lastWebhookType ?? existingOrder.lastWebhookType,
+          shopifyCreatedAt:
+            orderData.shopifyCreatedAt ?? existingOrder.shopifyCreatedAt,
+          shopifyUpdatedAt:
+            orderData.shopifyUpdatedAt ?? existingOrder.shopifyUpdatedAt,
+          cancelledAt: orderData.cancelledAt ?? existingOrder.cancelledAt,
+          items: existingOrder.items,
+        };
+
         result = await this.updateById(existingOrder.id, updateData);
       } else {
         result = await this.create(orderData);
