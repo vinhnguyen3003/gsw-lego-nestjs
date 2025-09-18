@@ -6,16 +6,15 @@ import { InjectModel } from '@nestjs/mongoose';
 
 import { PrintifyService } from '@modules/printify/printify.service';
 
+import { productTitleCacheKey } from '@shared/cache-key';
 import {
   CREATE_ORDER_FAIL_REASON,
   ENTITY_STATUS,
   PRODUCT_STATUS,
 } from '@shared/constants';
-import { productTitleKey } from '@shared/key';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
 import { UserAuthProfile } from '@shared/types';
 import {
-  generateBadRequestResult,
   generateInternalServerResult,
   generateUnprocessableEntityResult,
 } from '@shared/utils/operation-result';
@@ -59,7 +58,7 @@ export class ProductService extends BaseCRUDService {
     }
 
     const productData = {
-      title: productTitleKey(user.email),
+      title: productTitleCacheKey(user.email),
       variants: [
         {
           id: dto.variantId,
