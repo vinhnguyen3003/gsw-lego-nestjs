@@ -4,7 +4,6 @@ import {
   CacheService,
   ErrorLog,
   OperationResult,
-  SET_CACHE_POLICY,
   stringUtils,
 } from 'mvc-common-toolkit';
 
@@ -21,8 +20,6 @@ import { reconcileOrdersFromShopifyCacheKey } from '@shared/cache-key';
 import {
   APP_ACTION,
   APP_EVENT,
-  CACHE_TTL_5_MINUTES,
-  CACHE_TTL_10_MINUTES,
   CREATE_ORDER_FAIL_REASON,
   INJECTION_TOKEN,
   ORDER_STATUS,
@@ -220,7 +217,7 @@ export class OrderService extends BaseCRUDService {
         break;
 
       default:
-        this.logger.error('Unhandled webhook topic');
+        this.logger.error(`Unhandled webhook topic: ${topic}`);
 
         this.auditService.emitLog(
           new ErrorLog({
@@ -258,11 +255,26 @@ export class OrderService extends BaseCRUDService {
       let result: any;
 
       if (existingOrder) {
-        const updateData = Object.assign(
-          {},
-          existingOrder.toObject(),
-          orderData,
-        );
+        const updateData = {
+          email: orderData.email ?? existingOrder.email,
+          financialStatus:
+            orderData.financialStatus ?? existingOrder.financialStatus,
+          fulfillmentStatus:
+            orderData.fulfillmentStatus ?? existingOrder.fulfillmentStatus,
+          shippingAddress:
+            orderData.shippingAddress ?? existingOrder.shippingAddress,
+          totalPrice: orderData.totalPrice ?? existingOrder.totalPrice,
+          webhookUpdatedAt: webhookTime,
+          lastWebhookType:
+            orderData.lastWebhookType ?? existingOrder.lastWebhookType,
+          shopifyCreatedAt:
+            orderData.shopifyCreatedAt ?? existingOrder.shopifyCreatedAt,
+          shopifyUpdatedAt:
+            orderData.shopifyUpdatedAt ?? existingOrder.shopifyUpdatedAt,
+          cancelledAt: orderData.cancelledAt ?? existingOrder.cancelledAt,
+          items: existingOrder.items,
+        };
+
         result = await this.updateById(existingOrder.id, updateData);
       } else {
         result = await this.create(orderData);
@@ -315,57 +327,6 @@ export class OrderService extends BaseCRUDService {
       );
 
       return generateBadRequestResult(error.message);
-    }
-  }
-
-  public async fetchAndReconcileOrdersFromShopify(email?: string) {
-    try {
-      const shopifyOrders = await this.shopifyService.getListOfOrders(email);
-      if (!shopifyOrders.length) return;
-
-      const bulkOps = shopifyOrders.map((o: any) => ({
-        updateOne: {
-          filter: { externalId: o.id },
-          update: {
-            $set: {
-              externalId: o.id,
-              name: o.name,
-              financialStatus:
-                o.displayFinancialStatus?.toLowerCase() ||
-                SHOPIFY_FINANCIAL_STATUS.PENDING,
-              fulfillmentStatus:
-                o.displayFulfillmentStatus?.toLowerCase() ||
-                SHOPIFY_FULFILLMENT_STATUS.FULFILLED,
-              deliveryStatus:
-                o.fulfillments?.[0]?.displayStatus?.toLowerCase() ||
-                SHOPIFY_DELIVERY_STATUS.NOT_DELIVERED,
-              totalPrice: o.totalPriceSet?.shopMoney,
-              email: o.email,
-              shippingAddress: o.shippingAddress,
-              items: o.lineItems?.edges.map((li: any) => li.node) || [],
-            },
-          },
-          upsert: true,
-        },
-      }));
-
-      await this.bulkUpsert(bulkOps);
-      this.logger.log(
-        `Reconciled ${bulkOps.length} orders for ${email || 'all users'}`,
-      );
-    } catch (err) {
-      this.auditService.emitLog(
-        new ErrorLog({
-          action: APP_ACTION.FETCH_AND_RECONCILE_ORDER,
-          message: err.message,
-          logId: stringUtils.generateRandomId(),
-        }),
-      );
-
-      this.logger.error(
-        `Reconcile failed for ${email || 'all users'}`,
-        err.stack,
-      );
     }
   }
 
@@ -454,5 +415,13 @@ export class OrderService extends BaseCRUDService {
 
       return generateInternalServerResult('Unexpected error placing order');
     }
+  }
+
+  public async getMaxUpdatedAt(): Promise<string | null> {
+    const result = await this.model.aggregate([
+      { $group: { _id: null, maxDate: { $max: '$updatedAt' } } },
+    ]);
+
+    return result.length ? result[0].maxDate.toISOString() : null;
   }
 }

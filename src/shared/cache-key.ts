@@ -5,3 +5,8 @@ export const getAllItemTagsByFilterCacheKey = (
 
 export const reconcileOrdersFromShopifyCacheKey = (email: string) =>
   `orders:reconcile:${email}`;
+
+export const productTitleCacheKey = (email: string) =>
+  `This is a custom product of ${email}`;
+
+export const ordersLastUpdatedAtCacheKey = () => `shopify:last_updated_at`;

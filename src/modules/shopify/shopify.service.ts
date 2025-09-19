@@ -58,10 +58,7 @@ export class ShopifyService extends PartnerService {
   }
 
   protected get shopifyAdminUrl(): string {
-    return this.configService.get(
-      ENV_KEY.SHOPIFY_ADMIN_URL,
-      '/admin/api/2025-07/graphql.json',
-    );
+    return this.configService.getOrThrow(ENV_KEY.SHOPIFY_ADMIN_URL);
   }
 
   protected async sendGraphql(
@@ -83,26 +80,40 @@ export class ShopifyService extends PartnerService {
     };
   }
 
-  public async getListOfOrders(email?: string) {
-    const query = email ? `email:${email}` : undefined;
+  public async getListOfOrders(
+    email?: string,
+    options?: { updatedSince?: string; cursor?: string },
+  ) {
+    let queryParts: string[] = [];
+
+    if (email) queryParts.push(`email:${email}`);
+    if (options?.updatedSince) {
+      queryParts.push(`updated_at:>"${options.updatedSince}"`);
+    }
+
+    const query = queryParts.length ? queryParts.join(' ') : undefined;
 
     const variables = {
-      first: 250,
+      first: 100,
+      after: options?.cursor || null,
       query,
     };
 
     const gqlQuery = `
-    query getOrders($first: Int!, $query: String) {
+    query getOrders($first: Int!, $after: String, $query: String) {
       orders(
-        first: $first, 
-        query: $query, 
-        sortKey: CREATED_AT, 
-        reverse: true
+        first: $first,
+        after: $after,
+        query: $query,
+        sortKey: UPDATED_AT,
+        reverse: false
       ) {
         edges {
+          cursor
           node {
             id
             name
+            updatedAt
             displayFinancialStatus
             displayFulfillmentStatus
             totalPriceSet { shopMoney { amount currencyCode } }
@@ -125,14 +136,28 @@ export class ShopifyService extends PartnerService {
             }
           }
         }
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
       }
     }
   `;
 
     const response = await this.sendGraphql(gqlQuery, variables);
-    if (!response.success) return [];
 
-    return response.data.orders?.edges.map((e: any) => e.node) || [];
+    if (!response.success) {
+      return { orders: [], pageInfo: { hasNextPage: false, endCursor: null } };
+    }
+
+    const orders = response.data.orders?.edges.map((e: any) => e.node) || [];
+
+    const pageInfo = response.data.orders?.pageInfo || {
+      hasNextPage: false,
+      endCursor: null,
+    };
+
+    return { orders, pageInfo };
   }
 
   public async createOrder(payload: ShopifyOrderPayload) {
