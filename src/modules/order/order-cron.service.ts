@@ -1,3 +1,4 @@
+import * as dayjs from 'dayjs';
 import {
   AuditService,
   CacheService,
@@ -42,18 +43,14 @@ export class OrderCronService {
   public async fetchAndReconcileOrdersFromShopify(email?: string) {
     try {
       const cacheKey = ordersLastUpdatedAtCacheKey();
-      let lastUpdatedAt =
-        (await this.cacheService.get(cacheKey)) ||
-        (await this.orderService.getMaxUpdatedAt());
+      const rawLastUpdates = await Promise.all([
+        this.cacheService.get(cacheKey),
+        this.orderService.getMaxUpdatedAt(),
+      ]);
 
-      if (!lastUpdatedAt) {
-        const today = new Date();
-
-        const thirtyDaysAgo = new Date(today);
-        thirtyDaysAgo.setDate(today.getDate() - 30);
-
-        lastUpdatedAt = thirtyDaysAgo.toISOString();
-      }
+      const lastUpdatedAt =
+        rawLastUpdates.filter(Boolean).map((i) => dayjs(i).toISOString())[0] ||
+        dayjs().toISOString();
 
       this.logger.log(`Fetching orders updated since ${lastUpdatedAt}`);
 
@@ -61,6 +58,8 @@ export class OrderCronService {
       let cursor: string | null = null;
 
       const allOrders: any[] = [];
+
+      const now = new Date();
 
       while (hasNextPage) {
         const { orders, pageInfo } = await this.shopifyService.getListOfOrders(
@@ -75,8 +74,8 @@ export class OrderCronService {
           allOrders.push(...orders);
         }
 
-        hasNextPage = pageInfo?.hasNextPage || false;
-        cursor = pageInfo?.endCursor || null;
+        hasNextPage = pageInfo?.hasNextPage ?? false;
+        cursor = pageInfo?.endCursor;
       }
 
       if (!allOrders.length) {
@@ -116,12 +115,7 @@ export class OrderCronService {
         `Reconciled ${bulkOps.length} orders for ${email || 'all users'}`,
       );
 
-      const latestUpdatedAt = allOrders.reduce((latestTime, order) => {
-        const orderTime = new Date(order.updatedAt).getTime();
-        return orderTime > latestTime ? orderTime : latestTime;
-      }, new Date(lastUpdatedAt).getTime());
-
-      this.cacheService.set(cacheKey, new Date(latestUpdatedAt).toISOString(), {
+      this.cacheService.set(cacheKey, now.toISOString(), {
         policy: SET_CACHE_POLICY.WITH_TTL,
         value: CACHE_TTL_1_HOUR,
       });
@@ -129,7 +123,7 @@ export class OrderCronService {
       this.logger.log(
         `Reconciled ${bulkOps.length} orders for ${
           email || 'all users'
-        } | lastUpdatedAt=${new Date(latestUpdatedAt).toISOString()}`,
+        } | lastUpdatedAt=${now.toISOString()}`,
       );
     } catch (err) {
       this.auditService.emitLog(
