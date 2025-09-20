@@ -184,11 +184,6 @@ export class ShopifyService extends PartnerService {
 
     const variables = {
       order,
-      //NOTE - if do not want to send confirmation mail, remove options here
-      options: {
-        sendReceipt: true,
-        sendFulfillmentReceipt: true,
-      },
     };
 
     const gqlMutation = `
