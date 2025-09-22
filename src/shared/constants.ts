@@ -109,6 +109,12 @@ export enum ENTITY_STATUS {
   INACTIVE = 'inactive',
 }
 
+export enum USER_LABEL {
+  NEW = 'new',
+  VIP = 'vip',
+  LOYAL = 'loyal',
+}
+
 export enum GATEWAYS_ACCOUNT {
   DEFAULT_ACCOUNT = 'defaultaccount',
 }
