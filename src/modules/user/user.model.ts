@@ -81,7 +81,6 @@ export class User {
 
   @Prop({
     type: String,
-    enum: USER_LABEL,
     default: USER_LABEL.NEW,
     nullable: true,
   })
