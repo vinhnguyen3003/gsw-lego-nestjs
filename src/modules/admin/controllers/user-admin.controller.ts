@@ -5,7 +5,6 @@ import {
   Body,
   Controller,
   Get,
-  HttpStatus,
   Param,
   Post,
   Put,
@@ -15,6 +14,7 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { CharacterService } from '@modules/character/character.service';
+import { OrderService } from '@modules/order/order.service';
 import { UpdateUserDTO } from '@modules/user/user.dto';
 import { UserDocument } from '@modules/user/user.model';
 import { UserService } from '@modules/user/user.service';
@@ -36,6 +36,7 @@ export class UserAdminController {
     protected userService: UserService,
     protected userAdminService: UserAdminService,
     protected characterService: CharacterService,
+    protected orderService: OrderService,
   ) {}
 
   @Get()
@@ -53,20 +54,25 @@ export class UserAdminController {
     }
 
     const result = await this.userService.paginate(dto);
+
     const arrayIds = result.rows.map((i) => i.id);
+    const arrayEmails = result.rows.map((i) => i.email);
 
-    const getTotalCharactersResult =
-      await this.characterService.getTotalCharactersByUserId(arrayIds);
+    const [charactersRes, ordersRes] = await Promise.all([
+      this.characterService.getTotalCharactersByUserId(arrayIds),
+      this.orderService.getTotalOrdersByUserEmail(arrayEmails),
+    ]);
 
-    if (!getTotalCharactersResult.success) {
-      return getTotalCharactersResult;
-    }
+    if (!charactersRes.success) return charactersRes;
+    if (!ordersRes.success) return ordersRes;
 
-    const countMap = keyBy(getTotalCharactersResult.data, 'userId');
+    const countCharactersMap = keyBy(charactersRes.data, 'userId');
+    const countOrdersMap = keyBy(ordersRes.data, 'userEmail');
 
     result.rows = result.rows.map((i: UserDocument) => ({
       user: extractPublicUserInfo(i),
-      totalCharacters: countMap[i.id]?.total || 0,
+      totalCharacters: countCharactersMap[i.id]?.total || 0,
+      totalOrders: countOrdersMap[i.email]?.total || 0,
     }));
 
     return {

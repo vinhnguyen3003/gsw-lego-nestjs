@@ -17,9 +17,6 @@ export class Order {
   @Prop({ type: String, required: false, unique: true, index: true })
   externalId: string;
 
-  @Prop({ type: String, default: null, index: true })
-  userId: string;
-
   @Prop({ type: String, index: true })
   name: string;
 

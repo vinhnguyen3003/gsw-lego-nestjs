@@ -341,7 +341,6 @@ export class OrderService extends BaseCRUDService {
     dto: PlaceOrderDTO,
   ): Promise<OperationResult> {
     const order: OrderDocument = await this.create({
-      userId: user.id,
       email: user.email,
       shippingAddress: {
         firstName: dto.shippingAddress.firstName,
@@ -507,5 +506,33 @@ export class OrderService extends BaseCRUDService {
     ]);
 
     return result.length ? result[0].maxDate.toISOString() : null;
+  }
+
+  public async getTotalOrdersByUserEmail(
+    userEmails: string[],
+  ): Promise<OperationResult> {
+    const aggregateResult = await this.model.aggregate([
+      {
+        $match: { email: { $in: userEmails } },
+      },
+      {
+        $group: {
+          _id: '$email',
+          total: { $sum: 1 },
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          userEmail: '$_id',
+          total: 1,
+        },
+      },
+    ]);
+
+    return {
+      success: true,
+      data: aggregateResult,
+    };
   }
 }
