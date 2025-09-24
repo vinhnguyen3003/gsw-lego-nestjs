@@ -25,6 +25,7 @@ import { OrderService } from './order.service';
     PrintifyModule,
     ProductModule,
   ],
+  controllers: [OrderController],
   providers: [OrderService, OrderEventHandlerService, OrderCronService],
   exports: [OrderService],
   controllers: [OrderController],

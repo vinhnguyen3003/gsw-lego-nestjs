@@ -13,6 +13,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import {
   ORDER_STATUS,
+  PRINTIFY_IMAGE_SCALE,
   SHOPIFY_DELIVERY_STATUS,
   SHOPIFY_FINANCIAL_STATUS,
   SHOPIFY_FULFILLMENT_STATUS,
@@ -220,4 +221,10 @@ export class PlaceOrderDTO {
   @ValidateNested()
   @Type(() => ShippingAddressDTO)
   shippingAddress: ShippingAddressDTO;
+
+  @ApiProperty({
+    enum: PRINTIFY_IMAGE_SCALE,
+  })
+  @IsEnum(PRINTIFY_IMAGE_SCALE)
+  scale: PRINTIFY_IMAGE_SCALE;
 }
