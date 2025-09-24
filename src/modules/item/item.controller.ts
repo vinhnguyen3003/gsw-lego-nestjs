@@ -87,4 +87,20 @@ export class ItemController {
       data: getAllItemTagsResult.data,
     };
   }
+
+  @Get('tags/grouped-by-category')
+  @ApiOperation({ summary: 'Get all item tags grouped by category' })
+  public async getAllItemTagsGroupedByCategory(): Promise<HttpResponse> {
+    const getAllItemTagsResult =
+      await this.itemService.getAllItemTagsGroupedByCategory();
+
+    if (!getAllItemTagsResult.success) {
+      return getAllItemTagsResult;
+    }
+
+    return {
+      success: true,
+      data: getAllItemTagsResult.data,
+    };
+  }
 }

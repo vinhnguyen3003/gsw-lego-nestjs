@@ -1,4 +1,6 @@
+import * as _ from 'lodash';
 import { Model } from 'mongoose';
+import { OperationResult } from 'mvc-common-toolkit';
 
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
@@ -70,5 +72,34 @@ export class ItemService extends BaseCRUDService implements OnModuleInit {
 
       this.logger.log('Default items initialized.');
     }
+  }
+
+  public async getAllItemTagsGroupedByCategory(): Promise<OperationResult> {
+    const categories = await this.itemCategoryService.getAll();
+    const categoryIds = categories.map((c) => c.id);
+
+    const tags = await this.itemTagService.getAll({
+      categoryIds: { $in: categoryIds },
+    });
+
+    const categoryTagPairs = tags.flatMap((tag) =>
+      tag.categoryIds.map((categoryId: string) => ({
+        categoryId,
+        tag: { id: tag.id, name: tag.name, metadata: tag.metadata },
+      })),
+    );
+
+    const groupedTags = _.groupBy(categoryTagPairs, 'categoryId');
+
+    const tagsGroupedByCategory = categories.map((category) => ({
+      categoryId: category.id,
+      categoryName: category.name,
+      tags: (groupedTags[category.id] || []).map((p) => p.tag),
+    }));
+
+    return {
+      success: true,
+      data: tagsGroupedByCategory,
+    };
   }
 }
