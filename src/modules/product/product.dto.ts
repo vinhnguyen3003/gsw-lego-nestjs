@@ -1,4 +1,6 @@
-import { IsNotEmpty, IsNumber, IsString } from 'class-validator';
+import { IsEnum, IsNotEmpty, IsNumber, IsString } from 'class-validator';
+
+import { PRINTIFY_IMAGE_SCALE } from '@shared/constants';
 
 export class CreateProductDTO {
   @IsString()
@@ -10,4 +12,7 @@ export class CreateProductDTO {
   @IsString()
   @IsNotEmpty()
   position: string;
+
+  @IsEnum(PRINTIFY_IMAGE_SCALE)
+  scale: PRINTIFY_IMAGE_SCALE;
 }
