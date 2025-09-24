@@ -28,6 +28,5 @@ import { OrderService } from './order.service';
   controllers: [OrderController],
   providers: [OrderService, OrderEventHandlerService, OrderCronService],
   exports: [OrderService],
-  controllers: [OrderController],
 })
 export class OrderModule {}
