@@ -1,3 +1,5 @@
+import * as crypto from 'crypto';
+
 export const getAllItemTagsByFilterCacheKey = (
   tags: string[],
   groupBy: string,
@@ -10,3 +12,12 @@ export const productTitleCacheKey = (email: string) =>
   `This is a custom product of ${email}`;
 
 export const ordersLastUpdatedAtCacheKey = () => `shopify:last_updated_at`;
+export const cacheAllTagPattern = 'admin:tags:*';
+export const cacheAllItemsPattern = 'admin:items:*';
+
+export const generateFilterHash = (filter: any) => {
+  return crypto
+    .createHash('sha256')
+    .update(JSON.stringify(filter || {}))
+    .digest('hex');
+};
