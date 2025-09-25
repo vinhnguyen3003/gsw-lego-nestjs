@@ -191,7 +191,7 @@ export class CharacterService extends BaseCRUDService {
         return generateForbiddenResult('permission denied');
       }
 
-      await this.forceDeleteById(characterId);
+      await this.deleteById(characterId);
 
       return {
         success: true,

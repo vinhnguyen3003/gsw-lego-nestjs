@@ -143,7 +143,7 @@ export class ItemAdminController {
   public async deleteItemById(
     @Param('itemId') itemId: string,
   ): Promise<HttpResponse> {
-    await this.itemService.forceDeleteById(itemId);
+    await this.itemService.deleteById(itemId);
 
     return {
       success: true,

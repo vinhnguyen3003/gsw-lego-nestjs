@@ -3,7 +3,10 @@ import { IsArray, IsOptional, IsString, ValidateNested } from 'class-validator';
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { TrimAndLowercase } from '@shared/decorators/sanitize-input';
+import {
+  OnlyTextAndNumbers,
+  TrimAndLowercase,
+} from '@shared/decorators/sanitize-input';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
 
 import { I18nDTO } from './item-admin.dto';
@@ -44,6 +47,12 @@ export class CreateTagDTO {
     description: 'Tag name',
   })
   @IsString()
+  @OnlyTextAndNumbers({
+    includeWhitespaces: false,
+    onlyASCII: true,
+    throwOnError: true,
+    allowedSymbols: false,
+  })
   name: string;
 
   @ApiProperty({ type: I18nDTO })

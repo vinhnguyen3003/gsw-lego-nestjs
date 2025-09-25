@@ -150,7 +150,7 @@ export class TagAdminController {
       return generateNotFoundResult('tag not found');
     }
 
-    await this.itemTagService.forceDeleteById(tagId);
+    await this.itemTagService.deleteById(tagId);
 
     return {
       success: true,

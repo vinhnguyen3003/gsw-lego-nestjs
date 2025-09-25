@@ -4,6 +4,7 @@ import { CommGatewayModule } from '@modules/comm-gateway/comm-gateway.module';
 import { UserSocialAccountModule } from '@modules/user-social-account/user-social-account.module';
 import { UserModule } from '@modules/user/user.module';
 
+import { AdminAuthGuard } from '@shared/guards/admin-auth.guard';
 import { AuthGuard } from '@shared/guards/auth.guard';
 
 import { AuthController } from './auth.controller';
@@ -12,8 +13,8 @@ import { AuthService } from './auth.service';
 @Global()
 @Module({
   imports: [UserModule, CommGatewayModule, UserSocialAccountModule],
-  providers: [AuthGuard, AuthService],
-  exports: [AuthGuard, AuthService],
+  providers: [AuthGuard, AuthService, AdminAuthGuard],
+  exports: [AuthGuard, AuthService, AdminAuthGuard],
   controllers: [AuthController],
 })
 export class AuthModule {}
