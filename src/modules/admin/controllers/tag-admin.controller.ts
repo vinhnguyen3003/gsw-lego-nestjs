@@ -21,12 +21,8 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { ItemTagService } from '@modules/item-tag/item-tag.service';
 
-import {
-  buildCacheKey,
-  buildPaginateCacheKey,
-  cacheAllTagPattern,
-} from '@shared/cache-key';
-import { CACHE_TTL_1_DAY, ERR_CODE, INJECTION_TOKEN } from '@shared/constants';
+import { cacheAllTagPattern } from '@shared/cache-key';
+import { ERR_CODE, INJECTION_TOKEN } from '@shared/constants';
 import { AdminAuthGuard } from '@shared/guards/admin-auth.guard';
 import {
   generateConflictResult,
@@ -56,27 +52,7 @@ export class TagAdminController {
   async getAllItemTagsByFilter(
     @Query() dto: PaginateTagsDTO,
   ): Promise<HttpResponse> {
-    const cacheKey = buildPaginateCacheKey(
-      'tags',
-      dto.filter,
-      dto.limit,
-      dto.offset,
-    );
-
-    const cachedData = await this.cacheService.get(cacheKey);
-    if (cachedData) {
-      return {
-        success: true,
-        data: objectHelper.tryParseStringIntoCorrectData(cachedData),
-      };
-    }
-
     const paginateResult = await this.itemTagService.paginate(dto);
-
-    await this.cacheService.set(cacheKey, JSON.stringify(paginateResult), {
-      policy: SET_CACHE_POLICY.WITH_TTL,
-      value: CACHE_TTL_1_DAY,
-    });
 
     return {
       success: true,
@@ -87,25 +63,10 @@ export class TagAdminController {
   @Get(':tagId')
   @ApiOperation({ summary: 'Get tag by ID' })
   public async getItem(@Param('tagId') tagId: string): Promise<HttpResponse> {
-    const cacheKey = buildCacheKey('tags', 'getById', { tagId });
-
-    const cached = await this.cacheService.get(cacheKey);
-    if (cached) {
-      return {
-        success: true,
-        data: objectHelper.tryParseStringIntoCorrectData(cached),
-      };
-    }
-
     const getItemResult = await this.itemTagService.getById(tagId);
     if (!getItemResult) {
       return generateNotFoundResult('tag not found');
     }
-
-    await this.cacheService.set(cacheKey, JSON.stringify(getItemResult), {
-      policy: SET_CACHE_POLICY.WITH_TTL,
-      value: CACHE_TTL_1_DAY,
-    });
 
     return {
       success: true,
