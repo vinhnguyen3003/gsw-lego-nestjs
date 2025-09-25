@@ -173,6 +173,7 @@ export class AuthController {
   @Post('change-password')
   @ApplyRateLimiting(2)
   @UseGuards(AuthGuard)
+  @UseCallQueue()
   @ApiBearerAuth()
   @ApiOperation({ summary: 'user change password' })
   public async changePassword(
@@ -185,14 +186,19 @@ export class AuthController {
       return generateNotFoundResult('user not found');
     }
 
-    const isOldPasswordValid = await bcryptHelper.compare(
-      dto.oldPassword,
-      foundUser.password,
-    );
+    const validationResult = dto.validate(!!foundUser.password);
+
+    if (!validationResult.success) {
+      return validationResult;
+    }
+
+    const isOldPasswordValid = !foundUser.password
+      ? true
+      : await bcryptHelper.compare(dto.oldPassword, foundUser.password);
 
     if (!isOldPasswordValid) {
       return generateBadRequestResult(
-        'old password not correct',
+        'Old password is incorrect',
         ERR_CODE.OLD_PASSWORD_INCORRECT,
       );
     }
@@ -305,6 +311,7 @@ export class AuthController {
   }
 
   @Get('login/social')
+  @ApplyRateLimiting(10)
   @ApiOperation({ summary: 'Get provider URL for social login' })
   public async getSocialLoginProviderUrl(
     @Query() dto: SocialAccountDTO,

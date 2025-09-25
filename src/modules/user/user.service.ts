@@ -15,6 +15,7 @@ import { CheckValidationDTO } from '@modules/auth/auth.dto';
 
 import { APP_ACTION, ERR_CODE, INJECTION_TOKEN } from '@shared/constants';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
+import { escapeRegex } from '@shared/utils/email';
 import {
   generateConflictResult,
   generateInternalServerResult,
@@ -40,6 +41,24 @@ export class UserService extends BaseCRUDService {
     protected configService: ConfigService,
   ) {
     super(model);
+  }
+
+  public getUserFilterByKeyword(keyword: string) {
+    const escaped = escapeRegex(keyword);
+    return [
+      {
+        username: {
+          $regex: `.*${escaped}.*`,
+          $options: 'i',
+        },
+      },
+      {
+        email: {
+          $regex: `.*${escaped}.*`,
+          $options: 'i',
+        },
+      },
+    ];
   }
 
   public async verifyUserUniqueness(

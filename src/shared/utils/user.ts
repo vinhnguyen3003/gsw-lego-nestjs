@@ -1,6 +1,7 @@
+import { SystemUserDocument } from '@modules/system-user/system-user.model';
 import { UserDocument } from '@modules/user/user.model';
 
-import { UserAuthProfile } from '@shared/types';
+import { SystemUserAuthProfile, UserAuthProfile } from '@shared/types';
 
 export const extractPublicUserInfo = (user: UserDocument): UserAuthProfile => {
   if (!user) return null;
@@ -29,9 +30,24 @@ export const extractPublicUserInfo = (user: UserDocument): UserAuthProfile => {
     birthdate,
     country,
     status,
-    hasPassword: password != null,
     location,
     phone,
     city,
+    hasPassword: !!password,
+  };
+};
+
+export const extractSystemUserInfo = (
+  user: SystemUserDocument,
+): SystemUserAuthProfile => {
+  if (!user) return null;
+
+  const { id, username, status, fullName } = user;
+
+  return {
+    id,
+    username,
+    status,
+    fullName,
   };
 };
