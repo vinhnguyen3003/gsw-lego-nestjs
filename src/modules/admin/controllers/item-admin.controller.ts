@@ -1,11 +1,16 @@
-import { isMongoId } from 'class-validator';
-import { HttpResponse } from 'mvc-common-toolkit';
+import {
+  CacheService,
+  HttpResponse,
+  SET_CACHE_POLICY,
+  objectHelper,
+} from 'mvc-common-toolkit';
 
 import {
   Body,
   Controller,
   Delete,
   Get,
+  Inject,
   Param,
   Post,
   Put,
@@ -16,7 +21,12 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { ItemService } from '@modules/item/item.service';
 
-import { ERR_CODE } from '@shared/constants';
+import {
+  buildCacheKey,
+  buildPaginateCacheKey,
+  cacheAllItemsPattern,
+} from '@shared/cache-key';
+import { CACHE_TTL_1_DAY, INJECTION_TOKEN } from '@shared/constants';
 import { AdminAuthGuard } from '@shared/guards/admin-auth.guard';
 import {
   generateConflictResult,
@@ -34,13 +44,33 @@ import {
 @UseGuards(AdminAuthGuard)
 @Controller('admin/items')
 export class ItemAdminController {
-  constructor(protected itemService: ItemService) {}
+  constructor(
+    protected itemService: ItemService,
+
+    @Inject(INJECTION_TOKEN.REDIS_SERVICE)
+    protected cacheService: CacheService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'Get paginated items' })
   public async getItems(
     @Query() query: PaginateItemsDTO,
   ): Promise<HttpResponse> {
+    const cacheKey = buildPaginateCacheKey(
+      'items',
+      query.filter,
+      query.limit,
+      query.offset,
+    );
+
+    const cached = await this.cacheService.get(cacheKey);
+    if (cached) {
+      return {
+        success: true,
+        data: objectHelper.tryParseStringIntoCorrectData(cached),
+      };
+    }
+
     const items = await this.itemService.paginate(query, {
       select: {
         id: 1,
@@ -53,6 +83,11 @@ export class ItemAdminController {
       },
     });
 
+    await this.cacheService.set(cacheKey, JSON.stringify(items), {
+      policy: SET_CACHE_POLICY.WITH_TTL,
+      value: CACHE_TTL_1_DAY,
+    });
+
     return { success: true, data: items };
   }
 
@@ -61,8 +96,14 @@ export class ItemAdminController {
   public async getItemById(
     @Param('itemId') itemId: string,
   ): Promise<HttpResponse> {
-    if (!isMongoId(itemId)) {
-      return { success: false, code: ERR_CODE.INVALID_ID };
+    const cacheKey = buildCacheKey('items', 'getById', { itemId });
+
+    const cached = await this.cacheService.get(cacheKey);
+    if (cached) {
+      return {
+        success: true,
+        data: objectHelper.tryParseStringIntoCorrectData(cached),
+      };
     }
 
     const item = await this.itemService.getById(itemId);
@@ -70,19 +111,18 @@ export class ItemAdminController {
       return generateNotFoundResult('Item not found');
     }
 
-    return {
-      success: true,
-      data: item,
-    };
+    await this.cacheService.set(cacheKey, JSON.stringify(item), {
+      policy: SET_CACHE_POLICY.WITH_TTL,
+      value: CACHE_TTL_1_DAY,
+    });
+
+    return { success: true, data: item };
   }
 
   @Post()
   @ApiOperation({ summary: 'Create new item' })
   public async createItem(@Body() dto: CreateItemDTO): Promise<HttpResponse> {
-    const existingItem = await this.itemService.getOne({
-      name: dto.name,
-    });
-
+    const existingItem = await this.itemService.getOne({ name: dto.name });
     if (existingItem) {
       return generateConflictResult('Item already exists');
     }
@@ -97,10 +137,9 @@ export class ItemAdminController {
       metadata: { i18n: dto.i18n },
     });
 
-    return {
-      success: true,
-      data: newItem,
-    };
+    await this.cacheService.deleteByPattern(cacheAllItemsPattern);
+
+    return { success: true, data: newItem };
   }
 
   @Put(':itemId')
@@ -132,10 +171,9 @@ export class ItemAdminController {
       },
     });
 
-    return {
-      success: true,
-      data: updatedItem,
-    };
+    await this.cacheService.deleteByPattern(cacheAllItemsPattern);
+
+    return { success: true, data: updatedItem };
   }
 
   @Delete(':itemId')
@@ -145,8 +183,8 @@ export class ItemAdminController {
   ): Promise<HttpResponse> {
     await this.itemService.deleteById(itemId);
 
-    return {
-      success: true,
-    };
+    await this.cacheService.deleteByPattern(cacheAllItemsPattern);
+
+    return { success: true };
   }
 }

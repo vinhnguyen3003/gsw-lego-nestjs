@@ -20,6 +20,7 @@ import {
 } from '@shared/constants';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
 import { CharacterMetadata } from '@shared/types';
+import { extractItemIdsFromMetadata } from '@shared/utils/character';
 import {
   generateBadRequestResult,
   generateForbiddenResult,
@@ -44,46 +45,6 @@ export class CharacterService extends BaseCRUDService {
     protected itemService: ItemService,
   ) {
     super(model);
-  }
-
-  public async populateItemData(metadata: CharacterMetadata) {
-    if (!metadata) return [];
-
-    const itemIds = [
-      metadata.headId,
-      metadata.legsId,
-      metadata.hatAndHairId,
-      metadata.bodyId,
-      metadata.extraAccessoryId,
-    ].filter(Boolean);
-
-    if (itemIds.length === 0) return [];
-
-    const items: ItemDocument[] = await this.itemService.getAll(
-      {
-        _id: { $in: itemIds },
-      },
-      {
-        select: {
-          id: 1,
-          name: 1,
-          image: 1,
-          type: 1,
-          metadata: 1,
-          categoryId: 1,
-        },
-      },
-    );
-
-    const itemMap = new Map(items.map((app) => [app.id, app]));
-
-    return [
-      itemMap.get(metadata.headId),
-      itemMap.get(metadata.legsId),
-      itemMap.get(metadata.hatAndHairId),
-      itemMap.get(metadata.bodyId),
-      itemMap.get(metadata.extraAccessoryId),
-    ].filter(Boolean);
   }
 
   public async createNewCharacter(
@@ -282,5 +243,82 @@ export class CharacterService extends BaseCRUDService {
       success: true,
       data: aggregateResult,
     };
+  }
+
+  public async fetchItemsMapByIds(
+    ids: string[],
+  ): Promise<Map<string, ItemDocument>> {
+    if (!ids?.length) return new Map();
+
+    const items: ItemDocument[] = await this.itemService.getAll(
+      { _id: { $in: ids } },
+      {
+        select: {
+          id: 1,
+          name: 1,
+          image: 1,
+          type: 1,
+          metadata: 1,
+          categoryId: 1,
+        },
+      },
+    );
+
+    const itemMap = new Map<string, ItemDocument>();
+    for (const item of items) {
+      if (item.id) itemMap.set(item.id.toString(), item);
+    }
+
+    return itemMap;
+  }
+
+  public async populateManyItemData(characters: CharacterDocument[]) {
+    if (!characters || characters.length === 0) {
+      return characters.map((c) => ({ ...c.toObject(), items: [] }));
+    }
+
+    const allItemIds = characters.flatMap((c) =>
+      extractItemIdsFromMetadata(c.metadata),
+    );
+    const uniqueIds = Array.from(new Set(allItemIds));
+
+    if (uniqueIds.length === 0) {
+      return characters.map((c) => ({ ...c.toObject(), items: [] }));
+    }
+
+    const itemMap = await this.fetchItemsMapByIds(uniqueIds);
+
+    return characters.map((c) => {
+      const meta = c.metadata || ({} as CharacterMetadata);
+      const populatedItems = [
+        itemMap.get(meta.headId),
+        itemMap.get(meta.legsId),
+        itemMap.get(meta.hatAndHairId),
+        itemMap.get(meta.bodyId),
+        itemMap.get(meta.extraAccessoryId),
+      ].filter(Boolean);
+
+      return {
+        ...c.toObject(),
+        items: populatedItems,
+      };
+    });
+  }
+
+  public async populateItemData(metadata: CharacterMetadata) {
+    if (!metadata) return [];
+
+    const ids = extractItemIdsFromMetadata(metadata);
+    if (ids.length === 0) return [];
+
+    const itemMap = await this.fetchItemsMapByIds(ids);
+
+    return [
+      itemMap.get(metadata.headId),
+      itemMap.get(metadata.legsId),
+      itemMap.get(metadata.hatAndHairId),
+      itemMap.get(metadata.bodyId),
+      itemMap.get(metadata.extraAccessoryId),
+    ].filter(Boolean);
   }
 }
