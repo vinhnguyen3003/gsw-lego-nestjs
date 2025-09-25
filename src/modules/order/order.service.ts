@@ -4,8 +4,10 @@ import {
   CacheService,
   ErrorLog,
   OperationResult,
+  SET_CACHE_POLICY,
   stringUtils,
 } from 'mvc-common-toolkit';
+import { tryParseStringIntoCorrectData } from 'mvc-common-toolkit/dist/src/pkg/object-helper';
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -16,10 +18,15 @@ import { ProductService } from '@modules/product/product.service';
 import { ShopifyService } from '@modules/shopify/shopify.service';
 
 import { OrderCreatedEvent, OrderUpdatedEvent } from '@shared/app-events';
-import { reconcileOrdersFromShopifyCacheKey } from '@shared/cache-key';
+import {
+  generateFilterHash,
+  reconcileOrdersFromShopifyCacheKey,
+  viewTotalOrdersStatisticsCacheKey,
+} from '@shared/cache-key';
 import {
   APP_ACTION,
   APP_EVENT,
+  CACHE_TTL_1_HOUR,
   CREATE_ORDER_FAIL_REASON,
   INJECTION_TOKEN,
   ORDER_STATUS,
@@ -28,8 +35,10 @@ import {
   SHOPIFY_FULFILLMENT_STATUS,
   SHOPIFY_WEBHOOK_TOPIC,
 } from '@shared/constants';
+import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
 import { UserAuthProfile } from '@shared/types';
+import { escapeRegex } from '@shared/utils/email';
 import {
   generateBadRequestResult,
   generateInternalServerResult,
@@ -64,6 +73,19 @@ export class OrderService extends BaseCRUDService {
     protected eventEmitter: EventEmitter2,
   ) {
     super(model);
+  }
+
+  public getOrderFilterByKeyword(keyword: string) {
+    const escaped = escapeRegex(keyword);
+
+    return [
+      {
+        name: {
+          $regex: `.*${escaped}.*`,
+          $options: 'i',
+        },
+      },
+    ];
   }
 
   /**
@@ -423,5 +445,97 @@ export class OrderService extends BaseCRUDService {
     ]);
 
     return result.length ? result[0].maxDate.toISOString() : null;
+  }
+
+  public async getTotalOrdersByUserEmail(
+    userEmails: string[],
+  ): Promise<OperationResult> {
+    const aggregateResult = await this.model.aggregate([
+      {
+        $match: { email: { $in: userEmails } },
+      },
+      {
+        $group: {
+          _id: '$email',
+          total: { $sum: 1 },
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          userEmail: '$_id',
+          total: 1,
+        },
+      },
+    ]);
+
+    return {
+      success: true,
+      data: aggregateResult,
+    };
+  }
+
+  public async viewTotalOrdersStatistics(dto: PaginatedDateTimeDTO) {
+    const filterHash = generateFilterHash(dto.filter);
+    const cacheKey = viewTotalOrdersStatisticsCacheKey(filterHash);
+    const cachedData = await this.cacheService.get(cacheKey);
+
+    if (cachedData) {
+      return tryParseStringIntoCorrectData(cachedData);
+    }
+
+    const aggregateResult = await this.model.aggregate([
+      { $match: dto.filter },
+      {
+        $group: {
+          _id: null,
+          totalOrders: { $sum: 1 },
+          totalFulfilledOrders: {
+            $sum: {
+              $cond: [
+                {
+                  $eq: [
+                    '$fulfillmentStatus',
+                    SHOPIFY_FULFILLMENT_STATUS.FULFILLED,
+                  ],
+                },
+                1,
+                0,
+              ],
+            },
+          },
+          totalDeliveredOrders: {
+            $sum: {
+              $cond: [
+                { $eq: ['$deliveryStatus', SHOPIFY_DELIVERY_STATUS.DELIVERED] },
+                1,
+                0,
+              ],
+            },
+          },
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          totalOrders: 1,
+          totalFulfilledOrders: 1,
+          totalDeliveredOrders: 1,
+        },
+      },
+    ]);
+
+    const aggregateData = aggregateResult[0] || {
+      totalOrders: 0,
+      totalFulfilledOrders: 0,
+      totalDeliveredOrders: 0,
+    };
+
+    this.cacheService.set(cacheKey, JSON.stringify(aggregateData), {
+      policy: SET_CACHE_POLICY.WITH_TTL,
+      value: CACHE_TTL_1_HOUR,
+    });
+
+    return aggregateData;
   }
 }
