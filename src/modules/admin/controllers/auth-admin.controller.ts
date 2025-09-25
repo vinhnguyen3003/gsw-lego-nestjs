@@ -14,7 +14,13 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SystemUserDocument } from '@modules/system-user/system-user.model';
 
 import { RequestSystemUser } from '@shared/decorators/request-user';
-import { CallQueueInterceptor } from '@shared/interceptors/call-queue.interceptor';
+import {
+  CallQueueInterceptor,
+  UseCallQueue,
+  UseUserIdExtractor,
+  usernameAsIdExtractor,
+} from '@shared/interceptors/call-queue.interceptor';
+import { ApplyRateLimiting } from '@shared/interceptors/rate-limiting.interceptor';
 
 import { AdminAuthGuard } from '../../../shared/guards/admin-auth.guard';
 import { AdminLoginDTO } from '../dtos/auth-admin.dto';
@@ -29,7 +35,9 @@ export class AuthAdminController {
   ) {}
 
   @Post('login')
-  @UseInterceptors(CallQueueInterceptor)
+  @UseCallQueue()
+  @UseUserIdExtractor([usernameAsIdExtractor])
+  @ApplyRateLimiting(10)
   @ApiOperation({ summary: 'Login system user' })
   public async login(@Body() dto: AdminLoginDTO): Promise<HttpResponse> {
     const loginResult = await this.authAdminService.login(

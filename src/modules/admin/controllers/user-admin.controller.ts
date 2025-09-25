@@ -21,6 +21,7 @@ import { UserService } from '@modules/user/user.service';
 
 import { ERR_CODE } from '@shared/constants';
 import { AdminAuthGuard } from '@shared/guards/admin-auth.guard';
+import { UseCallQueue } from '@shared/interceptors/call-queue.interceptor';
 import { generateNotFoundResult } from '@shared/utils/operation-result';
 import { extractPublicUserInfo } from '@shared/utils/user';
 
@@ -91,6 +92,7 @@ export class UserAdminController {
 
   @ApiOperation({ summary: 'Update user info by id' })
   @Put(':userId')
+  @UseCallQueue()
   public async updateUser(
     @Param('userId') userId: string,
     @Body() updateUserDto: UpdateUserDTO,
@@ -111,12 +113,14 @@ export class UserAdminController {
 
   @ApiOperation({ summary: 'Unban user' })
   @Post('unban')
+  @UseCallQueue()
   public unbanUser(@Body() body: BanUnbanUserDTO): Promise<HttpResponse> {
     return this.userAdminService.unbanUser(body);
   }
 
   @ApiOperation({ summary: 'Ban user' })
   @Post('ban')
+  @UseCallQueue()
   public banUser(@Body() body: BanUnbanUserDTO): Promise<HttpResponse> {
     return this.userAdminService.banUser(body);
   }

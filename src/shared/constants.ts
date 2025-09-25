@@ -57,6 +57,7 @@ export const CACHE_TTL_1_DAY = 24 * CACHE_TTL_1_HOUR;
 export enum METADATA_KEY {
   MAX_CONCURRENCY_CALL = 'max_concurrency_call',
   RATE_LIMITING = 'rate_limiting',
+  USER_ID_EXTRACTOR = 'user_id_extractor',
 }
 
 export enum HEADER_KEY {
