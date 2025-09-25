@@ -29,6 +29,7 @@ export const ERR_CODE = {
   MAX_CHARACTERS_REACHED: 'MAX_CHARACTERS_REACHED'.toLowerCase(),
   PASSWORD_OR_USERNAME_INCORRECT:
     'PASSWORD_OR_USERNAME_INCORRECT'.toLowerCase(),
+  INVALID_USERID: 'INVALID_USERID'.toLowerCase(),
   NO_PASSWORD_SET: 'NO_PASSWORD_SET'.toLowerCase(),
   PASSWORD_ALREADY_SET: 'PASSWORD_ALREADY_SET'.toLowerCase(),
   OLD_PASSWORD_REQUIRED: 'OLD_PASSWORD_REQUIRED'.toLowerCase(),
@@ -56,6 +57,7 @@ export const CACHE_TTL_1_DAY = 24 * CACHE_TTL_1_HOUR;
 export enum METADATA_KEY {
   MAX_CONCURRENCY_CALL = 'max_concurrency_call',
   RATE_LIMITING = 'rate_limiting',
+  USER_ID_EXTRACTOR = 'user_id_extractor',
 }
 
 export enum HEADER_KEY {
@@ -93,6 +95,7 @@ export const APP_ACTION = {
   DELETE_ORDER_FROM_SHOPIFY: 'DELETE_ORDER_FROM_SHOPIFY'.toLowerCase(),
   FINALIZE_ORDER_PENDING: 'FINALIZE_ORDER_PENDING'.toLowerCase(),
   FETCH_AND_RECONCILE_ORDER: 'FETCH_AND_RECONCILE_ORDER'.toLowerCase(),
+  ADMIN_LOGIN: 'ADMIN_LOGIN'.toLowerCase(),
 };
 
 export enum ENTITY_STATUS {
@@ -185,6 +188,7 @@ export enum PRODUCT_STATUS {
   ACTIVE = 'active',
   PUBLISHED = 'published',
   FAILED = 'failed',
+  DEFAULT_ADMIN_ADDRESS = 'DEFAULT_ADMIN_ADDRESS',
 }
 
 export const ITEM_CATEGORIES: Record<string, ItemCategory> = {

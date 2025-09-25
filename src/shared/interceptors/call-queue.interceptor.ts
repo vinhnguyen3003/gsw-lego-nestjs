@@ -41,9 +41,45 @@ import {
   SPAM_BAN_EXPIRAION_SECS,
   USER_SPAM_LIMIT_BEFORE_BAN,
 } from '@shared/constants';
+import { AppRequest } from '@shared/types';
+
+export type UserIdExtractor = (req: AppRequest) => string;
+
+export const emailAsIdExtractor: UserIdExtractor = (httpReq: any): string =>
+  httpReq?.body?.email;
+
+export const usernameAsIdExtractor: UserIdExtractor = (httpReq: any): string =>
+  httpReq?.body?.username;
+
+export const walletAddressAsIdExtractor: UserIdExtractor = (
+  httpReq: any,
+): string => httpReq?.body?.walletAddress || httpReq?.body?.userAddress;
+
+const userIpExtractor: UserIdExtractor = (httpReq: any): string => {
+  return (
+    httpReq.ip ||
+    httpReq.headers['x-forwarded-for']?.split(',').shift() ||
+    httpReq.connection?.remoteAddress ||
+    'unknown_ip'
+  );
+};
+
+const userIdExtractor: UserIdExtractor = (httpReq: any): string => {
+  const user = httpReq.activeUser ||
+    httpReq.user ||
+    httpReq.activeSystemUser ||
+    httpReq.systemUser || { id: '' };
+
+  return user?.id;
+};
 
 export const MaxConcurrencyCall = (maxConcurrency: number) =>
   SetMetadata(METADATA_KEY.MAX_CONCURRENCY_CALL, maxConcurrency);
+
+const defaultUserIdExtractors = [userIdExtractor, userIpExtractor];
+
+export const UseUserIdExtractor = (extractors: UserIdExtractor[]) =>
+  SetMetadata(METADATA_KEY.USER_ID_EXTRACTOR, extractors);
 
 @Injectable()
 export class CallQueueInterceptor implements NestInterceptor {
@@ -68,19 +104,29 @@ export class CallQueueInterceptor implements NestInterceptor {
       ENV_KEY.SERVICE_NAME,
       'lego-gsw-backend',
     );
+
     const httpReq: any = ctx.switchToHttp().getRequest();
     const logId = httpReq.headers[HEADER_KEY.LOG_ID];
-    const userIP =
-      httpReq.ip ||
-      httpReq.headers['x-forwarded-for']?.split(',').shift() ||
-      httpReq.connection?.remoteAddress ||
-      'unknown_ip';
+    const customUserIdExtractors: UserIdExtractor[] =
+      this.reflector.get(METADATA_KEY.USER_ID_EXTRACTOR, ctx.getHandler()) ||
+      [];
+
+    const userIdExtractors = [
+      ...customUserIdExtractors,
+      ...defaultUserIdExtractors,
+    ];
+
+    const userId = userIdExtractors
+      .map((extractor) => extractor(httpReq))
+      .filter(Boolean)[0];
+
+    if (!userId) {
+      return throwError(() => new Error('empty user id extracted'));
+    }
 
     const method = httpReq.method;
-    const user = httpReq.activeUser || httpReq.user || { id: userIP };
 
     const reqUrl = httpReq.path;
-    const userId = user.id;
 
     const routeIdentifier = `${appName}:${userId}:${method}:${reqUrl}`;
     const userSpamCountCacheKey = `${appName}:user-spam-api-ban:${userId}`;
@@ -89,7 +135,7 @@ export class CallQueueInterceptor implements NestInterceptor {
     );
     if (userSpamCount >= USER_SPAM_LIMIT_BEFORE_BAN) {
       this.logger.warn(
-        `user ${user.id} is banned for excessive API calls. Path: ${routeIdentifier}`,
+        `user ${userId} is banned for excessive API calls. Path: ${routeIdentifier}`,
       );
 
       return throwError(() => new ForbiddenException('User is banned!'));
@@ -121,15 +167,7 @@ export class CallQueueInterceptor implements NestInterceptor {
 
     if (newValue > maxConcurrencyCall) {
       this.logger.warn(
-        `user ${user.id} exceeded concurrency limit for path ${routeIdentifier}`,
-      );
-      this.auditService.emitLog(
-        new ErrorLog({
-          logId,
-          userId: user.id,
-          message: `user ${user.id} exceeded concurrency limit for path ${routeIdentifier}`,
-          action: APP_ACTION.API_CALL,
-        }),
+        `user ${userId} exceeded concurrency limit for path ${routeIdentifier}`,
       );
 
       await this.cacheEngine.decrBy(cacheKey, 1);
@@ -143,15 +181,7 @@ export class CallQueueInterceptor implements NestInterceptor {
 
       if (newBanValue >= USER_SPAM_LIMIT_BEFORE_BAN) {
         this.logger.warn(
-          `user ${user.id} is banned for 5 minutes due to excessive API calls`,
-        );
-        this.auditService.emitLog(
-          new ErrorLog({
-            logId,
-            userId: user.id,
-            message: `user ${user.id} is banned for 5 minutes due to excessive API calls`,
-            action: APP_ACTION.API_CALL,
-          }),
+          `user ${userId} is banned for 5 minutes due to excessive API calls`,
         );
       }
 
@@ -165,13 +195,13 @@ export class CallQueueInterceptor implements NestInterceptor {
       catchError((err) => {
         if (err instanceof TimeoutError) {
           this.logger.error(
-            `Timeout error for user ${user.id}. Path: ${cacheKey}`,
+            `Timeout error for user ${userId}. Path: ${cacheKey}`,
           );
           this.auditService.emitLog(
             new ErrorLog({
               logId,
-              userId: user.id,
-              message: `Timeout error for user ${user.id}`,
+              userId: userId,
+              message: `Timeout error for user ${userId}`,
               action: APP_ACTION.API_CALL,
               metadata: {
                 routeIdentifier,
@@ -187,9 +217,9 @@ export class CallQueueInterceptor implements NestInterceptor {
   }
 }
 
-export function UseCallQueue(maxConcurrency = 1) {
+export function UseCallQueue(maxConcurrency?: number) {
   return applyDecorators(
-    MaxConcurrencyCall(maxConcurrency),
+    SetMetadata(METADATA_KEY.MAX_CONCURRENCY_CALL, maxConcurrency),
     UseInterceptors(CallQueueInterceptor),
   );
 }
