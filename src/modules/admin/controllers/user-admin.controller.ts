@@ -1,5 +1,5 @@
 import { isMongoId } from 'class-validator';
-import { keyBy } from 'lodash';
+import * as _ from 'lodash';
 import { HttpResponse } from 'mvc-common-toolkit';
 
 import {
@@ -62,11 +62,8 @@ export class UserAdminController {
       this.orderService.getTotalOrdersByUserEmail(userEmails),
     ]);
 
-    if (!totalCharactersResult.success) return totalCharactersResult;
-    if (!totalOrdersResult.success) return totalOrdersResult;
-
-    const totalCharactersMap = keyBy(totalCharactersResult.data, 'userId');
-    const totalOrdersMap = keyBy(totalOrdersResult.data, 'userEmail');
+    const totalCharactersMap = _.keyBy(totalCharactersResult, 'userId');
+    const totalOrdersMap = _.keyBy(totalOrdersResult, 'userEmail');
 
     paginatedUsers.rows = paginatedUsers.rows.map((user: UserDocument) => ({
       user: extractPublicUserInfo(user),
