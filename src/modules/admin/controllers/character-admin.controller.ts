@@ -1,9 +1,4 @@
-import {
-  CacheService,
-  HttpResponse,
-  SET_CACHE_POLICY,
-  objectHelper,
-} from 'mvc-common-toolkit';
+import { CacheService, HttpResponse } from 'mvc-common-toolkit';
 
 import { Controller, Get, Inject, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -28,7 +23,7 @@ export class CharacterAdminController {
   ) {}
 
   @Get()
-  @ApiOperation({ summary: 'Get characters by userId' })
+  @ApiOperation({ summary: 'Get all characters by userId' })
   public async getCharactersByUserId(
     @Query() query: PaginateCharactersByUserIdDTO,
   ): Promise<HttpResponse> {
@@ -43,6 +38,9 @@ export class CharacterAdminController {
       rows: rowsWithItems,
     };
 
-    return { success: true, data: responseData };
+    return {
+      success: true,
+      data: responseData,
+    };
   }
 }
