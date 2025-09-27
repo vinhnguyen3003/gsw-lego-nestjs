@@ -474,6 +474,58 @@ export class OrderService extends BaseCRUDService {
               ],
             },
           },
+          totalPaidNotDeliveredOrders: {
+            $sum: {
+              $cond: [
+                {
+                  $and: [
+                    {
+                      $in: [
+                        '$financialStatus',
+                        [SHOPIFY_FINANCIAL_STATUS.PAID],
+                      ],
+                    },
+                    {
+                      $not: [
+                        {
+                          $in: [
+                            '$deliveryStatus',
+                            [SHOPIFY_DELIVERY_STATUS.DELIVERED],
+                          ],
+                        },
+                      ],
+                    },
+                  ],
+                },
+                1,
+                0,
+              ],
+            },
+          },
+          totalCompletedOrders: {
+            $sum: {
+              $cond: [
+                {
+                  $and: [
+                    {
+                      $in: [
+                        '$deliveryStatus',
+                        [SHOPIFY_DELIVERY_STATUS.DELIVERED],
+                      ],
+                    },
+                    {
+                      $in: [
+                        '$financialStatus',
+                        [SHOPIFY_FINANCIAL_STATUS.PAID],
+                      ],
+                    },
+                  ],
+                },
+                1,
+                0,
+              ],
+            },
+          },
         },
       },
       {
@@ -482,6 +534,8 @@ export class OrderService extends BaseCRUDService {
           totalOrders: 1,
           totalFulfilledOrders: 1,
           totalDeliveredOrders: 1,
+          totalPaidNotDeliveredOrders: 1,
+          totalCompletedOrders: 1,
         },
       },
     ]);
@@ -490,6 +544,8 @@ export class OrderService extends BaseCRUDService {
       totalOrders: 0,
       totalFulfilledOrders: 0,
       totalDeliveredOrders: 0,
+      totalPaidNotDeliveredOrders: 0,
+      totalCompletedOrders: 0,
     };
 
     this.cacheService.set(cacheKey, JSON.stringify(aggregateData), {
