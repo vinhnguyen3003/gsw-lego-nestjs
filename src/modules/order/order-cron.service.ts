@@ -39,7 +39,7 @@ export class OrderCronService {
     protected shopifyService: ShopifyService,
   ) {}
 
-  @Cron(CronExpression.EVERY_30_SECONDS)
+  @Cron(CronExpression.EVERY_5_MINUTES)
   public async fetchAndReconcileOrdersFromShopify(email?: string) {
     try {
       const cacheKey = ordersLastUpdatedAtCacheKey();

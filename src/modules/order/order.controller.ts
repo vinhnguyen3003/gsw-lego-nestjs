@@ -1,8 +1,19 @@
+import { Response } from 'express';
 import { HttpResponse } from 'mvc-common-toolkit';
 
-import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  Query,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
+import { FileExportDTO } from '@modules/file-export/file-export.dto';
+import { FileExportService } from '@modules/file-export/file-export.service';
 import { ShopifyService } from '@modules/shopify/shopify.service';
 
 import { RequestUser } from '@shared/decorators/request-user';
@@ -10,6 +21,7 @@ import { AuthGuard } from '@shared/guards/auth.guard';
 import { UseCallQueue } from '@shared/interceptors/call-queue.interceptor';
 import { UserAuthProfile } from '@shared/types';
 
+import { OrderExportService } from './order-export.service';
 import { PaginateListOfOrdersDTO, PlaceOrderDTO } from './order.dto';
 import { OrderService } from './order.service';
 
@@ -21,6 +33,8 @@ export class OrderController {
   constructor(
     protected shopifyService: ShopifyService,
     protected orderService: OrderService,
+    protected orderExportService: OrderExportService,
+    protected fileExportService: FileExportService,
   ) {}
 
   // TODO: Add rate limit interceptor
@@ -63,5 +77,17 @@ export class OrderController {
       success: true,
       data: placeOrderResult.data,
     };
+  }
+
+  @Get('export')
+  public async exportOrders(@Query() dto: FileExportDTO, @Res() res: Response) {
+    const exportResult = await this.orderExportService.exportOrders(dto.type);
+
+    res.setHeader('Content-Type', exportResult.mimeType);
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${exportResult.fileName}"`,
+    );
+    res.send(exportResult.buffer);
   }
 }
