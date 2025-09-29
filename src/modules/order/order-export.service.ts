@@ -1,0 +1,70 @@
+import { Injectable, Logger } from '@nestjs/common';
+
+import { FileExportService } from '@modules/file-export/file-export.service';
+
+import {
+  EXCEL_TEMPLATE,
+  EXCEL_WORKSHEET,
+  FILE_EXPORT_TYPE,
+} from '@shared/constants';
+import { ExportResult } from '@shared/types';
+
+import { OrderService } from './order.service';
+
+@Injectable()
+export class OrderExportService {
+  protected logger = new Logger(OrderExportService.name);
+
+  constructor(
+    protected orderService: OrderService,
+    protected fileExportService: FileExportService,
+  ) {}
+
+  public async exportOrders(type: FILE_EXPORT_TYPE): Promise<ExportResult> {
+    switch (type) {
+      case FILE_EXPORT_TYPE.EXCEL:
+        return this.exportOrdersToExcel();
+      default:
+        this.logger.error(`Unsupported export type: ${type}`);
+        throw new Error(`Unsupported export type: ${type}`);
+    }
+  }
+
+  public async exportOrdersToExcel(): Promise<ExportResult> {
+    const ordersData = await this.orderService.getAll(
+      {},
+      {
+        select: {
+          externalId: 1,
+          name: 1,
+          email: 1,
+          status: 1,
+          financialStatus: 1,
+          fulfillmentStatus: 1,
+          deliveryStatus: 1,
+          totalPrice: 1,
+          shippingAddress: 1,
+          createdAt: 1,
+        },
+      },
+    );
+
+    return this.fileExportService.exportExcel(
+      EXCEL_TEMPLATE.EXAMPLE_ORDER,
+      EXCEL_WORKSHEET.ORDERS,
+      ordersData,
+      (order) => [
+        order.externalId,
+        order.name,
+        order.email,
+        order.status,
+        order.financialStatus,
+        order.fulfillmentStatus,
+        order.deliveryStatus,
+        `${order.totalPrice?.amount} ${order.totalPrice?.currency}`,
+        `${order.shippingAddress?.address1 || ''}, ${order.shippingAddress?.city || ''}, ${order.shippingAddress?.country || ''}`,
+        order['createdAt']?.toISOString(),
+      ],
+    );
+  }
+}
