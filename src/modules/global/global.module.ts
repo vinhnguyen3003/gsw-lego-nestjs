@@ -1,5 +1,6 @@
 import {
   AxiosHttpService,
+  ExcelService,
   RedisService,
   stringUtils,
   workflows,
@@ -10,6 +11,11 @@ import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 
 import { ENV_KEY, INJECTION_TOKEN } from '../../shared/constants';
+
+const excelServiceProvider: Provider = {
+  provide: INJECTION_TOKEN.EXCEL_SERVICE,
+  useClass: ExcelService,
+};
 
 const httpServiceProvider: Provider = {
   provide: INJECTION_TOKEN.HTTP_SERVICE,
@@ -61,11 +67,17 @@ const syncTaskQueueProvider: Provider = {
 
 @Global()
 @Module({
-  providers: [httpServiceProvider, redisServiceProvider, syncTaskQueueProvider],
+  providers: [
+    httpServiceProvider,
+    redisServiceProvider,
+    syncTaskQueueProvider,
+    excelServiceProvider,
+  ],
   exports: [
     INJECTION_TOKEN.HTTP_SERVICE,
     INJECTION_TOKEN.REDIS_SERVICE,
     INJECTION_TOKEN.SYNC_TASK_QUEUE,
+    INJECTION_TOKEN.EXCEL_SERVICE,
     JwtModuleProvider,
   ],
   imports: [JwtModuleProvider],

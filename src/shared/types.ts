@@ -1,6 +1,6 @@
 import { Request } from 'express';
 
-import { ENTITY_STATUS } from './constants';
+import { ENTITY_STATUS, FILE_EXPORT_TYPE } from './constants';
 
 export interface UserAuthProfile {
   id: string;
@@ -117,4 +117,11 @@ export interface ShopifyOrderPayload {
 export interface ShopifyInvoicePayload {
   orderId: string;
   userEmail: string;
+}
+
+export interface ExportResult {
+  buffer: Buffer;
+  fileName: string;
+  mimeType: string;
+  type: FILE_EXPORT_TYPE;
 }
