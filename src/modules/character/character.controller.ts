@@ -45,7 +45,7 @@ export class CharacterController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'get all characters by userId' })
+  @ApiOperation({ summary: 'Get all characters by userId' })
   @ApplyRateLimiting()
   public async getAllCharactersByUserId(
     @RequestUser() user: UserAuthProfile,
@@ -53,24 +53,20 @@ export class CharacterController {
   ): Promise<HttpResponse> {
     dto.addFilter({ userId: user.id });
 
-    const paginatedResult = await this.characterService.paginate(dto);
+    const paginatedCharacters = await this.characterService.paginate(dto);
 
-    paginatedResult.rows = await Promise.all(
-      paginatedResult.rows.map(async (character) => {
-        const items = await this.characterService.populateItemData(
-          character.metadata,
-        );
-
-        return {
-          ...character.toObject(),
-          items,
-        };
-      }),
+    const rowsWithItems = await this.characterService.populateManyItemData(
+      paginatedCharacters.rows,
     );
+
+    const responseData = {
+      ...paginatedCharacters,
+      rows: rowsWithItems,
+    };
 
     return {
       success: true,
-      data: paginatedResult,
+      data: responseData,
     };
   }
 

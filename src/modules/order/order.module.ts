@@ -8,6 +8,7 @@ import { UserModule } from '@modules/user/user.module';
 
 import { OrderCronService } from './order-cron.service';
 import { OrderEventHandlerService } from './order-event-handler.service';
+import { OrderController } from './order.controller';
 import { Order, OrderSchema } from './order.model';
 import { OrderService } from './order.service';
 
@@ -24,6 +25,7 @@ import { OrderService } from './order.service';
     PrintifyModule,
     ProductModule,
   ],
+  controllers: [OrderController],
   providers: [OrderService, OrderEventHandlerService, OrderCronService],
   exports: [OrderService],
 })

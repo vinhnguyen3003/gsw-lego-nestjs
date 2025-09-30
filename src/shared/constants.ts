@@ -1701,3 +1701,9 @@ export enum SHOPIFY_DELIVERY_STATUS {
   READY_FOR_PICKUP = 'ready_for_pickup',
   SUBMITTED = 'submitted',
 }
+
+export enum PRINTIFY_IMAGE_SCALE {
+  HALF = 0.5,
+  NORMAL = 1,
+  ONE_AND_HALF = 1.5,
+}

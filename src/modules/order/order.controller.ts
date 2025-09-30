@@ -48,6 +48,7 @@ export class OrderController {
 
   @UseCallQueue()
   @Post('place')
+  @ApiOperation({ summary: 'Place order' })
   public async placeOrder(
     @RequestUser() user: UserAuthProfile,
     @Body() dto: PlaceOrderDTO,
