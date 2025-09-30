@@ -2,7 +2,7 @@ import { HydratedDocument, SchemaTypes } from 'mongoose';
 
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
-import { ENTITY_STATUS } from '@shared/constants';
+import { ENTITY_STATUS, USER_LABEL } from '@shared/constants';
 import { HasTimestamp } from '@shared/types';
 
 export type UserDocument = HydratedDocument<User> & HasTimestamp;
@@ -84,6 +84,19 @@ export class User {
     type: SchemaTypes.Mixed,
   })
   metadata: Record<string, any>;
+
+  @Prop({
+    type: String,
+    nullable: true,
+  })
+  note: string;
+
+  @Prop({
+    type: String,
+    default: USER_LABEL.NEW,
+    nullable: true,
+  })
+  label: USER_LABEL;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
