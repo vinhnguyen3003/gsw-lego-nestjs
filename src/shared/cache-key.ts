@@ -21,3 +21,9 @@ export const generateFilterHash = (filter: any) => {
     .update(JSON.stringify(filter || {}))
     .digest('hex');
 };
+
+export const viewTotalOrdersStatisticsCacheKey = (filterHash: string) =>
+  `orders:stats:${filterHash}`;
+
+export const processingLockOrderCacheKey = (orderId: string) =>
+  `orders:processing_lock:${orderId}`;
