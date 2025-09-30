@@ -86,7 +86,7 @@ export class OrderService extends BaseCRUDService {
   ): Promise<OperationResult> {
     const pendingOrders = await this.getAll({
       email: user.email,
-      status: { $in: [ORDER_STATUS.SHOPIFY_PROCESSING] },
+      status: ORDER_STATUS.SHOPIFY_PROCESSING,
     });
 
     if (!pendingOrders.length) return;
