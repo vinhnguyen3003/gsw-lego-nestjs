@@ -25,3 +25,6 @@ export const ordersLastUpdatedAtCacheKey = () => `shopify:last_updated_at`;
 
 export const viewTotalOrdersStatisticsCacheKey = (filterHash: string) =>
   `orders:stats:${filterHash}`;
+
+export const processingLockOrderCacheKey = (orderId: string) =>
+  `orders:processing_lock:${orderId}`;
