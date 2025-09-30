@@ -121,12 +121,25 @@ export enum URL_PREFIX {
   SMS = '/sms/send',
 }
 
+export enum EXCEL_TEMPLATE {
+  EXAMPLE_ORDER = 'example-order',
+}
+
+export enum FILE_EXPORT_TYPE {
+  EXCEL = 'excel',
+}
+
+export enum EXCEL_WORKSHEET {
+  ORDERS = 'orders',
+}
+
 export const INJECTION_TOKEN = {
   AUDIT_SERVICE: Symbol.for('AUDIT_SERVICE'),
   HTTP_SERVICE: Symbol.for('HTTP_SERVICE'),
   REDIS_SERVICE: Symbol.for('REDIS_SERVICE'),
   SYNC_TASK_QUEUE: Symbol.for('SYNC_TASK_QUEUE'),
   MAILER_SERVICE: Symbol.for('MAILER_SERVICE'),
+  EXCEL_SERVICE: Symbol.for('EXCEL_SERVICE'),
 };
 
 export enum ENV_KEY {

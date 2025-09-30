@@ -1,9 +1,11 @@
+import { Response } from 'express';
 import * as _ from 'lodash';
 import { HttpResponse } from 'mvc-common-toolkit';
 
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Query, Res, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
+import { FileExportDTO } from '@modules/file-export/file-export.dto';
 import { PaginateListOfOrdersDTO } from '@modules/order/order.dto';
 import { OrderService } from '@modules/order/order.service';
 import { ShopifyService } from '@modules/shopify/shopify.service';
@@ -16,8 +18,9 @@ import { UserAuthProfile } from '@shared/types';
 import { generateNotFoundResult } from '@shared/utils/operation-result';
 
 import { OrderIdDTO } from '../dtos/order-admin.dto';
+import { OrderAdminService } from '../services/order-admin.service';
 
-@ApiTags('Admin Order')
+@ApiTags('Order Admin')
 @ApiBearerAuth()
 @UseGuards(AdminAuthGuard)
 @Controller('admin/orders')
@@ -26,6 +29,7 @@ export class OrderAdminController {
     protected shopifyService: ShopifyService,
     protected orderService: OrderService,
     protected userService: UserService,
+    protected orderAdminService: OrderAdminService,
   ) {}
 
   @Get()
@@ -115,5 +119,17 @@ export class OrderAdminController {
       success: true,
       data: getOrderResult,
     };
+  }
+
+  @Get('export')
+  public async exportOrders(@Query() dto: FileExportDTO, @Res() res: Response) {
+    const exportResult = await this.orderAdminService.exportOrders(dto.type);
+
+    res.setHeader('Content-Type', exportResult.mimeType);
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${exportResult.fileName}"`,
+    );
+    res.send(exportResult.buffer);
   }
 }
