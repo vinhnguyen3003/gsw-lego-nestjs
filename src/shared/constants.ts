@@ -652,6 +652,7 @@ export enum ORDER_STATUS {
   SHOPIFY_PROCESSING = 'shopify_processing',
   ORDER_CREATED = 'order_created',
   FAILED = 'failed',
+  PROCESSING_LOCKED = 'processing_locked',
 }
 
 export enum SHOPIFY_FULFILLMENT_STATUS {
