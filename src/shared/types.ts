@@ -17,6 +17,13 @@ export interface UserAuthProfile {
   city: string;
 }
 
+export interface SystemUserAuthProfile {
+  id: string;
+  username: string;
+  fullName: string;
+  status: ENTITY_STATUS;
+}
+
 export interface HasTimestamp {
   createdAt: Date;
   updatedAt: Date;

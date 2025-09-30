@@ -44,6 +44,7 @@ import { ENV_KEY } from '@shared/constants';
     OrderModule,
     WebhookModule,
     ProductModule,
+    AdminModule,
   ],
 })
 export class AppModule {}

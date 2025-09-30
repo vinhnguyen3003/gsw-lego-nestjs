@@ -17,7 +17,7 @@ import { ItemAdminController } from './controllers/item-admin.controller';
 import { ItemCategoryAdminController } from './controllers/item-category-admin.controller';
 import { ItemTagAdminController } from './controllers/item-tag-admin.controller';
 import { OrderAdminController } from './controllers/order-admin.controller';
-import { UploadAdminController } from './controllers/upload-admin.controller';
+import { AdminUploadController } from './controllers/upload-admin.controller';
 import { UserAdminController } from './controllers/user-admin.controller';
 import { AuthAdminService } from './services/auth-admin.service';
 import { OrderAdminService } from './services/order-admin.service';
@@ -38,13 +38,13 @@ import { UserAdminService } from './services/user-admin.service';
   ],
   controllers: [
     AuthAdminController,
+    ItemCategoryAdminController,
     UserAdminController,
     CharacterAdminController,
     ItemAdminController,
     OrderAdminController,
     ItemTagAdminController,
-    UploadAdminController,
-    ItemCategoryAdminController,
+    AdminUploadController,
   ],
   providers: [UserAdminService, AuthAdminService, OrderAdminService],
 })

@@ -20,14 +20,13 @@ import { ApiBearerAuth, ApiHeader, ApiTags } from '@nestjs/swagger';
 import { OSS_GATEWAY } from '@modules/oss/oss.module';
 
 import { HEADER_KEY, INJECTION_TOKEN } from '@shared/constants';
-
-import { AdminAuthGuard } from '../../../shared/guards/admin-auth.guard';
+import { AdminAuthGuard } from '@shared/guards/admin-auth.guard';
 
 @ApiTags('admin uploads')
 @ApiBearerAuth()
 @UseGuards(AdminAuthGuard)
 @Controller('admin/uploads')
-export class UploadAdminController {
+export class AdminUploadController {
   constructor(
     @Inject(OSS_GATEWAY)
     protected ossGateway: CloudStorageClient,

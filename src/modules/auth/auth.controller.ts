@@ -173,43 +173,34 @@ export class AuthController {
   @Post('change-password')
   @ApplyRateLimiting(2)
   @UseGuards(AuthGuard)
+  @UseCallQueue()
   @ApiBearerAuth()
   @ApiOperation({ summary: 'user change password' })
   public async changePassword(
     @RequestUser() user: UserAuthProfile,
     @Body() dto: ChangePasswordDTO,
   ): Promise<HttpResponse> {
-    const validationResult = dto.validate(user.hasPassword);
-
-    if (!validationResult.success) {
-      return validationResult;
-    }
-
     const foundUser: UserDocument = await this.userService.getById(user.id);
 
     if (!foundUser) {
       return generateNotFoundResult('user not found');
     }
 
-    if (user.hasPassword) {
-      if (!foundUser.password) {
-        return generateBadRequestResult(
-          'No existing password found for user',
-          ERR_CODE.NO_PASSWORD_SET,
-        );
-      }
+    const validationResult = dto.validate(!!foundUser.password);
 
-      const isOldPasswordValid = await bcryptHelper.compare(
-        dto.oldPassword,
-        foundUser.password,
+    if (!validationResult.success) {
+      return validationResult;
+    }
+
+    const isOldPasswordValid = !foundUser.password
+      ? true
+      : await bcryptHelper.compare(dto.oldPassword, foundUser.password);
+
+    if (!isOldPasswordValid) {
+      return generateBadRequestResult(
+        'Old password is incorrect',
+        ERR_CODE.OLD_PASSWORD_INCORRECT,
       );
-
-      if (!isOldPasswordValid) {
-        return generateBadRequestResult(
-          'Old password is incorrect',
-          ERR_CODE.OLD_PASSWORD_INCORRECT,
-        );
-      }
     } else {
       if (foundUser.password) {
         return generateBadRequestResult(
@@ -327,6 +318,7 @@ export class AuthController {
   }
 
   @Get('login/social')
+  @ApplyRateLimiting(10)
   @ApiOperation({ summary: 'Get provider URL for social login' })
   public async getSocialLoginProviderUrl(
     @Query() dto: SocialAccountDTO,

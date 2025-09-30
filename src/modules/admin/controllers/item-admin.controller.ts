@@ -1,10 +1,16 @@
-import { HttpResponse } from 'mvc-common-toolkit';
+import {
+  CacheService,
+  HttpResponse,
+  SET_CACHE_POLICY,
+  objectHelper,
+} from 'mvc-common-toolkit';
 
 import {
   Body,
   Controller,
   Delete,
   Get,
+  Inject,
   Param,
   Post,
   Put,
@@ -15,6 +21,8 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { ItemService } from '@modules/item/item.service';
 
+import { cacheAllItemsPattern } from '@shared/cache-key';
+import { INJECTION_TOKEN } from '@shared/constants';
 import { AdminAuthGuard } from '@shared/guards/admin-auth.guard';
 import {
   generateConflictResult,
@@ -32,130 +40,112 @@ import {
 @UseGuards(AdminAuthGuard)
 @Controller('admin/items')
 export class ItemAdminController {
-  constructor(protected itemService: ItemService) {}
+  constructor(
+    protected itemService: ItemService,
+
+    @Inject(INJECTION_TOKEN.REDIS_SERVICE)
+    protected cacheService: CacheService,
+  ) {}
 
   @Get()
-  @ApiOperation({ summary: 'get paginated items' })
-  public async paginateItems(
-    @Query() dto: PaginateItemsDTO,
+  @ApiOperation({ summary: 'Get paginated items' })
+  public async getItems(
+    @Query() query: PaginateItemsDTO,
   ): Promise<HttpResponse> {
-    if (dto.keyword) {
-      const itemKeywordFilters = this.itemService.getItemFilterByKeyword(
-        dto.keyword,
-      );
-
-      dto.addFilter({
-        $or: itemKeywordFilters,
-      });
-    }
-
-    const paginateResult = await this.itemService.paginate(dto, {
+    const items = await this.itemService.paginate(query, {
       select: {
         id: 1,
         name: 1,
+        type: 1,
         categoryId: 1,
-        tagIds: 1,
+        tag: 1,
         image: 1,
         metadata: 1,
-        createdAt: 1,
       },
     });
 
-    return {
-      success: true,
-      data: paginateResult,
-    };
+    return { success: true, data: items };
   }
 
   @Get(':itemId/details')
   @ApiOperation({ summary: 'Get item by ID' })
-  public async getItem(@Param('itemId') itemId: string): Promise<HttpResponse> {
-    const getItemResult = await this.itemService.getById(itemId);
-    if (!getItemResult) {
-      return generateNotFoundResult('item not found');
+  public async getItemById(
+    @Param('itemId') itemId: string,
+  ): Promise<HttpResponse> {
+    const item = await this.itemService.getById(itemId);
+    if (!item) {
+      return generateNotFoundResult('Item not found');
     }
 
-    return {
-      success: true,
-      data: getItemResult,
-    };
+    return { success: true, data: item };
   }
 
   @Post()
   @ApiOperation({ summary: 'Create new item' })
   public async createItem(@Body() dto: CreateItemDTO): Promise<HttpResponse> {
-    const existingItem = await this.itemService.getOne({
-      name: dto.name,
-    });
-
+    const existingItem = await this.itemService.getOne({ name: dto.name });
     if (existingItem) {
       return generateConflictResult('Item already exists');
     }
-    const tagIds = dto.tagIds ? [...new Set(dto.tagIds.filter(Boolean))] : [];
 
-    const i18n = {
-      en: dto.i18n.en,
-      vi: dto.i18n.vi,
-    };
+    const tagIds = dto.tagIds ? [...new Set(dto.tagIds.filter(Boolean))] : [];
 
     const newItem = await this.itemService.create({
       image: dto.image,
       categoryId: dto.categoryId,
       tagIds,
       name: dto.name,
-      metadata: { i18n },
+      metadata: { i18n: dto.i18n },
     });
 
-    return {
-      success: true,
-      data: newItem,
-    };
+    await this.cacheService.deleteByPattern(cacheAllItemsPattern);
+
+    return { success: true, data: newItem };
   }
 
   @Put(':itemId')
   @ApiOperation({ summary: 'Update item by ID' })
-  public async updateItem(
+  public async updateItemById(
     @Param('itemId') itemId: string,
     @Body() dto: UpdateItemDTO,
   ): Promise<HttpResponse> {
-    const getItemResult = await this.itemService.getById(itemId);
-    if (!getItemResult) {
-      return generateNotFoundResult('item not found');
+    const item = await this.itemService.getById(itemId);
+    if (!item) {
+      return generateNotFoundResult('Item not found');
     }
 
     const tagIds = dto.tagIds
       ? [...new Set(dto.tagIds.filter(Boolean))]
-      : getItemResult.tagIds;
+      : item.tagIds;
 
     const updatedItem = await this.itemService.updateById(itemId, {
-      image: dto.image ?? getItemResult.image,
-      categoryId: dto.categoryId ?? getItemResult.categoryId,
+      image: dto.image ?? item.image,
+      categoryId: dto.categoryId ?? item.categoryId,
       tagIds,
-      name: dto.name ?? getItemResult.name,
+      name: dto.name ?? item.name,
       metadata: {
-        ...getItemResult.metadata,
+        ...item.metadata,
         i18n: {
-          en: dto.i18n?.en ?? getItemResult.metadata?.i18n?.en,
-          vi: dto.i18n?.vi ?? getItemResult.metadata?.i18n?.vi,
+          en: dto.i18n?.en ?? item.metadata?.i18n?.en,
+          vi: dto.i18n?.vi ?? item.metadata?.i18n?.vi,
         },
       },
     });
 
-    return {
-      success: true,
-      data: updatedItem,
-    };
+    await this.cacheService.deleteByPattern(cacheAllItemsPattern);
+
+    return { success: true, data: updatedItem };
   }
 
   @Delete(':itemId')
   @ApiOperation({ summary: 'Delete item by ID' })
-  public async deleteItem(
+  public async deleteItemById(
     @Param('itemId') itemId: string,
   ): Promise<HttpResponse> {
-    await this.itemService.forceDeleteById(itemId);
+    await this.itemService.deleteById(itemId);
 
-    return {
-      success: true,
-    };
+    await this.cacheService.deleteByPattern(cacheAllItemsPattern);
+
+    return { success: true };
   }
 }

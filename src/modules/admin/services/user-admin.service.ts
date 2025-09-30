@@ -15,7 +15,7 @@ export class UserAdminService {
     const user = await this.userService.getById(dto.userId);
 
     if (!user) {
-      return generateNotFoundResult('user not found', ERR_CODE.USER_NOT_FOUND);
+      return generateNotFoundResult('User not found', ERR_CODE.USER_NOT_FOUND);
     }
 
     await this.userService.updateById(user.id, {
@@ -35,7 +35,7 @@ export class UserAdminService {
     const user = await this.userService.getById(dto.userId);
 
     if (!user) {
-      return generateNotFoundResult('user not found', ERR_CODE.USER_NOT_FOUND);
+      return generateNotFoundResult('User not found', ERR_CODE.USER_NOT_FOUND);
     }
 
     const {
@@ -53,7 +53,10 @@ export class UserAdminService {
 
     return {
       success: true,
-      data: updatedUser.metadata,
+      data: {
+        status: updatedUser.status,
+        reason: updatedUser.metadata.reason,
+      },
     };
   }
 }

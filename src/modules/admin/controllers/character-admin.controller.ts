@@ -17,28 +17,24 @@ export class CharacterAdminController {
   constructor(protected characterService: CharacterService) {}
 
   @Get()
-  @ApiOperation({ summary: 'get all characters by userId' })
-  public async getAllCharactersByUserId(
-    @Query() dto: PaginateCharactersByUserIdDTO,
+  @ApiOperation({ summary: 'Get all characters by userId' })
+  public async getCharactersByUserId(
+    @Query() query: PaginateCharactersByUserIdDTO,
   ): Promise<HttpResponse> {
-    const paginatedResult = await this.characterService.paginate(dto);
+    const paginatedCharacters = await this.characterService.paginate(query);
 
-    paginatedResult.rows = await Promise.all(
-      paginatedResult.rows.map(async (character) => {
-        const items = await this.characterService.populateItemData(
-          character.metadata,
-        );
-
-        return {
-          ...character.toObject(),
-          items,
-        };
-      }),
+    const rowsWithItems = await this.characterService.populateManyItemData(
+      paginatedCharacters.rows,
     );
+
+    const responseData = {
+      ...paginatedCharacters,
+      rows: rowsWithItems,
+    };
 
     return {
       success: true,
-      data: paginatedResult,
+      data: responseData,
     };
   }
 }

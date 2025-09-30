@@ -8,7 +8,12 @@ import { SystemUserDocument } from '@modules/system-user/system-user.model';
 
 import { RequestSystemUser } from '@shared/decorators/request-user';
 import { AdminAuthGuard } from '@shared/guards/admin-auth.guard';
-import { UseCallQueue } from '@shared/interceptors/call-queue.interceptor';
+import {
+  UseCallQueue,
+  UseUserIdExtractor,
+  usernameAsIdExtractor,
+} from '@shared/interceptors/call-queue.interceptor';
+import { ApplyRateLimiting } from '@shared/interceptors/rate-limiting.interceptor';
 
 import { AdminLoginDTO } from '../dtos/auth-admin.dto';
 import { AuthAdminService } from '../services/auth-admin.service';
@@ -23,6 +28,8 @@ export class AuthAdminController {
 
   @Post('login')
   @UseCallQueue()
+  @UseUserIdExtractor([usernameAsIdExtractor])
+  @ApplyRateLimiting(10)
   @ApiOperation({ summary: 'Login system user' })
   public async login(@Body() dto: AdminLoginDTO): Promise<HttpResponse> {
     const loginResult = await this.authAdminService.login(

@@ -58,6 +58,7 @@ export class PaginateUsersDTO extends PaginatedDateTimeDTO {
   @MaxLength(60)
   @IsString()
   @IsOptional()
+  @MinLength(3)
   keyword: string;
 
   @ApiPropertyOptional({ example: ENTITY_STATUS.ACTIVE })

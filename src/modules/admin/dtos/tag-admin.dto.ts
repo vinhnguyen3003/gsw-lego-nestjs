@@ -1,15 +1,12 @@
 import { Transform, Type } from 'class-transformer';
-import {
-  IsArray,
-  IsOptional,
-  IsString,
-  MaxLength,
-  ValidateNested,
-} from 'class-validator';
+import { IsArray, IsOptional, IsString, ValidateNested } from 'class-validator';
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { TrimAndLowercase } from '@shared/decorators/sanitize-input';
+import {
+  OnlyTextAndNumbers,
+  TrimAndLowercase,
+} from '@shared/decorators/sanitize-input';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
 
 import { I18nDTO } from './item-admin.dto';
@@ -26,15 +23,6 @@ export class PaginateTagsDTO extends PaginatedDateTimeDTO {
   }
 
   @ApiPropertyOptional({
-    name: 'keyword',
-    description: 'find tag by name, en, vi',
-  })
-  @MaxLength(60)
-  @IsString()
-  @IsOptional()
-  keyword: string;
-
-  @ApiPropertyOptional({
     description: 'The category of the item',
   })
   @IsOptional()
@@ -42,6 +30,13 @@ export class PaginateTagsDTO extends PaginatedDateTimeDTO {
   @Transform(({ value }) => value.split(','))
   @TrimAndLowercase({ each: true })
   categoryIds: string[];
+
+  @ApiPropertyOptional({
+    description: 'The keyword of the tag',
+  })
+  @IsOptional()
+  @IsString()
+  keyword: string;
 }
 
 export class CreateTagDTO {
@@ -59,6 +54,12 @@ export class CreateTagDTO {
     description: 'Tag name',
   })
   @IsString()
+  @OnlyTextAndNumbers({
+    includeWhitespaces: false,
+    onlyASCII: true,
+    throwOnError: true,
+    allowedSymbols: false,
+  })
   name: string;
 
   @ApiProperty({ type: I18nDTO })

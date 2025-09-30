@@ -21,6 +21,7 @@ import {
   generateInternalServerResult,
   generateNotFoundResult,
 } from '@shared/utils/operation-result';
+import { extractSystemUserInfo } from '@shared/utils/user';
 
 import { AdminLoginDTO } from '../dtos/auth-admin.dto';
 
@@ -46,9 +47,7 @@ export class AuthAdminService {
 
       if (!systemUser) {
         return generateNotFoundResult('system user not found');
-      }
-
-      if (!systemUser || systemUser.status !== ENTITY_STATUS.ACTIVE) {
+      } else if (systemUser.status !== ENTITY_STATUS.ACTIVE) {
         return generateForbiddenResult('user not active');
       }
 
@@ -66,7 +65,7 @@ export class AuthAdminService {
 
       return {
         success: true,
-        data: systemUser,
+        data: extractSystemUserInfo(systemUser),
       };
     } catch (error) {
       this.logger.error(error.message, error.stack);

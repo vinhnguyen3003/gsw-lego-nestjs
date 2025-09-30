@@ -15,11 +15,11 @@ import { CheckValidationDTO } from '@modules/auth/auth.dto';
 
 import { APP_ACTION, ERR_CODE, INJECTION_TOKEN } from '@shared/constants';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
+import { escapeRegex } from '@shared/utils/email';
 import {
   generateConflictResult,
   generateInternalServerResult,
 } from '@shared/utils/operation-result';
-import { escapeRegex } from '@shared/utils/regex';
 
 import { UpdateUserDTO } from './user.dto';
 import { User, UserDocument } from './user.model';
