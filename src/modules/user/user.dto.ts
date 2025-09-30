@@ -10,7 +10,7 @@ import { OperationResult } from 'mvc-common-toolkit';
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
-import { ERR_CODE } from '@shared/constants';
+import { ERR_CODE, USER_LABEL } from '@shared/constants';
 import { generateBadRequestResult } from '@shared/utils/operation-result';
 import { isValidDate } from '@shared/utils/validation';
 
@@ -74,4 +74,14 @@ export class UpdateUserDTO {
   })
   @IsOptional()
   phone: string;
+
+  @ApiPropertyOptional({ example: 'User has many orders' })
+  @IsOptional()
+  @IsString()
+  note: string;
+
+  @ApiPropertyOptional({ example: USER_LABEL.NEW })
+  @IsOptional()
+  @IsString()
+  label: USER_LABEL;
 }
