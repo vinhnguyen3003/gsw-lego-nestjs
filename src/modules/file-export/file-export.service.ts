@@ -17,7 +17,7 @@ export class FileExportService {
   ) {}
 
   protected get templateDirectory(): string {
-    return path.resolve(__dirname, '../../../templates');
+    return path.resolve(process.cwd(), 'templates');
   }
 
   public async exportExcel(

@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { CharacterModule } from '@modules/character/character.module';
+import { FileExportModule } from '@modules/file-export/file-export.module';
 import { ItemCategoryModule } from '@modules/item-category/item-category.module';
 import { ItemTagModule } from '@modules/item-tag/item-tag.module';
 import { ItemModule } from '@modules/item/item.module';
@@ -19,6 +20,7 @@ import { OrderAdminController } from './controllers/order-admin.controller';
 import { UploadAdminController } from './controllers/upload-admin.controller';
 import { UserAdminController } from './controllers/user-admin.controller';
 import { AuthAdminService } from './services/auth-admin.service';
+import { OrderAdminService } from './services/order-admin.service';
 import { UserAdminService } from './services/user-admin.service';
 
 @Module({
@@ -32,6 +34,7 @@ import { UserAdminService } from './services/user-admin.service';
     OrderModule,
     OssModule,
     ItemCategoryModule,
+    FileExportModule,
   ],
   controllers: [
     AuthAdminController,
@@ -43,6 +46,6 @@ import { UserAdminService } from './services/user-admin.service';
     UploadAdminController,
     ItemCategoryAdminController,
   ],
-  providers: [UserAdminService, AuthAdminService],
+  providers: [UserAdminService, AuthAdminService, OrderAdminService],
 })
 export class AdminModule {}
