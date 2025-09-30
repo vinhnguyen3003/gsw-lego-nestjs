@@ -4,6 +4,7 @@ import {
   CacheService,
   ErrorLog,
   OperationResult,
+  SET_CACHE_POLICY,
   stringUtils,
 } from 'mvc-common-toolkit';
 
@@ -16,10 +17,14 @@ import { ProductService } from '@modules/product/product.service';
 import { ShopifyService } from '@modules/shopify/shopify.service';
 
 import { OrderCreatedEvent, OrderUpdatedEvent } from '@shared/app-events';
-import { reconcileOrdersFromShopifyCacheKey } from '@shared/cache-key';
+import {
+  processingLockOrderCacheKey,
+  reconcileOrdersFromShopifyCacheKey,
+} from '@shared/cache-key';
 import {
   APP_ACTION,
   APP_EVENT,
+  CACHE_TTL_1_MINUTE,
   CREATE_ORDER_FAIL_REASON,
   INJECTION_TOKEN,
   ORDER_STATUS,
@@ -85,9 +90,53 @@ export class OrderService extends BaseCRUDService {
     let hasUpdatedOrder = false;
 
     for (const order of pendingOrders) {
+      const orderLockKey = processingLockOrderCacheKey(order.id);
+      const lockAcquired = await this.cacheService.set(
+        orderLockKey,
+        Date.now().toString(),
+        {
+          policy: SET_CACHE_POLICY.IF_NOT_EXISTS,
+          value: CACHE_TTL_1_MINUTE,
+        },
+      );
+
+      if (!lockAcquired) {
+        this.logger.debug(
+          `Order ${order.id} is being processed by another request, skipping`,
+        );
+        continue;
+      }
+
       try {
-        const { printifyProductId, requestedQuantity } = order.metadata || {};
-        if (!printifyProductId) continue;
+        const freshOrder = await this.getById(order.id);
+
+        if (freshOrder.status !== ORDER_STATUS.SHOPIFY_PROCESSING) {
+          this.logger.debug(
+            `Order ${order.id} status changed to ${freshOrder.status}, skipping`,
+          );
+          continue;
+        }
+
+        if (freshOrder.externalId) {
+          this.logger.warn(
+            `Order ${freshOrder.id} already has Shopify order ${freshOrder.externalId}, skipping`,
+          );
+          continue;
+        }
+
+        const { printifyProductId, requestedQuantity } =
+          freshOrder.metadata || {};
+
+        if (!printifyProductId) {
+          await this.updateById(freshOrder.id, {
+            status: ORDER_STATUS.FAILED,
+            metadata: {
+              ...freshOrder.metadata,
+              reason: 'Missing printifyProductId',
+            },
+          });
+          continue;
+        }
 
         // TODO: Check error code to disable audit
         const shopifyProduct =
@@ -116,28 +165,27 @@ export class OrderService extends BaseCRUDService {
           variantId: shopifyProductVariantId,
           quantity: requestedQuantity,
           userEmail: user.email,
-          phoneNumber: user.phone || order.shippingAddress.phone,
+          phoneNumber: user.phone || freshOrder.shippingAddress.phone,
           shippingAddress: {
-            firstName: order.shippingAddress.firstName,
-            lastName: order.shippingAddress.lastName,
-            address1: order.shippingAddress.address1,
-            countryCode: order.shippingAddress.countryCode,
-            phone: order.shippingAddress.phone,
-            city: order.shippingAddress.city,
-            zip: order.shippingAddress.zip,
+            firstName: freshOrder.shippingAddress.firstName,
+            lastName: freshOrder.shippingAddress.lastName,
+            address1: freshOrder.shippingAddress.address1,
+            countryCode: freshOrder.shippingAddress.countryCode,
+            phone: freshOrder.shippingAddress.phone,
+            city: freshOrder.shippingAddress.city,
+            zip: freshOrder.shippingAddress.zip,
           },
         });
 
         if (!createShopifyOrderResult.success) {
-          await this.updateById(order.id, {
+          await this.updateById(freshOrder.id, {
             status: ORDER_STATUS.FAILED,
             metadata: {
-              ...order.metadata,
+              ...freshOrder.metadata,
               reason: CREATE_ORDER_FAIL_REASON.CREATE_SHOPIFY_ORDER_FAILED,
               error: 'Failed to create order on Shopify',
             },
           });
-
           continue;
         }
 
@@ -145,7 +193,7 @@ export class OrderService extends BaseCRUDService {
         const shopifyOrderId = createdShopifyOrderResultData.id;
 
         if (shopifyOrderId) {
-          await this.updateById(order.id, {
+          await this.updateById(freshOrder.id, {
             externalId: shopifyOrderId,
             name: createdShopifyOrderResultData.name,
             financialStatus:
@@ -180,7 +228,9 @@ export class OrderService extends BaseCRUDService {
           });
 
           if (!sendInvoiceResult.success) {
-            return generateInternalServerResult('Failed to send invoice');
+            this.logger.warn(
+              `Failed to send invoice for order ${freshOrder.id}`,
+            );
           }
         }
 
@@ -196,6 +246,8 @@ export class OrderService extends BaseCRUDService {
           status: ORDER_STATUS.FAILED,
           metadata: { ...order.metadata, error: error.message },
         });
+      } finally {
+        await this.cacheService.del(orderLockKey);
       }
     }
   }
