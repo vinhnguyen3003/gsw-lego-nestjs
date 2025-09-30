@@ -9,11 +9,11 @@ import {
 } from '@shared/constants';
 import { ExportResult } from '@shared/types';
 
-import { OrderService } from './order.service';
+import { OrderService } from '../../order/order.service';
 
 @Injectable()
-export class OrderExportService {
-  protected logger = new Logger(OrderExportService.name);
+export class OrderAdminService {
+  protected logger = new Logger(OrderAdminService.name);
 
   constructor(
     protected orderService: OrderService,
