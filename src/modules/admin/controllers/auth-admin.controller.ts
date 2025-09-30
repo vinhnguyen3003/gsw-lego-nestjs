@@ -1,13 +1,6 @@
 import { HttpResponse, stringUtils } from 'mvc-common-toolkit';
 
-import {
-  Body,
-  Controller,
-  Get,
-  Post,
-  UseGuards,
-  UseInterceptors,
-} from '@nestjs/common';
+import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -15,7 +8,6 @@ import { SystemUserDocument } from '@modules/system-user/system-user.model';
 
 import { RequestSystemUser } from '@shared/decorators/request-user';
 import {
-  CallQueueInterceptor,
   UseCallQueue,
   UseUserIdExtractor,
   usernameAsIdExtractor,

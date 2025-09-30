@@ -1,9 +1,4 @@
-import {
-  CacheService,
-  HttpResponse,
-  SET_CACHE_POLICY,
-  objectHelper,
-} from 'mvc-common-toolkit';
+import { CacheService, HttpResponse } from 'mvc-common-toolkit';
 
 import {
   Body,

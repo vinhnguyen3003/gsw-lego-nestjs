@@ -7,43 +7,6 @@ import { HasTimestamp } from '@shared/types';
 
 export type UserDocument = HydratedDocument<User> & HasTimestamp;
 
-export interface PublicUser {
-  id: string;
-  username: string;
-  firstName: string;
-  lastName: string;
-  birthdate: Date;
-  email: string;
-  country: string;
-  status: ENTITY_STATUS;
-}
-
-export const extractPublicUserInfo = (user: UserDocument): PublicUser => {
-  if (!user) return null;
-
-  const {
-    id,
-    username,
-    firstName,
-    lastName,
-    birthdate,
-    country,
-    email,
-    status,
-  } = user;
-
-  return {
-    id,
-    username,
-    firstName,
-    lastName,
-    birthdate,
-    country,
-    email,
-    status,
-  };
-};
-
 @Schema({ collection: 'users', timestamps: true })
 export class User {
   @Prop({
