@@ -1,5 +1,5 @@
 import { isMongoId } from 'class-validator';
-import { keyBy } from 'lodash';
+import * as _ from 'lodash';
 import { HttpResponse } from 'mvc-common-toolkit';
 
 import {
@@ -15,6 +15,7 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { CharacterService } from '@modules/character/character.service';
+import { OrderService } from '@modules/order/order.service';
 import { UpdateUserDTO } from '@modules/user/user.dto';
 import { UserDocument } from '@modules/user/user.model';
 import { UserService } from '@modules/user/user.service';
@@ -37,6 +38,7 @@ export class UserAdminController {
     protected userService: UserService,
     protected userAdminService: UserAdminService,
     protected characterService: CharacterService,
+    protected orderService: OrderService,
   ) {}
 
   @ApiOperation({ summary: 'Get list of users with character count' })
@@ -51,20 +53,22 @@ export class UserAdminController {
     }
 
     const paginatedUsers = await this.userService.paginate(query);
+
     const userIds = paginatedUsers.rows.map((user) => user.id);
+    const userEmails = paginatedUsers.rows.map((user) => user.email);
 
-    const totalCharactersResult =
-      await this.characterService.getTotalCharactersByUserId(userIds);
+    const [totalCharactersResult, totalOrdersResult] = await Promise.all([
+      this.characterService.getTotalCharactersByUserId(userIds),
+      this.orderService.getTotalOrdersByUserEmail(userEmails),
+    ]);
 
-    if (!totalCharactersResult.success) {
-      return totalCharactersResult;
-    }
-
-    const totalCharactersMap = keyBy(totalCharactersResult.data, 'userId');
+    const totalCharactersMap = _.keyBy(totalCharactersResult, 'userId');
+    const totalOrdersMap = _.keyBy(totalOrdersResult, 'userEmail');
 
     paginatedUsers.rows = paginatedUsers.rows.map((user: UserDocument) => ({
       user: extractPublicUserInfo(user),
       totalCharacters: totalCharactersMap[user.id]?.total || 0,
+      totalOrders: totalOrdersMap[user.email]?.total || 0,
     }));
 
     return { success: true, data: paginatedUsers };

@@ -219,8 +219,8 @@ export class CharacterService extends BaseCRUDService {
 
   public async getTotalCharactersByUserId(
     userIds: string[],
-  ): Promise<OperationResult> {
-    const aggregateResult = await this.model.aggregate([
+  ): Promise<{ userId: string; total: number }[]> {
+    return this.model.aggregate([
       {
         $match: { userId: { $in: userIds } },
       },
@@ -238,11 +238,6 @@ export class CharacterService extends BaseCRUDService {
         },
       },
     ]);
-
-    return {
-      success: true,
-      data: aggregateResult,
-    };
   }
 
   public async fetchItemsMapByIds(
