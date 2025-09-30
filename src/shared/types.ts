@@ -1,6 +1,6 @@
 import { Request } from 'express';
 
-import { ENTITY_STATUS } from './constants';
+import { ENTITY_STATUS, USER_LABEL } from './constants';
 
 export interface UserAuthProfile {
   id: string;
@@ -15,6 +15,8 @@ export interface UserAuthProfile {
   location: string;
   phone: string;
   city: string;
+  note: string;
+  label: USER_LABEL;
 }
 
 export interface SystemUserAuthProfile {
