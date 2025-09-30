@@ -86,7 +86,17 @@ export class OrderService extends BaseCRUDService {
 
     for (const order of pendingOrders) {
       try {
-        const { printifyProductId, requestedQuantity } = order.metadata || {};
+        const lockedOrder = await this.updateOne(
+          { _id: order.id, status: ORDER_STATUS.SHOPIFY_PROCESSING },
+          { $set: { status: ORDER_STATUS.PROCESSING_LOCKED } },
+        );
+
+        if (!lockedOrder) {
+          continue;
+        }
+
+        const { printifyProductId, requestedQuantity } =
+          lockedOrder.metadata || {};
         if (!printifyProductId) continue;
 
         // TODO: Check error code to disable audit
@@ -116,23 +126,23 @@ export class OrderService extends BaseCRUDService {
           variantId: shopifyProductVariantId,
           quantity: requestedQuantity,
           userEmail: user.email,
-          phoneNumber: user.phone || order.shippingAddress.phone,
+          phoneNumber: user.phone || lockedOrder.shippingAddress.phone,
           shippingAddress: {
-            firstName: order.shippingAddress.firstName,
-            lastName: order.shippingAddress.lastName,
-            address1: order.shippingAddress.address1,
-            countryCode: order.shippingAddress.countryCode,
-            phone: order.shippingAddress.phone,
-            city: order.shippingAddress.city,
-            zip: order.shippingAddress.zip,
+            firstName: lockedOrder.shippingAddress.firstName,
+            lastName: lockedOrder.shippingAddress.lastName,
+            address1: lockedOrder.shippingAddress.address1,
+            countryCode: lockedOrder.shippingAddress.countryCode,
+            phone: lockedOrder.shippingAddress.phone,
+            city: lockedOrder.shippingAddress.city,
+            zip: lockedOrder.shippingAddress.zip,
           },
         });
 
         if (!createShopifyOrderResult.success) {
-          await this.updateById(order.id, {
+          await this.updateById(lockedOrder.id, {
             status: ORDER_STATUS.FAILED,
             metadata: {
-              ...order.metadata,
+              ...lockedOrder.metadata,
               reason: CREATE_ORDER_FAIL_REASON.CREATE_SHOPIFY_ORDER_FAILED,
               error: 'Failed to create order on Shopify',
             },
@@ -145,7 +155,7 @@ export class OrderService extends BaseCRUDService {
         const shopifyOrderId = createdShopifyOrderResultData.id;
 
         if (shopifyOrderId) {
-          await this.updateById(order.id, {
+          await this.updateById(lockedOrder.id, {
             externalId: shopifyOrderId,
             name: createdShopifyOrderResultData.name,
             financialStatus:
@@ -170,9 +180,7 @@ export class OrderService extends BaseCRUDService {
             metadata: {},
           });
 
-          if (!hasUpdatedOrder) {
-            hasUpdatedOrder = true;
-          }
+          hasUpdatedOrder = true;
 
           const sendInvoiceResult = await this.shopifyService.sendInvoice({
             orderId: shopifyOrderId,
@@ -183,12 +191,6 @@ export class OrderService extends BaseCRUDService {
             return generateInternalServerResult('Failed to send invoice');
           }
         }
-
-        if (hasUpdatedOrder) {
-          this.eventEmitter.emit(APP_EVENT.ORDER_UPDATED, {
-            email: user.email,
-          } as OrderUpdatedEvent);
-        }
       } catch (error) {
         this.logger.error(`Finalize order ${order.id} failed`, error.stack);
 
@@ -197,6 +199,12 @@ export class OrderService extends BaseCRUDService {
           metadata: { ...order.metadata, error: error.message },
         });
       }
+    }
+
+    if (hasUpdatedOrder) {
+      this.eventEmitter.emit(APP_EVENT.ORDER_UPDATED, {
+        email: user.email,
+      } as OrderUpdatedEvent);
     }
   }
 
