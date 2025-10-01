@@ -37,43 +37,7 @@ export class OrderAdminController {
   public async getListOfOrders(
     @Query() dto: PaginateListOfOrdersDTO,
   ): Promise<HttpResponse> {
-    const pendingOrders = await this.orderService.getAll(
-      {
-        status: ORDER_STATUS.SHOPIFY_PROCESSING,
-      },
-      {
-        select: {
-          email: 1,
-        },
-      },
-    );
-
-    if (pendingOrders) {
-      const userEmails = Array.from(
-        new Set(pendingOrders.map((order) => order.email)),
-      );
-
-      const arrayOfUsers = await this.userService.getAll(
-        {
-          email: { $in: userEmails },
-        },
-        {
-          select: {
-            email: 1,
-            phone: 1,
-          },
-        },
-      );
-
-      const usersByEmail = _.keyBy(arrayOfUsers, 'email');
-
-      userEmails.forEach((email: string) => {
-        const user = usersByEmail[email] as UserAuthProfile;
-        if (!user) return;
-
-        this.orderService.finalizePendingOrders(user);
-      });
-    }
+    this.orderService.reconcilePendingOrders();
 
     if (dto.keyword) {
       const userKeywordFilters = this.orderService.getOrderFilterByKeyword(

@@ -22,28 +22,28 @@ export class Order {
 
   @Prop({
     type: String,
-    enum: ORDER_STATUS,
+    index: true,
     default: ORDER_STATUS.SUBMITTED,
   })
   status: ORDER_STATUS;
 
   @Prop({
     type: String,
-    enum: SHOPIFY_FINANCIAL_STATUS,
+    index: true,
     required: false,
   })
   financialStatus: SHOPIFY_FINANCIAL_STATUS;
 
   @Prop({
     type: String,
-    enum: SHOPIFY_FULFILLMENT_STATUS,
+    index: true,
     required: false,
   })
   fulfillmentStatus: SHOPIFY_FULFILLMENT_STATUS;
 
   @Prop({
     type: String,
-    enum: SHOPIFY_DELIVERY_STATUS,
+    index: true,
     required: false,
   })
   deliveryStatus: SHOPIFY_DELIVERY_STATUS;

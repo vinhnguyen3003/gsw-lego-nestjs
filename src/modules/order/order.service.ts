@@ -17,6 +17,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { PrintifyService } from '@modules/printify/printify.service';
 import { ProductService } from '@modules/product/product.service';
 import { ShopifyService } from '@modules/shopify/shopify.service';
+import { UserService } from '@modules/user/user.service';
 
 import { OrderCreatedEvent, OrderUpdatedEvent } from '@shared/app-events';
 import {
@@ -72,6 +73,7 @@ export class OrderService extends BaseCRUDService {
     protected shopifyService: ShopifyService,
     protected printifyService: PrintifyService,
     protected productService: ProductService,
+    protected userService: UserService,
 
     protected eventEmitter: EventEmitter2,
   ) {
@@ -89,6 +91,60 @@ export class OrderService extends BaseCRUDService {
         },
       },
     ];
+  }
+
+  public async reconcilePendingOrders(): Promise<void> {
+    try {
+      const pendingOrders = await this.getAll(
+        {
+          status: ORDER_STATUS.SHOPIFY_PROCESSING,
+        },
+        {
+          select: {
+            email: 1,
+          },
+        },
+      );
+
+      if (pendingOrders) {
+        const userEmails = Array.from(
+          new Set(pendingOrders.map((order: Order) => order.email)),
+        );
+
+        const arrayOfUsers = await this.userService.getAll(
+          {
+            email: { $in: userEmails },
+          },
+          {
+            select: {
+              email: 1,
+              phone: 1,
+            },
+          },
+        );
+
+        const usersByEmail = _.keyBy(arrayOfUsers, 'email');
+
+        await Promise.all(
+          userEmails.map((email: string) => {
+            const user = usersByEmail[email] as UserAuthProfile;
+            if (!user) return;
+
+            return this.finalizePendingOrders(user);
+          }),
+        );
+      }
+    } catch (error) {
+      this.logger.error(error.message, error.stack);
+
+      this.auditService.emitLog(
+        new ErrorLog({
+          action: APP_ACTION.RECONCILE_PENDING_ORDERS,
+          message: error.message,
+          logId: stringUtils.generateRandomId(),
+        }),
+      );
+    }
   }
 
   /**
