@@ -1,6 +1,9 @@
 import { Request } from 'express';
 
+import { FileExportDTO } from '@modules/file-export/file-export.dto';
+
 import { ENTITY_STATUS, FILE_EXPORT_TYPE, USER_LABEL } from './constants';
+import { PaginationDTO } from './models/pagination.dto';
 
 export interface UserAuthProfile {
   id: string;
@@ -127,3 +130,7 @@ export interface ExportResult {
   mimeType: string;
   type: FILE_EXPORT_TYPE;
 }
+
+export interface ExportPaginationOrdersDTO
+  extends FileExportDTO,
+    PaginationDTO {}
