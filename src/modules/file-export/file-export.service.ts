@@ -1,10 +1,19 @@
 import * as fs from 'fs';
-import { ExcelService } from 'mvc-common-toolkit';
+import {
+  AuditService,
+  ErrorLog,
+  ExcelService,
+  stringUtils,
+} from 'mvc-common-toolkit';
 import * as path from 'path';
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
 
-import { FILE_EXPORT_TYPE, INJECTION_TOKEN } from '@shared/constants';
+import {
+  APP_ACTION,
+  FILE_EXPORT_TYPE,
+  INJECTION_TOKEN,
+} from '@shared/constants';
 import { ExportResult } from '@shared/types';
 
 @Injectable()
@@ -14,6 +23,9 @@ export class FileExportService {
   constructor(
     @Inject(INJECTION_TOKEN.EXCEL_SERVICE)
     protected excelService: ExcelService,
+
+    @Inject(INJECTION_TOKEN.AUDIT_SERVICE)
+    protected auditService: AuditService,
   ) {}
 
   protected get templateDirectory(): string {
@@ -27,10 +39,10 @@ export class FileExportService {
     mapper: (row: any) => any[],
   ): Promise<ExportResult> {
     try {
-      const fileExtension = 'xlsx';
-      const normalizedFileName = fileName.endsWith('.xlsx')
+      const fileExtension = '.xlsx';
+      const normalizedFileName = fileName.endsWith(`${fileExtension}`)
         ? fileName
-        : `${fileName}.${fileExtension}`;
+        : `${fileName}${fileExtension}`;
 
       const excelPath = path.join(this.templateDirectory, normalizedFileName);
 
@@ -65,14 +77,22 @@ export class FileExportService {
 
       return {
         buffer: Buffer.from(arrayBuffer),
-        fileName: `${sheetName.toLowerCase()}_${Date.now()}.${fileExtension}`,
+        fileName: `${sheetName.toLowerCase()}_${Date.now()}${fileExtension}`,
         mimeType:
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         type: FILE_EXPORT_TYPE.EXCEL,
       };
-    } catch (err) {
-      this.logger.error(`Export Excel failed: ${err.message}`, err.stack);
-      throw err;
+    } catch (error) {
+      this.logger.error(error.message, error.stack);
+
+      this.auditService.emitLog(
+        new ErrorLog({
+          logId: stringUtils.generateRandomId(),
+          message: error.message,
+          payload: data,
+          action: APP_ACTION.EXPORT_EXCEL,
+        }),
+      );
     }
   }
 }

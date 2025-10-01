@@ -18,7 +18,7 @@ import { generateNotFoundResult } from '@shared/utils/operation-result';
 import { OrderIdDTO } from '../dtos/order-admin.dto';
 import { OrderAdminService } from './../services/order-admin.service';
 
-@ApiTags('Order Admin')
+@ApiTags('Admin Order')
 @ApiBearerAuth()
 @UseGuards(AdminAuthGuard)
 @Controller('admin/orders')
@@ -82,9 +82,10 @@ export class OrderAdminController {
       data: getOrderResult,
     };
   }
+
   @Get('export')
   public async exportOrders(@Query() dto: FileExportDTO, @Res() res: Response) {
-    const exportResult = await this.orderAdminService.exportOrders(dto.type);
+    const exportResult = await this.orderAdminService.exportOrders(dto);
 
     res.setHeader('Content-Type', exportResult.mimeType);
     res.setHeader(
