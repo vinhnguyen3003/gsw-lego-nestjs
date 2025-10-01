@@ -204,13 +204,6 @@ export class OrderService extends BaseCRUDService {
           freshOrder.metadata || {};
 
         if (!printifyProductId) {
-          await this.updateById(freshOrder.id, {
-            status: ORDER_STATUS.FAILED,
-            metadata: {
-              ...freshOrder.metadata,
-              reason: 'Missing printifyProductId',
-            },
-          });
           continue;
         }
 
