@@ -124,12 +124,6 @@ export class User {
 
   @Prop({
     type: String,
-    nullable: true,
-  })
-  note: string;
-
-  @Prop({
-    type: String,
     default: USER_LABEL.NEW,
     nullable: true,
   })
