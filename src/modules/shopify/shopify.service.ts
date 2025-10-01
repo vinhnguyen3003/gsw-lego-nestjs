@@ -127,6 +127,12 @@ export class ShopifyService extends PartnerService {
                   title
                   quantity
                   image { url }
+                  originalUnitPriceSet {
+                    shopMoney {
+                      amount
+                      currencyCode
+                    }
+                  }
                   variant {
                     id
                     selectedOptions { name value }
@@ -207,6 +213,12 @@ export class ShopifyService extends PartnerService {
               title
               quantity
               image { url }
+              originalUnitPriceSet {
+                shopMoney {
+                  amount
+                  currencyCode
+                }
+              }
               variant {
                 id
                 selectedOptions { name value }
