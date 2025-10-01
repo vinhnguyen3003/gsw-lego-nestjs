@@ -1,3 +1,4 @@
+import * as _ from 'lodash';
 import { Model } from 'mongoose';
 import {
   AuditService,
@@ -447,10 +448,8 @@ export class OrderService extends BaseCRUDService {
     return result.length ? result[0].maxDate.toISOString() : null;
   }
 
-  public async getTotalOrdersByUserEmail(
-    userEmails: string[],
-  ): Promise<{ userEmail: string; total: number }[]> {
-    return this.model.aggregate([
+  public async getTotalOrdersByUserEmail(userEmails: string[]) {
+    const queryResult = await this.model.aggregate([
       {
         $match: { email: { $in: userEmails } },
       },
@@ -468,6 +467,8 @@ export class OrderService extends BaseCRUDService {
         },
       },
     ]);
+
+    return _.keyBy(queryResult, 'userEmail');
   }
 
   public async viewTotalOrdersStatistics(dto: PaginatedDateTimeDTO) {

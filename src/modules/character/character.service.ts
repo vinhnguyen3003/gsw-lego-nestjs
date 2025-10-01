@@ -1,3 +1,4 @@
+import * as _ from 'lodash';
 import { Model } from 'mongoose';
 import {
   AuditService,
@@ -217,10 +218,8 @@ export class CharacterService extends BaseCRUDService {
     }
   }
 
-  public async getTotalCharactersByUserId(
-    userIds: string[],
-  ): Promise<{ userId: string; total: number }[]> {
-    return this.model.aggregate([
+  public async getTotalCharactersByUserId(userIds: string[]) {
+    const queryResult = await this.model.aggregate([
       {
         $match: { userId: { $in: userIds } },
       },
@@ -238,6 +237,8 @@ export class CharacterService extends BaseCRUDService {
         },
       },
     ]);
+
+    return _.keyBy(queryResult, 'userId');
   }
 
   public async fetchItemsMapByIds(
