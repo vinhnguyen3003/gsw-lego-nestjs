@@ -46,7 +46,7 @@ export class SystemUserService extends BaseCRUDService implements OnModuleInit {
         fullName: 'Lego Admin',
       };
       const defaultAdminAddress = this.configService.getOrThrow(
-        ENV_KEY.DEFAULT_ADMIN_ADDRESS,
+        ENV_KEY.ADMIN_EMAIL_ADDRESS,
       );
 
       await this.create(defaultAdminInformation);
