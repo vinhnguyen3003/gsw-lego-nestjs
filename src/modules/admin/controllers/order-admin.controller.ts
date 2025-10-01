@@ -5,6 +5,7 @@ import { HttpResponse } from 'mvc-common-toolkit';
 import { Controller, Get, Query, Res, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
+import { FileExportDTO } from '@modules/file-export/file-export.dto';
 import { PaginateListOfOrdersDTO } from '@modules/order/order.dto';
 import { OrderService } from '@modules/order/order.service';
 import { ShopifyService } from '@modules/shopify/shopify.service';
@@ -13,7 +14,7 @@ import { UserService } from '@modules/user/user.service';
 import { ERR_CODE, ORDER_STATUS } from '@shared/constants';
 import { AdminAuthGuard } from '@shared/guards/admin-auth.guard';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
-import { ExportPaginationOrdersDTO, UserAuthProfile } from '@shared/types';
+import { UserAuthProfile } from '@shared/types';
 import { generateNotFoundResult } from '@shared/utils/operation-result';
 
 import { OrderIdDTO } from '../dtos/order-admin.dto';
@@ -121,10 +122,7 @@ export class OrderAdminController {
   }
 
   @Get('export')
-  public async exportOrders(
-    @Query() dto: ExportPaginationOrdersDTO,
-    @Res() res: Response,
-  ) {
+  public async exportOrders(@Query() dto: FileExportDTO, @Res() res: Response) {
     const exportResult = await this.orderAdminService.exportOrders(dto);
 
     res.setHeader('Content-Type', exportResult.mimeType);

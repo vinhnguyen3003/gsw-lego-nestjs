@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 
+import { FileExportDTO } from '@modules/file-export/file-export.dto';
 import { FileExportService } from '@modules/file-export/file-export.service';
 
 import {
@@ -8,7 +9,7 @@ import {
   FILE_EXPORT_TYPE,
 } from '@shared/constants';
 import { PaginationDTO } from '@shared/models/pagination.dto';
-import { ExportPaginationOrdersDTO, ExportResult } from '@shared/types';
+import { ExportResult } from '@shared/types';
 
 import { OrderService } from '../../order/order.service';
 
@@ -21,9 +22,7 @@ export class OrderAdminService {
     protected fileExportService: FileExportService,
   ) {}
 
-  public async exportOrders(
-    dto: ExportPaginationOrdersDTO,
-  ): Promise<ExportResult> {
+  public async exportOrders(dto: FileExportDTO): Promise<ExportResult> {
     const { type } = dto;
 
     switch (type) {

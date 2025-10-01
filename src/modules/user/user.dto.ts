@@ -75,11 +75,6 @@ export class UpdateUserDTO {
   @IsOptional()
   phone: string;
 
-  @ApiPropertyOptional({ example: 'User has many orders' })
-  @IsOptional()
-  @IsString()
-  note: string;
-
   @ApiPropertyOptional({ example: USER_LABEL.NEW })
   @IsOptional()
   @IsString()

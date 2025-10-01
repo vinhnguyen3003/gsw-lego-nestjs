@@ -19,8 +19,8 @@ export const extractPublicUserInfo = (user: UserDocument): UserAuthProfile => {
     location,
     phone,
     city,
-    note,
     label,
+    metadata,
   } = user;
 
   return {
@@ -36,8 +36,8 @@ export const extractPublicUserInfo = (user: UserDocument): UserAuthProfile => {
     phone,
     city,
     hasPassword: !!password,
-    note,
     label,
+    metadata,
   };
 };
 
