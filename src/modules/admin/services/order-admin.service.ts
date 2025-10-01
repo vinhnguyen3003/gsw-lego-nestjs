@@ -7,7 +7,8 @@ import {
   EXCEL_WORKSHEET,
   FILE_EXPORT_TYPE,
 } from '@shared/constants';
-import { ExportResult } from '@shared/types';
+import { PaginationDTO } from '@shared/models/pagination.dto';
+import { ExportPaginationOrdersDTO, ExportResult } from '@shared/types';
 
 import { OrderService } from '../../order/order.service';
 
@@ -20,39 +21,40 @@ export class OrderAdminService {
     protected fileExportService: FileExportService,
   ) {}
 
-  public async exportOrders(type: FILE_EXPORT_TYPE): Promise<ExportResult> {
+  public async exportOrders(
+    dto: ExportPaginationOrdersDTO,
+  ): Promise<ExportResult> {
+    const { type } = dto;
+
     switch (type) {
       case FILE_EXPORT_TYPE.EXCEL:
-        return this.exportOrdersToExcel();
+        return this.exportOrdersToExcel(dto);
       default:
         this.logger.error(`Unsupported export type: ${type}`);
         throw new Error(`Unsupported export type: ${type}`);
     }
   }
 
-  public async exportOrdersToExcel(): Promise<ExportResult> {
-    const ordersData = await this.orderService.getAll(
-      {},
-      {
-        select: {
-          externalId: 1,
-          name: 1,
-          email: 1,
-          status: 1,
-          financialStatus: 1,
-          fulfillmentStatus: 1,
-          deliveryStatus: 1,
-          totalPrice: 1,
-          shippingAddress: 1,
-          createdAt: 1,
-        },
+  public async exportOrdersToExcel(dto: PaginationDTO): Promise<ExportResult> {
+    const ordersData = await this.orderService.paginate(dto, {
+      select: {
+        externalId: 1,
+        name: 1,
+        email: 1,
+        status: 1,
+        financialStatus: 1,
+        fulfillmentStatus: 1,
+        deliveryStatus: 1,
+        totalPrice: 1,
+        shippingAddress: 1,
+        createdAt: 1,
       },
-    );
+    });
 
     return this.fileExportService.exportExcel(
       EXCEL_TEMPLATE.EXAMPLE_ORDER,
       EXCEL_WORKSHEET.ORDERS,
-      ordersData,
+      ordersData.rows,
       (order) => [
         order.externalId,
         order.name,

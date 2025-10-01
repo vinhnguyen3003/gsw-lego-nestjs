@@ -3,9 +3,8 @@ import { Response } from 'express';
 import { Controller, Get, Query, Res, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
-import { FileExportDTO } from '@modules/file-export/file-export.dto';
-
 import { AdminAuthGuard } from '@shared/guards/admin-auth.guard';
+import { ExportPaginationOrdersDTO } from '@shared/types';
 
 import { OrderAdminService } from '../services/order-admin.service';
 
@@ -17,8 +16,11 @@ export class OrderAdminController {
   constructor(protected orderAdminService: OrderAdminService) {}
 
   @Get('export')
-  public async exportOrders(@Query() dto: FileExportDTO, @Res() res: Response) {
-    const exportResult = await this.orderAdminService.exportOrders(dto.type);
+  public async exportOrders(
+    @Query() dto: ExportPaginationOrdersDTO,
+    @Res() res: Response,
+  ) {
+    const exportResult = await this.orderAdminService.exportOrders(dto);
 
     res.setHeader('Content-Type', exportResult.mimeType);
     res.setHeader(
