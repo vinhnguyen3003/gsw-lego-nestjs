@@ -87,11 +87,14 @@ export class OrderAdminController {
   public async exportOrders(@Query() dto: FileExportDTO, @Res() res: Response) {
     const exportResult = await this.orderAdminService.exportOrders(dto);
 
-    res.setHeader('Content-Type', exportResult.mimeType);
-    res.setHeader(
-      'Content-Disposition',
-      `attachment; filename="${exportResult.fileName}"`,
-    );
-    res.send(exportResult.buffer);
+    if (!exportResult.success) {
+      return exportResult;
+    }
+
+    const { mimeType, fileName, buffer } = exportResult.data;
+
+    res.setHeader('Content-Type', mimeType);
+    res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+    res.send(buffer);
   }
 }

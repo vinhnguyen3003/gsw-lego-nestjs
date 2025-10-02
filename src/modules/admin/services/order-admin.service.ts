@@ -9,7 +9,7 @@ import {
   FILE_EXPORT_TYPE,
 } from '@shared/constants';
 import { PaginationDTO } from '@shared/models/pagination.dto';
-import { ExportResult } from '@shared/types';
+import { generateNotFoundResult } from '@shared/utils/operation-result';
 
 import { OrderService } from '../../order/order.service';
 
@@ -22,7 +22,7 @@ export class OrderAdminService {
     protected fileExportService: FileExportService,
   ) {}
 
-  public async exportOrders(dto: FileExportDTO): Promise<ExportResult> {
+  public async exportOrders(dto: FileExportDTO) {
     const { type } = dto;
 
     switch (type) {
@@ -30,11 +30,11 @@ export class OrderAdminService {
         return this.exportOrdersToExcel(dto);
       default:
         this.logger.error(`Unsupported export type: ${type}`);
-        throw new Error(`Unsupported export type: ${type}`);
+        return generateNotFoundResult(`Unsupported export type: ${type}`);
     }
   }
 
-  public async exportOrdersToExcel(dto: PaginationDTO): Promise<ExportResult> {
+  public async exportOrdersToExcel(dto: PaginationDTO) {
     const ordersData = await this.orderService.paginate(dto, {
       select: {
         externalId: 1,
@@ -50,7 +50,7 @@ export class OrderAdminService {
       },
     });
 
-    return this.fileExportService.exportExcel(
+    const excelResult = await this.fileExportService.exportExcel(
       EXCEL_TEMPLATE.EXAMPLE_ORDER,
       EXCEL_WORKSHEET.ORDERS,
       ordersData.rows,
@@ -67,5 +67,14 @@ export class OrderAdminService {
         order['createdAt']?.toISOString(),
       ],
     );
+
+    if (!excelResult.success) {
+      return excelResult;
+    }
+
+    return {
+      success: true,
+      data: excelResult.data,
+    };
   }
 }
