@@ -2,8 +2,8 @@ import { HydratedDocument, SchemaTypes } from 'mongoose';
 
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
+import { HasDeletedAt } from '@shared/models/audit.model';
 import { HasTimestamp } from '@shared/types';
-import { HasDeletedAt } from '@shared/models/HasDeletedAt';
 
 export type ItemDocument = HydratedDocument<Item> & HasTimestamp & HasDeletedAt;
 
