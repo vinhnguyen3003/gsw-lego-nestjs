@@ -3,12 +3,12 @@ import { HydratedDocument } from 'mongoose';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
 import { HasTimestamp } from '@shared/types';
+import { Audit } from '@shared/models/audit.model';
 
-export type UserSocialAccountDocument = HydratedDocument<UserSocialAccount> &
-  HasTimestamp;
+export type UserSocialAccountDocument = HydratedDocument<UserSocialAccount>;
 
 @Schema({ collection: 'user_social_accounts', timestamps: true })
-export class UserSocialAccount {
+export class UserSocialAccount extends Audit {
   @Prop({
     type: String,
     unique: true,

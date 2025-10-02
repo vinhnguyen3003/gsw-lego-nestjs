@@ -2,13 +2,12 @@ import { HydratedDocument, SchemaTypes } from 'mongoose';
 
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
-import { HasTimestamp } from '@shared/types';
+import { Audit } from '@shared/models/audit.model';
 
-export type ItemCategoryDocument = HydratedDocument<ItemCategory> &
-  HasTimestamp;
+export type ItemCategoryDocument = HydratedDocument<ItemCategory>;
 
 @Schema({ collection: 'item_categories', timestamps: true })
-export class ItemCategory {
+export class ItemCategory extends Audit {
   @Prop({ type: String, required: true })
   name: string;
 
