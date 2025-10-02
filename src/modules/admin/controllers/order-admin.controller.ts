@@ -1,5 +1,4 @@
 import { Response } from 'express';
-import * as _ from 'lodash';
 import { HttpResponse } from 'mvc-common-toolkit';
 
 import { Controller, Get, Query, Res, UseGuards } from '@nestjs/common';
@@ -11,10 +10,9 @@ import { OrderService } from '@modules/order/order.service';
 import { ShopifyService } from '@modules/shopify/shopify.service';
 import { UserService } from '@modules/user/user.service';
 
-import { ERR_CODE, ORDER_STATUS } from '@shared/constants';
+import { ERR_CODE } from '@shared/constants';
 import { AdminAuthGuard } from '@shared/guards/admin-auth.guard';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
-import { UserAuthProfile } from '@shared/types';
 import { generateNotFoundResult } from '@shared/utils/operation-result';
 
 import { OrderIdDTO } from '../dtos/order-admin.dto';
@@ -89,11 +87,14 @@ export class OrderAdminController {
   public async exportOrders(@Query() dto: FileExportDTO, @Res() res: Response) {
     const exportResult = await this.orderAdminService.exportOrders(dto);
 
-    res.setHeader('Content-Type', exportResult.mimeType);
-    res.setHeader(
-      'Content-Disposition',
-      `attachment; filename="${exportResult.fileName}"`,
-    );
-    res.send(exportResult.buffer);
+    if (!exportResult.success) {
+      return exportResult;
+    }
+
+    const { mimeType, fileName, buffer } = exportResult.data;
+
+    res.setHeader('Content-Type', mimeType);
+    res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+    res.send(buffer);
   }
 }
