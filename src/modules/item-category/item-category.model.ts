@@ -3,11 +3,8 @@ import { HydratedDocument, SchemaTypes } from 'mongoose';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
 import { Audit } from '@shared/models/audit.model';
-import { HasTimestamp } from '@shared/types';
 
-export type ItemCategoryDocument = HydratedDocument<ItemCategory> &
-  HasTimestamp &
-  Audit;
+export type ItemCategoryDocument = HydratedDocument<ItemCategory> & Audit;
 
 @Schema({ collection: 'item_categories', timestamps: true })
 export class ItemCategory extends Audit {
