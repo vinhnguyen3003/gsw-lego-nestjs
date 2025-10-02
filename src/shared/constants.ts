@@ -208,6 +208,7 @@ export enum CREATE_ORDER_FAIL_REASON {
 export enum APP_EVENT {
   ORDER_CREATED = 'orders.created',
   ORDER_UPDATED = 'orders.updated',
+  ITEM_MODIFIED = 'items.modified',
 }
 
 export enum PRODUCT_STATUS {
