@@ -1,6 +1,5 @@
 import {
   IsDateString,
-  IsEnum,
   IsOptional,
   IsString,
   Matches,
@@ -11,7 +10,7 @@ import { OperationResult } from 'mvc-common-toolkit';
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
-import { ERR_CODE, USER_LABEL } from '@shared/constants';
+import { ERR_CODE } from '@shared/constants';
 import { OnlyTextAndNumbers } from '@shared/decorators/sanitize-input';
 import { generateBadRequestResult } from '@shared/utils/operation-result';
 import { isValidDate } from '@shared/utils/validation';
@@ -77,15 +76,14 @@ export class UpdateUserDTO {
   @IsOptional()
   phone: string;
 
-  @ApiPropertyOptional({ example: USER_LABEL.NEW })
+  @ApiPropertyOptional({ example: 'new' })
   @IsOptional()
   @IsString()
-  @IsEnum(USER_LABEL)
   @OnlyTextAndNumbers({
     includeWhitespaces: true,
     onlyASCII: true,
     throwOnError: true,
     allowedSymbols: false,
   })
-  label: USER_LABEL;
+  label: string;
 }
