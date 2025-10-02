@@ -53,7 +53,7 @@ export class ItemAdminController {
         name: 1,
         type: 1,
         categoryId: 1,
-        tag: 1,
+        tagIds: 1,
         image: 1,
         metadata: 1,
       },
