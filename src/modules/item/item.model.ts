@@ -4,7 +4,7 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
 import { Audit } from '@shared/models/audit.model';
 
-export type ItemDocument = HydratedDocument<Item> & Audit;
+export type ItemDocument = HydratedDocument<Item>;
 
 @Schema({ collection: 'items', timestamps: true })
 export class Item extends Audit {

@@ -6,7 +6,7 @@ import { createDefaultMetadata } from '@shared/constants';
 import { Audit } from '@shared/models/audit.model';
 import { CharacterMetadata } from '@shared/types';
 
-export type CharacterDocument = HydratedDocument<Character> & Audit;
+export type CharacterDocument = HydratedDocument<Character>;
 
 @Schema({ collection: 'characters', timestamps: true })
 export class Character extends Audit {

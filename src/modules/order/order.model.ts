@@ -10,7 +10,7 @@ import {
 } from '@shared/constants';
 import { Audit } from '@shared/models/audit.model';
 
-export type OrderDocument = HydratedDocument<Order> & Audit;
+export type OrderDocument = HydratedDocument<Order>;
 
 @Schema({ collection: 'orders', timestamps: true })
 export class Order extends Audit {
