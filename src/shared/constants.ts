@@ -1708,9 +1708,3 @@ export enum PRINTIFY_IMAGE_SCALE {
   NORMAL = 1,
   ONE_AND_HALF = 1.5,
 }
-
-export enum USER_LABEL {
-  NEW = 'new',
-  VIP = 'vip',
-  LOYAL = 'loyal',
-}
