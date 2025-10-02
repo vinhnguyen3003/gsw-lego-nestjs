@@ -84,6 +84,12 @@ export class User {
     type: SchemaTypes.Mixed,
   })
   metadata: Record<string, any>;
+
+  @Prop({
+    type: String,
+    nullable: true,
+  })
+  label: string;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
