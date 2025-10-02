@@ -3,7 +3,6 @@ import { HydratedDocument, SchemaTypes } from 'mongoose';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
 import { ENTITY_STATUS } from '@shared/constants';
-import { HasTimestamp } from '@shared/types';
 import { Audit } from '@shared/models/audit.model';
 
 export type UserDocument = HydratedDocument<User>;
