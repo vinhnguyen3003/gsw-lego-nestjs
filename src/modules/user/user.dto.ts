@@ -1,6 +1,5 @@
 import {
   IsDateString,
-  IsEnum,
   IsOptional,
   IsString,
   Matches,
