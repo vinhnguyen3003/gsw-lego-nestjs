@@ -8,12 +8,18 @@ import {
 import { tryParseStringIntoCorrectData } from 'mvc-common-toolkit/dist/src/pkg/object-helper';
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 
 import { GetAllItemTagsByFilterDTO } from '@modules/item/item.dto';
 
 import { getAllItemTagsByFilterCacheKey } from '@shared/cache-key';
-import { CACHE_TTL_1_DAY, INJECTION_TOKEN, ITEM_TAGS } from '@shared/constants';
+import {
+  APP_EVENT,
+  CACHE_TTL_1_DAY,
+  INJECTION_TOKEN,
+  ITEM_TAGS,
+} from '@shared/constants';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
 
 import { ItemCategoryService } from './../item-category/item-category.service';
@@ -31,8 +37,41 @@ export class ItemTagService extends BaseCRUDService {
     protected cacheService: CacheService,
 
     protected itemCategoryService: ItemCategoryService,
+    protected eventEmitter: EventEmitter2,
   ) {
     super(model);
+  }
+
+  public async create(createDTO: any) {
+    const created = await super.create(createDTO);
+
+    this.eventEmitter.emit(APP_EVENT.ITEM_MODIFIED);
+
+    return created;
+  }
+
+  public async updateById(id: string, updateDTO: any) {
+    const updated = await super.updateById(id, updateDTO);
+
+    this.eventEmitter.emit(APP_EVENT.ITEM_MODIFIED);
+
+    return updated;
+  }
+
+  public async updateOne(filter: any, updateDTO: any) {
+    const updated = await super.updateOne(filter, updateDTO);
+
+    this.eventEmitter.emit(APP_EVENT.ITEM_MODIFIED);
+
+    return updated;
+  }
+
+  public async deleteById(id: string) {
+    const deleted = await super.deleteById(id);
+
+    this.eventEmitter.emit(APP_EVENT.ITEM_MODIFIED);
+
+    return deleted;
   }
 
   public async initDefaultItemTags() {
