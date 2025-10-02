@@ -11,7 +11,7 @@ import {
 import { Audit } from '@shared/models/audit.model';
 import { HasTimestamp } from '@shared/types';
 
-export type OrderDocument = HydratedDocument<Order> & HasTimestamp;
+export type OrderDocument = HydratedDocument<Order> & HasTimestamp & Audit;
 
 @Schema({ collection: 'orders', timestamps: true })
 export class Order extends Audit {
