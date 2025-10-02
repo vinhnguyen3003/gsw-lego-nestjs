@@ -3,12 +3,13 @@ import { HydratedDocument, SchemaTypes } from 'mongoose';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
 import { createDefaultMetadata } from '@shared/constants';
-import { CharacterMetadata, HasTimestamp } from '@shared/types';
+import { Audit } from '@shared/models/audit.model';
+import { CharacterMetadata } from '@shared/types';
 
-export type CharacterDocument = HydratedDocument<Character> & HasTimestamp;
+export type CharacterDocument = HydratedDocument<Character> & Audit;
 
 @Schema({ collection: 'characters', timestamps: true })
-export class Character {
+export class Character extends Audit {
   @Prop({ type: String, trim: true })
   name: string;
 
