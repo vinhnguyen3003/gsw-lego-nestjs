@@ -2,6 +2,7 @@ import * as crypto from 'crypto';
 
 export const cacheAllTagPattern = 'admin:tags:*';
 export const cacheAllItemsPattern = 'admin:items:*';
+export const cacheAllItemsTagsPattern = 'item_tags:group_by:*';
 
 export const generateFilterHash = (filter: any) => {
   return crypto

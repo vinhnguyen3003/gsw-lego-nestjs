@@ -1,11 +1,10 @@
-import { CacheService, HttpResponse } from 'mvc-common-toolkit';
+import { HttpResponse } from 'mvc-common-toolkit';
 
 import {
   Body,
   Controller,
   Delete,
   Get,
-  Inject,
   Param,
   Post,
   Put,
@@ -16,8 +15,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { ItemTagService } from '@modules/item-tag/item-tag.service';
 
-import { cacheAllTagPattern } from '@shared/cache-key';
-import { ERR_CODE, INJECTION_TOKEN } from '@shared/constants';
+import { ERR_CODE } from '@shared/constants';
 import { AdminAuthGuard } from '@shared/guards/admin-auth.guard';
 import {
   generateConflictResult,
@@ -35,12 +33,7 @@ import {
 @UseGuards(AdminAuthGuard)
 @Controller('admin/tags')
 export class TagAdminController {
-  constructor(
-    protected itemTagService: ItemTagService,
-
-    @Inject(INJECTION_TOKEN.REDIS_SERVICE)
-    protected cacheService: CacheService,
-  ) {}
+  constructor(protected itemTagService: ItemTagService) {}
 
   @Get()
   @ApiOperation({ summary: 'Get all tags by filter' })
@@ -91,8 +84,6 @@ export class TagAdminController {
       metadata: { i18n: dto.i18n },
     });
 
-    await this.cacheService.deleteByPattern(cacheAllTagPattern);
-
     return {
       success: true,
       data: newTag,
@@ -134,8 +125,6 @@ export class TagAdminController {
       },
     });
 
-    await this.cacheService.deleteByPattern(cacheAllTagPattern);
-
     return {
       success: true,
       data: updatedTag,
@@ -153,8 +142,6 @@ export class TagAdminController {
     }
 
     await this.itemTagService.deleteById(tagId);
-
-    await this.cacheService.deleteByPattern(cacheAllTagPattern);
 
     return {
       success: true,
