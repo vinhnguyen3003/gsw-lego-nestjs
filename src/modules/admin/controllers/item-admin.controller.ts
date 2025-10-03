@@ -1,11 +1,10 @@
-import { CacheService, HttpResponse } from 'mvc-common-toolkit';
+import { HttpResponse } from 'mvc-common-toolkit';
 
 import {
   Body,
   Controller,
   Delete,
   Get,
-  Inject,
   Param,
   Post,
   Put,
@@ -17,7 +16,6 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ItemService } from '@modules/item/item.service';
 
 import { cacheAllItemsPattern } from '@shared/cache-key';
-import { INJECTION_TOKEN } from '@shared/constants';
 import { AdminAuthGuard } from '@shared/guards/admin-auth.guard';
 import {
   generateConflictResult,
@@ -35,12 +33,7 @@ import {
 @UseGuards(AdminAuthGuard)
 @Controller('admin/items')
 export class ItemAdminController {
-  constructor(
-    protected itemService: ItemService,
-
-    @Inject(INJECTION_TOKEN.REDIS_SERVICE)
-    protected cacheService: CacheService,
-  ) {}
+  constructor(protected itemService: ItemService) {}
 
   @Get()
   @ApiOperation({ summary: 'Get paginated items' })
@@ -93,8 +86,6 @@ export class ItemAdminController {
       metadata: { i18n: dto.i18n },
     });
 
-    await this.cacheService.deleteByPattern(cacheAllItemsPattern);
-
     return { success: true, data: newItem };
   }
 
@@ -127,8 +118,6 @@ export class ItemAdminController {
       },
     });
 
-    await this.cacheService.deleteByPattern(cacheAllItemsPattern);
-
     return { success: true, data: updatedItem };
   }
 
@@ -138,8 +127,6 @@ export class ItemAdminController {
     @Param('itemId') itemId: string,
   ): Promise<HttpResponse> {
     await this.itemService.deleteById(itemId);
-
-    await this.cacheService.deleteByPattern(cacheAllItemsPattern);
 
     return { success: true };
   }

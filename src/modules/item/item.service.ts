@@ -1,6 +1,7 @@
 import { Model } from 'mongoose';
 
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 
 import { ItemCategoryService } from '@modules/item-category/item-category.service';
@@ -21,6 +22,7 @@ export class ItemService extends BaseCRUDService implements OnModuleInit {
 
     protected itemCategoryService: ItemCategoryService,
     protected itemTagService: ItemTagService,
+    protected eventEmitter: EventEmitter2,
   ) {
     super(model);
   }
