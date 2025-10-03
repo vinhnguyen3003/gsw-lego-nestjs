@@ -15,7 +15,6 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { ItemService } from '@modules/item/item.service';
 
-import { cacheAllItemsPattern } from '@shared/cache-key';
 import { AdminAuthGuard } from '@shared/guards/admin-auth.guard';
 import {
   generateConflictResult,
@@ -37,10 +36,18 @@ export class ItemAdminController {
 
   @Get()
   @ApiOperation({ summary: 'Get paginated items' })
-  public async getItems(
-    @Query() query: PaginateItemsDTO,
-  ): Promise<HttpResponse> {
-    const items = await this.itemService.paginate(query, {
+  public async getItems(@Query() dto: PaginateItemsDTO): Promise<HttpResponse> {
+    if (dto.keyword) {
+      const itemKeywordFilters = this.itemService.getItemFilterByKeyword(
+        dto.keyword,
+      );
+
+      dto.addFilter({
+        $or: itemKeywordFilters,
+      });
+    }
+
+    const items = await this.itemService.paginate(dto, {
       select: {
         id: 1,
         name: 1,

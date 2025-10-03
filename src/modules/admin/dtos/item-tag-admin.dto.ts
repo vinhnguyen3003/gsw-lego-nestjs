@@ -1,5 +1,12 @@
 import { Transform, Type } from 'class-transformer';
-import { IsArray, IsOptional, IsString, ValidateNested } from 'class-validator';
+import {
+  IsArray,
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
+  ValidateNested,
+} from 'class-validator';
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -30,6 +37,22 @@ export class PaginateTagsDTO extends PaginatedDateTimeDTO {
   @Transform(({ value }) => value.split(','))
   @TrimAndLowercase({ each: true })
   categoryIds: string[];
+
+  @ApiPropertyOptional({
+    name: 'keyword',
+    description: 'The keyword for filtering',
+  })
+  @IsString()
+  @MinLength(3)
+  @MaxLength(60)
+  @IsOptional()
+  @OnlyTextAndNumbers({
+    includeWhitespaces: true,
+    onlyASCII: false,
+    throwOnError: true,
+    allowedSymbols: false,
+  })
+  keyword: string;
 }
 
 export class CreateTagDTO {
