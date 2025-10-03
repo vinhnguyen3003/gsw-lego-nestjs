@@ -9,10 +9,9 @@ import { OrderService } from '@modules/order/order.service';
 import { ShopifyService } from '@modules/shopify/shopify.service';
 import { UserService } from '@modules/user/user.service';
 
-import { ERR_CODE, ORDER_STATUS } from '@shared/constants';
+import { ERR_CODE } from '@shared/constants';
 import { AdminAuthGuard } from '@shared/guards/admin-auth.guard';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
-import { UserAuthProfile } from '@shared/types';
 import { generateNotFoundResult } from '@shared/utils/operation-result';
 
 import { OrderIdDTO } from '../dtos/order-admin.dto';
@@ -33,8 +32,6 @@ export class OrderAdminController {
   public async getListOfOrders(
     @Query() dto: PaginateListOfOrdersDTO,
   ): Promise<HttpResponse> {
-    this.orderService.reconcilePendingOrders();
-
     if (dto.keyword) {
       const userKeywordFilters = this.orderService.getOrderFilterByKeyword(
         dto.keyword,

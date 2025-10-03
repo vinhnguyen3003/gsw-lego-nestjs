@@ -35,9 +35,6 @@ export class OrderController {
       email: user.email,
     });
 
-    // TODO: Revise order flow to implement cronjob for fetchAndReconcileOrdersFromShopify
-    this.orderService.finalizePendingOrders(user);
-
     const paginatedResult = await this.orderService.paginate(dto);
 
     return {

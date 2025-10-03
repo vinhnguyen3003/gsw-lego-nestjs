@@ -17,11 +17,13 @@ import {
   APP_ACTION,
   CACHE_TTL_1_HOUR,
   INJECTION_TOKEN,
+  ORDER_STATUS,
   SHOPIFY_DELIVERY_STATUS,
   SHOPIFY_FINANCIAL_STATUS,
   SHOPIFY_FULFILLMENT_STATUS,
 } from '@shared/constants';
 
+import { OrderDocument } from './order.model';
 import { OrderService } from './order.service';
 
 @Injectable()
@@ -38,6 +40,21 @@ export class OrderCronService {
     protected orderService: OrderService,
     protected shopifyService: ShopifyService,
   ) {}
+
+  @Cron(CronExpression.EVERY_MINUTE)
+  public async finalizeShopifyProcessingOrders(): Promise<void> {
+    const pendingOrders = await this.orderService.getAll({
+      status: ORDER_STATUS.SHOPIFY_PROCESSING,
+    });
+
+    if (!pendingOrders.length) return;
+
+    await Promise.allSettled(
+      pendingOrders.map((order: OrderDocument) =>
+        this.orderService.syncPrintifyPublishedOrdersToShopify(order),
+      ),
+    );
+  }
 
   @Cron(CronExpression.EVERY_5_MINUTES)
   public async fetchAndReconcileOrdersFromShopify(email?: string) {
