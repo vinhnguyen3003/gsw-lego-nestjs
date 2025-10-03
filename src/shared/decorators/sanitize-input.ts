@@ -6,7 +6,19 @@ import { BadRequestException } from '@nestjs/common';
 // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
 const escapeHTMLFn = require('escape-html');
 
-const SAFE_ALLOWED_SYMBOLS = ['@', '.', '-', '_', '+', ',', ':', ';', '!'];
+const SAFE_ALLOWED_SYMBOLS = [
+  '@',
+  '.',
+  '-',
+  '_',
+  '+',
+  ',',
+  ':',
+  ';',
+  '!',
+  '/',
+  '',
+];
 
 const escapeForCharClass = (s: string) =>
   s.replace(/[-\\^$*+?.()|[\]{}]/g, '\\$&');
