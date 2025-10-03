@@ -35,8 +35,6 @@ export class OrderAdminController {
   public async getListOfOrders(
     @Query() dto: PaginateListOfOrdersDTO,
   ): Promise<HttpResponse> {
-    this.orderService.reconcilePendingOrders();
-
     if (dto.keyword) {
       const orderKeywordFilters = this.orderService.getOrderFilterByKeyword(
         dto.keyword,
