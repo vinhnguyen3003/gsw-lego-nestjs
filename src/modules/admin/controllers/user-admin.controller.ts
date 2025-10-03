@@ -1,4 +1,3 @@
-import { keyBy } from 'lodash';
 import { HttpResponse } from 'mvc-common-toolkit';
 
 import {
@@ -41,43 +40,37 @@ export class UserAdminController {
 
   @Get()
   public async getListUsers(
-    @Query() dto: PaginateUsersDTO,
+    @Query() query: PaginateUsersDTO,
   ): Promise<HttpResponse> {
-    if (dto.keyword) {
+    if (query.keyword) {
       const userKeywordFilters = this.userService.getUserFilterByKeyword(
-        dto.keyword,
+        query.keyword,
       );
 
-      dto.addFilter({
+      query.addFilter({
         $or: userKeywordFilters,
       });
     }
 
-    const result = await this.userService.paginate(dto);
+    const paginatedUsers = await this.userService.paginate(query);
 
-    const arrayIds = result.rows.map((i) => i.id);
-    const arrayEmails = result.rows.map((i) => i.email);
+    const userIds = paginatedUsers.rows.map((user) => user.id);
+    const userEmails = paginatedUsers.rows.map((user) => user.email);
 
-    const [charactersRes, ordersRes] = await Promise.all([
-      this.characterService.getTotalCharactersByUserId(arrayIds),
-      this.orderService.getTotalOrdersByUserEmail(arrayEmails),
+    const [totalCharactersMap, totalOrdersMap] = await Promise.all([
+      this.characterService.getTotalCharactersByUserId(userIds),
+      this.orderService.getTotalOrdersByUserEmail(userEmails),
     ]);
 
-    if (!charactersRes.success) return charactersRes;
-    if (!ordersRes.success) return ordersRes;
-
-    const countCharactersMap = keyBy(charactersRes.data, 'userId');
-    const countOrdersMap = keyBy(ordersRes.data, 'userEmail');
-
-    result.rows = result.rows.map((i: UserDocument) => ({
-      user: extractPublicUserInfo(i),
-      totalCharacters: countCharactersMap[i.id]?.total || 0,
-      totalOrders: countOrdersMap[i.email]?.total || 0,
+    paginatedUsers.rows = paginatedUsers.rows.map((user: UserDocument) => ({
+      user: extractPublicUserInfo(user),
+      totalCharacters: totalCharactersMap[user.id]?.total || 0,
+      totalOrders: totalOrdersMap[user.email]?.total || 0,
     }));
 
     return {
       success: true,
-      data: result,
+      data: paginatedUsers,
     };
   }
 

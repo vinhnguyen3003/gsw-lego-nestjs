@@ -15,6 +15,8 @@ export interface UserAuthProfile {
   location: string;
   phone: string;
   city: string;
+  label: string;
+  metadata: Record<string, any>;
 }
 
 export interface SystemUserAuthProfile {

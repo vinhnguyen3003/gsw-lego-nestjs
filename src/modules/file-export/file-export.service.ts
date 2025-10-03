@@ -1,11 +1,25 @@
 import * as fs from 'fs';
-import { ExcelService } from 'mvc-common-toolkit';
+import {
+  AuditService,
+  ErrorLog,
+  ExcelService,
+  OperationResult,
+  stringUtils,
+} from 'mvc-common-toolkit';
 import * as path from 'path';
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
 
-import { FILE_EXPORT_TYPE, INJECTION_TOKEN } from '@shared/constants';
+import {
+  APP_ACTION,
+  FILE_EXPORT_TYPE,
+  INJECTION_TOKEN,
+} from '@shared/constants';
 import { ExportResult } from '@shared/types';
+import {
+  generateInternalServerResult,
+  generateNotFoundResult,
+} from '@shared/utils/operation-result';
 
 @Injectable()
 export class FileExportService {
@@ -14,10 +28,13 @@ export class FileExportService {
   constructor(
     @Inject(INJECTION_TOKEN.EXCEL_SERVICE)
     protected excelService: ExcelService,
+
+    @Inject(INJECTION_TOKEN.AUDIT_SERVICE)
+    protected auditService: AuditService,
   ) {}
 
   protected get templateDirectory(): string {
-    return path.resolve(process.cwd(), 'templates');
+    return path.resolve(__dirname, '../../../templates');
   }
 
   public async exportExcel(
@@ -25,12 +42,12 @@ export class FileExportService {
     sheetName: string,
     data: any[],
     mapper: (row: any) => any[],
-  ): Promise<ExportResult> {
+  ): Promise<OperationResult<ExportResult>> {
     try {
-      const fileExtension = 'xlsx';
-      const normalizedFileName = fileName.endsWith('.xlsx')
+      const fileExtension = '.xlsx';
+      const normalizedFileName = fileName.endsWith(`${fileExtension}`)
         ? fileName
-        : `${fileName}.${fileExtension}`;
+        : `${fileName}${fileExtension}`;
 
       const excelPath = path.join(this.templateDirectory, normalizedFileName);
 
@@ -40,7 +57,7 @@ export class FileExportService {
 
       if (!fs.existsSync(excelPath)) {
         this.logger.error(`Template file not found: ${excelPath}`);
-        throw new Error(`Template file not found: ${excelPath}`);
+        return generateNotFoundResult(`Template file not found: ${excelPath}`);
       }
 
       const excelFileBuffer = fs.readFileSync(excelPath);
@@ -51,7 +68,9 @@ export class FileExportService {
       const sheet = excelFile.getWorkSheet(sheetName);
       if (!sheet) {
         this.logger.error(`Sheet not found in template: ${sheetName}`);
-        throw new Error(`Sheet not found: ${sheetName}`);
+        return generateNotFoundResult(
+          `Sheet not found in template: ${sheetName}`,
+        );
       }
 
       data.forEach((item, index) => {
@@ -64,15 +83,28 @@ export class FileExportService {
       );
 
       return {
-        buffer: Buffer.from(arrayBuffer),
-        fileName: `${sheetName.toLowerCase()}_${Date.now()}.${fileExtension}`,
-        mimeType:
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        type: FILE_EXPORT_TYPE.EXCEL,
+        success: true,
+        data: {
+          buffer: Buffer.from(arrayBuffer),
+          fileName: `${sheetName.toLowerCase()}_${Date.now()}${fileExtension}`,
+          mimeType:
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          type: FILE_EXPORT_TYPE.EXCEL,
+        },
       };
-    } catch (err) {
-      this.logger.error(`Export Excel failed: ${err.message}`, err.stack);
-      throw err;
+    } catch (error) {
+      this.logger.error(error.message, error.stack);
+
+      this.auditService.emitLog(
+        new ErrorLog({
+          logId: stringUtils.generateRandomId(),
+          message: error.message,
+          payload: data,
+          action: APP_ACTION.EXPORT_EXCEL,
+        }),
+      );
+
+      return generateInternalServerResult(error.message);
     }
   }
 }

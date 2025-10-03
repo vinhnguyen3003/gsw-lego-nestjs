@@ -1,11 +1,10 @@
-import { CacheService, HttpResponse } from 'mvc-common-toolkit';
+import { HttpResponse } from 'mvc-common-toolkit';
 
 import {
   Body,
   Controller,
   Delete,
   Get,
-  Inject,
   Param,
   Post,
   Put,
@@ -16,8 +15,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { ItemTagService } from '@modules/item-tag/item-tag.service';
 
-import { cacheAllTagPattern } from '@shared/cache-key';
-import { ERR_CODE, INJECTION_TOKEN } from '@shared/constants';
+import { ERR_CODE } from '@shared/constants';
 import { AdminAuthGuard } from '@shared/guards/admin-auth.guard';
 import {
   generateConflictResult,
@@ -34,29 +32,14 @@ import {
 @ApiBearerAuth()
 @UseGuards(AdminAuthGuard)
 @Controller('admin/tags')
-export class ItemTagAdminController {
-  constructor(
-    protected itemTagService: ItemTagService,
-
-    @Inject(INJECTION_TOKEN.REDIS_SERVICE)
-    protected cacheService: CacheService,
-  ) {}
+export class TagAdminController {
+  constructor(protected itemTagService: ItemTagService) {}
 
   @Get()
   @ApiOperation({ summary: 'Get all tags by filter' })
   async getAllItemTagsByFilter(
     @Query() dto: PaginateTagsDTO,
   ): Promise<HttpResponse> {
-    if (dto.keyword) {
-      const tagsKeywordFilters = this.itemTagService.getTagsFilterByKeyword(
-        dto.keyword,
-      );
-
-      dto.addFilter({
-        $or: tagsKeywordFilters,
-      });
-    }
-
     const paginateResult = await this.itemTagService.paginate(dto);
 
     return {
@@ -105,8 +88,6 @@ export class ItemTagAdminController {
       categoryIds,
       metadata: { i18n },
     });
-
-    await this.cacheService.deleteByPattern(cacheAllTagPattern);
 
     return {
       success: true,
@@ -165,7 +146,7 @@ export class ItemTagAdminController {
       return generateNotFoundResult('tag not found');
     }
 
-    await this.itemTagService.forceDeleteById(tagId);
+    await this.itemTagService.deleteById(tagId);
 
     return {
       success: true,

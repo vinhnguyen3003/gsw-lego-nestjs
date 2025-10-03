@@ -1,11 +1,12 @@
-import { IsAlphanumeric, MaxLength, MinLength } from 'class-validator';
+import { IsAlphanumeric, Length } from 'class-validator';
 
 import { ApiProperty } from '@nestjs/swagger';
 
 export class OrderIdDTO {
-  @ApiProperty()
+  @ApiProperty({
+    description: 'The order id',
+  })
   @IsAlphanumeric()
-  @MinLength(24)
-  @MaxLength(24)
+  @Length(24, 24)
   orderId: string;
 }

@@ -55,8 +55,8 @@ export class CreateTagDTO {
   })
   @IsString()
   @OnlyTextAndNumbers({
-    includeWhitespaces: false,
-    onlyASCII: true,
+    includeWhitespaces: true,
+    onlyASCII: false,
     throwOnError: true,
     allowedSymbols: false,
   })

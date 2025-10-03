@@ -1,3 +1,4 @@
+import * as _ from 'lodash';
 import { Model } from 'mongoose';
 import {
   AuditService,
@@ -16,6 +17,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { PrintifyService } from '@modules/printify/printify.service';
 import { ProductService } from '@modules/product/product.service';
 import { ShopifyService } from '@modules/shopify/shopify.service';
+import { UserService } from '@modules/user/user.service';
 
 import { OrderCreatedEvent, OrderUpdatedEvent } from '@shared/app-events';
 import {
@@ -38,11 +40,11 @@ import {
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
 import { BaseCRUDService } from '@shared/services/base-crud.service';
 import { UserAuthProfile } from '@shared/types';
+import { escapeRegex } from '@shared/utils/email';
 import {
   generateBadRequestResult,
   generateInternalServerResult,
 } from '@shared/utils/operation-result';
-import { escapeRegex } from '@shared/utils/regex';
 import {
   buildOrderData,
   isWebhookOutdated,
@@ -69,10 +71,78 @@ export class OrderService extends BaseCRUDService {
     protected shopifyService: ShopifyService,
     protected printifyService: PrintifyService,
     protected productService: ProductService,
+    protected userService: UserService,
 
     protected eventEmitter: EventEmitter2,
   ) {
     super(model);
+  }
+
+  public getOrderFilterByKeyword(keyword: string) {
+    const escaped = escapeRegex(keyword);
+
+    return [
+      {
+        name: {
+          $regex: `.*${escaped}.*`,
+          $options: 'i',
+        },
+      },
+    ];
+  }
+
+  public async reconcilePendingOrders(): Promise<void> {
+    try {
+      const pendingOrders = await this.getAll(
+        {
+          status: ORDER_STATUS.SHOPIFY_PROCESSING,
+        },
+        {
+          select: {
+            email: 1,
+          },
+        },
+      );
+
+      if (pendingOrders) {
+        const userEmails = Array.from(
+          new Set(pendingOrders.map((order: Order) => order.email)),
+        );
+
+        const arrayOfUsers = await this.userService.getAll(
+          {
+            email: { $in: userEmails },
+          },
+          {
+            select: {
+              email: 1,
+              phone: 1,
+            },
+          },
+        );
+
+        const usersByEmail = _.keyBy(arrayOfUsers, 'email');
+
+        await Promise.all(
+          userEmails.map((email: string) => {
+            const user = usersByEmail[email] as UserAuthProfile;
+            if (!user) return;
+
+            return this.finalizePendingOrders(user);
+          }),
+        );
+      }
+    } catch (error) {
+      this.logger.error(error.message, error.stack);
+
+      this.auditService.emitLog(
+        new ErrorLog({
+          action: APP_ACTION.RECONCILE_PENDING_ORDERS,
+          message: error.message,
+          logId: stringUtils.generateRandomId(),
+        }),
+      );
+    }
   }
 
   /**
@@ -431,17 +501,35 @@ export class OrderService extends BaseCRUDService {
     }
   }
 
-  public getOrderFilterByKeyword(keyword: string) {
-    const escaped = escapeRegex(keyword);
+  public async getMaxUpdatedAt(): Promise<string | null> {
+    const result = await this.model.aggregate([
+      { $group: { _id: null, maxDate: { $max: '$updatedAt' } } },
+    ]);
 
-    return [
+    return result.length ? result[0].maxDate.toISOString() : null;
+  }
+
+  public async getTotalOrdersByUserEmail(userEmails: string[]) {
+    const queryResult = await this.model.aggregate([
       {
-        name: {
-          $regex: `.*${escaped}.*`,
-          $options: 'i',
+        $match: { email: { $in: userEmails } },
+      },
+      {
+        $group: {
+          _id: '$email',
+          total: { $sum: 1 },
         },
       },
-    ];
+      {
+        $project: {
+          _id: 0,
+          userEmail: '$_id',
+          total: 1,
+        },
+      },
+    ]);
+
+    return _.keyBy(queryResult, 'userEmail');
   }
 
   public async viewTotalOrdersStatistics(dto: PaginatedDateTimeDTO) {
@@ -562,41 +650,5 @@ export class OrderService extends BaseCRUDService {
     });
 
     return aggregateData;
-  }
-
-  public async getMaxUpdatedAt(): Promise<string | null> {
-    const result = await this.model.aggregate([
-      { $group: { _id: null, maxDate: { $max: '$updatedAt' } } },
-    ]);
-
-    return result.length ? result[0].maxDate.toISOString() : null;
-  }
-
-  public async getTotalOrdersByUserEmail(
-    userEmails: string[],
-  ): Promise<OperationResult> {
-    const aggregateResult = await this.model.aggregate([
-      {
-        $match: { email: { $in: userEmails } },
-      },
-      {
-        $group: {
-          _id: '$email',
-          total: { $sum: 1 },
-        },
-      },
-      {
-        $project: {
-          _id: 0,
-          userEmail: '$_id',
-          total: 1,
-        },
-      },
-    ]);
-
-    return {
-      success: true,
-      data: aggregateResult,
-    };
   }
 }

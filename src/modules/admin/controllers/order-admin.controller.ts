@@ -1,5 +1,4 @@
 import { Response } from 'express';
-import * as _ from 'lodash';
 import { HttpResponse } from 'mvc-common-toolkit';
 
 import { Controller, Get, Query, Res, UseGuards } from '@nestjs/common';
@@ -11,16 +10,15 @@ import { OrderService } from '@modules/order/order.service';
 import { ShopifyService } from '@modules/shopify/shopify.service';
 import { UserService } from '@modules/user/user.service';
 
-import { ERR_CODE, ORDER_STATUS } from '@shared/constants';
+import { ERR_CODE } from '@shared/constants';
 import { AdminAuthGuard } from '@shared/guards/admin-auth.guard';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
-import { UserAuthProfile } from '@shared/types';
 import { generateNotFoundResult } from '@shared/utils/operation-result';
 
 import { OrderIdDTO } from '../dtos/order-admin.dto';
-import { OrderAdminService } from '../services/order-admin.service';
+import { OrderAdminService } from './../services/order-admin.service';
 
-@ApiTags('Order Admin')
+@ApiTags('Admin Order')
 @ApiBearerAuth()
 @UseGuards(AdminAuthGuard)
 @Controller('admin/orders')
@@ -37,28 +35,7 @@ export class OrderAdminController {
   public async getListOfOrders(
     @Query() dto: PaginateListOfOrdersDTO,
   ): Promise<HttpResponse> {
-    const pendingOrders = await this.orderService.getAll({
-      status: { $in: [ORDER_STATUS.SHOPIFY_PROCESSING, ORDER_STATUS.FAILED] },
-    });
-
-    if (pendingOrders) {
-      const userEmails = Array.from(
-        new Set(pendingOrders.map((order) => order.email)),
-      );
-
-      const arrayOfUsers = await this.userService.getAll({
-        email: { $in: userEmails },
-      });
-
-      const usersByEmail = _.keyBy(arrayOfUsers, 'email');
-
-      userEmails.forEach((email: string) => {
-        const user = usersByEmail[email] as UserAuthProfile;
-        if (!user) return;
-
-        this.orderService.finalizePendingOrders(user);
-      });
-    }
+    this.orderService.reconcilePendingOrders();
 
     if (dto.keyword) {
       const userKeywordFilters = this.orderService.getOrderFilterByKeyword(
@@ -108,13 +85,16 @@ export class OrderAdminController {
 
   @Get('export')
   public async exportOrders(@Query() dto: FileExportDTO, @Res() res: Response) {
-    const exportResult = await this.orderAdminService.exportOrders(dto.type);
+    const exportResult = await this.orderAdminService.exportOrders(dto);
 
-    res.setHeader('Content-Type', exportResult.mimeType);
-    res.setHeader(
-      'Content-Disposition',
-      `attachment; filename="${exportResult.fileName}"`,
-    );
-    res.send(exportResult.buffer);
+    if (!exportResult.success) {
+      return exportResult;
+    }
+
+    const { mimeType, fileName, buffer } = exportResult.data;
+
+    res.setHeader('Content-Type', mimeType);
+    res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+    res.send(buffer);
   }
 }

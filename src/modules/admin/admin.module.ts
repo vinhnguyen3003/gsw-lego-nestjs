@@ -15,8 +15,8 @@ import { AuthAdminController } from './controllers/auth-admin.controller';
 import { CharacterAdminController } from './controllers/character-admin.controller';
 import { ItemAdminController } from './controllers/item-admin.controller';
 import { ItemCategoryAdminController } from './controllers/item-category-admin.controller';
-import { ItemTagAdminController } from './controllers/item-tag-admin.controller';
 import { OrderAdminController } from './controllers/order-admin.controller';
+import { TagAdminController } from './controllers/tag-admin.controller';
 import { AdminUploadController } from './controllers/upload-admin.controller';
 import { UserAdminController } from './controllers/user-admin.controller';
 import { AuthAdminService } from './services/auth-admin.service';
@@ -34,6 +34,11 @@ import { UserAdminService } from './services/user-admin.service';
     OrderModule,
     OssModule,
     ItemCategoryModule,
+    SystemUserModule,
+    UserModule,
+    CharacterModule,
+    ShopifyModule,
+    OrderModule,
     FileExportModule,
   ],
   controllers: [
@@ -43,9 +48,14 @@ import { UserAdminService } from './services/user-admin.service';
     CharacterAdminController,
     ItemAdminController,
     OrderAdminController,
-    ItemTagAdminController,
+    TagAdminController,
     AdminUploadController,
+    ItemCategoryAdminController,
+    AuthAdminController,
+    UserAdminController,
+    OrderAdminController,
   ],
+
   providers: [UserAdminService, AuthAdminService, OrderAdminService],
 })
 export class AdminModule {}
