@@ -8,12 +8,12 @@ import {
   SHOPIFY_FINANCIAL_STATUS,
   SHOPIFY_FULFILLMENT_STATUS,
 } from '@shared/constants';
-import { HasTimestamp } from '@shared/types';
+import { Audit } from '@shared/models/audit.model';
 
-export type OrderDocument = HydratedDocument<Order> & HasTimestamp;
+export type OrderDocument = HydratedDocument<Order>;
 
 @Schema({ collection: 'orders', timestamps: true })
-export class Order {
+export class Order extends Audit {
   @Prop({ type: String, required: false, index: true })
   externalId: string;
 
@@ -59,9 +59,6 @@ export class Order {
 
   @Prop({ type: [SchemaTypes.Mixed] })
   items: Record<string, any>[];
-
-  @Prop({ type: Date, default: null })
-  deletedAt: Date;
 
   @Prop({ type: SchemaTypes.Mixed })
   metadata: Record<string, any>;
