@@ -37,7 +37,7 @@ export class BanUnbanUserDTO {
     includeWhitespaces: true,
     onlyASCII: false,
     throwOnError: true,
-    allowedSymbols: false,
+    allowedSymbols: true,
   })
   reason: string;
 }

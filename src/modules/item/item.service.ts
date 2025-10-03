@@ -29,24 +29,25 @@ export class ItemService extends BaseCRUDService implements OnModuleInit {
   }
 
   public getItemFilterByKeyword(keyword: string) {
-    const escaped = escapeRegex(keyword);
+    const escaped = escapeRegex(keyword).trim().toLowerCase();
+    const normalizedPrefixPattern = `^${escaped}`;
 
     return [
       {
         name: {
-          $regex: `.*${escaped}.*`,
+          $regex: normalizedPrefixPattern,
           $options: 'i',
         },
       },
       {
         'metadata.i18n.en': {
-          $regex: `.*${escaped}.*`,
+          $regex: normalizedPrefixPattern,
           $options: 'i',
         },
       },
       {
         'metadata.i18n.vi': {
-          $regex: `.*${escaped}.*`,
+          $regex: normalizedPrefixPattern,
           $options: 'i',
         },
       },
