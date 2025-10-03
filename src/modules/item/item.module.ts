@@ -4,6 +4,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { ItemCategoryModule } from '@modules/item-category/item-category.module';
 import { ItemTagModule } from '@modules/item-tag/item-tag.module';
 
+import { ItemEventHandlerService } from './item-event-handler.service';
 import { ItemController } from './item.controller';
 import { Item, ItemSchema } from './item.model';
 import { ItemService } from './item.service';
@@ -19,7 +20,7 @@ import { ItemService } from './item.service';
     ItemCategoryModule,
     ItemTagModule,
   ],
-  providers: [ItemService],
+  providers: [ItemService, ItemEventHandlerService],
   exports: [ItemService],
   controllers: [ItemController],
 })

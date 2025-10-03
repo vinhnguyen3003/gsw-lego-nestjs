@@ -39,7 +39,7 @@
     "escape-html": "^1.0.3",
     "mathjs": "^14.2.0",
     "mongoose": "^8.9.5",
-    "mvc-common-toolkit": "^1.43.8",
+    "mvc-common-toolkit": "^1.43.11",
     "random-js": "^2.1.0",
     "reflect-metadata": "^0.2.0",
     "rxjs": "^7.8.1",
