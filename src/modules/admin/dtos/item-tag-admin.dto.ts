@@ -74,7 +74,7 @@ export class CreateTagDTO {
     includeWhitespaces: true,
     onlyASCII: false,
     throwOnError: true,
-    allowedSymbols: false,
+    allowedSymbols: true,
   })
   name: string;
 
