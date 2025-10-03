@@ -72,7 +72,7 @@ export function OnlyTextAndNumbers(
     }
 
     if (options?.allowedSymbols) {
-      characterSet += '@\\.\\-\\_\\+';
+      characterSet += '@\\.\\-\\_\\+\\,\\:\\;\\';
     }
 
     const flags = 'g' + (options.onlyASCII ? '' : 'u');
