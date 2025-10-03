@@ -63,7 +63,7 @@ export class PaginateItemsDTO extends PaginatedDateTimeDTO {
     includeWhitespaces: true,
     onlyASCII: false,
     throwOnError: true,
-    allowedSymbols: false,
+    allowedSymbols: true,
   })
   keyword: string;
 }
