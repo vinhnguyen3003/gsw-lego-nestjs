@@ -38,12 +38,12 @@ export class OrderAdminController {
     this.orderService.reconcilePendingOrders();
 
     if (dto.keyword) {
-      const userKeywordFilters = this.orderService.getOrderFilterByKeyword(
+      const orderKeywordFilters = this.orderService.getOrderFilterByKeyword(
         dto.keyword,
       );
 
       dto.addFilter({
-        $or: userKeywordFilters,
+        $or: orderKeywordFilters,
       });
     }
 

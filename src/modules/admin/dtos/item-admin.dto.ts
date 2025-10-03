@@ -5,12 +5,17 @@ import {
   IsOptional,
   IsString,
   Length,
+  MaxLength,
+  MinLength,
   ValidateNested,
 } from 'class-validator';
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { TrimAndLowercase } from '@shared/decorators/sanitize-input';
+import {
+  OnlyTextAndNumbers,
+  TrimAndLowercase,
+} from '@shared/decorators/sanitize-input';
 import { PaginatedDateTimeDTO } from '@shared/models/pagination.dto';
 
 export class PaginateItemsDTO extends PaginatedDateTimeDTO {
@@ -45,6 +50,22 @@ export class PaginateItemsDTO extends PaginatedDateTimeDTO {
   @Transform(({ value }) => value.split(','))
   @TrimAndLowercase({ each: true })
   tagIds: string[];
+
+  @ApiPropertyOptional({
+    name: 'keyword',
+    description: 'The keyword for filtering',
+  })
+  @IsString()
+  @MinLength(3)
+  @MaxLength(60)
+  @IsOptional()
+  @OnlyTextAndNumbers({
+    includeWhitespaces: true,
+    onlyASCII: false,
+    throwOnError: true,
+    allowedSymbols: true,
+  })
+  keyword: string;
 }
 
 export class ImageDTO {
