@@ -6,6 +6,11 @@ import { BadRequestException } from '@nestjs/common';
 // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
 const escapeHTMLFn = require('escape-html');
 
+const SAFE_ALLOWED_SYMBOLS = ['@', '.', '-', '_', '+', ',', ':', ';', '!'];
+
+const escapeForCharClass = (s: string) =>
+  s.replace(/[-\\^$*+?.()|[\]{}]/g, '\\$&');
+
 export function SanitizeInput(options?: {
   escapeHTML?: boolean;
   sanitizeHTML?: boolean;
@@ -71,11 +76,11 @@ export function OnlyTextAndNumbers(
       characterSet += options.onlyASCII ? ' ' : '\\s';
     }
 
-    if (options?.allowedSymbols) {
-      characterSet += '@\\.\\-\\_\\+\\,\\:\\;\\';
+    if (options.allowedSymbols) {
+      characterSet += SAFE_ALLOWED_SYMBOLS.map(escapeForCharClass).join('');
     }
 
-    const flags = 'g' + (options.onlyASCII ? '' : 'u');
+    const flags = options.onlyASCII ? 'g' : 'gu';
 
     const sanitizeRegexp = new RegExp(`[^${characterSet}]`, flags);
 
