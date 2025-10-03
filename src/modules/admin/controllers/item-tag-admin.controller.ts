@@ -26,13 +26,13 @@ import {
   CreateTagDTO,
   PaginateTagsDTO,
   UpdateTagDTO,
-} from '../dtos/tag-admin.dto';
+} from '../dtos/item-tag-admin.dto';
 
 @ApiTags('Admin Tag')
 @ApiBearerAuth()
 @UseGuards(AdminAuthGuard)
 @Controller('admin/tags')
-export class TagAdminController {
+export class ItemTagAdminController {
   constructor(protected itemTagService: ItemTagService) {}
 
   @Get()
@@ -40,6 +40,15 @@ export class TagAdminController {
   async getAllItemTagsByFilter(
     @Query() dto: PaginateTagsDTO,
   ): Promise<HttpResponse> {
+    if (dto.keyword) {
+      const itemTagKeywordFilters =
+        this.itemTagService.getItemTagFilterByKeyword(dto.keyword);
+
+      dto.addFilter({
+        $or: itemTagKeywordFilters,
+      });
+    }
+
     const paginateResult = await this.itemTagService.paginate(dto);
 
     return {
