@@ -114,7 +114,7 @@ export class ShippingAddressDTO {
     includeWhitespaces: true,
     onlyASCII: false,
     throwOnError: true,
-    allowedSymbols: false,
+    allowedSymbols: true,
   })
   firstName: string;
 
@@ -126,7 +126,7 @@ export class ShippingAddressDTO {
     includeWhitespaces: true,
     onlyASCII: false,
     throwOnError: true,
-    allowedSymbols: false,
+    allowedSymbols: true,
   })
   lastName: string;
 
@@ -138,7 +138,7 @@ export class ShippingAddressDTO {
     includeWhitespaces: true,
     onlyASCII: false,
     throwOnError: true,
-    allowedSymbols: false,
+    allowedSymbols: true,
   })
   address: string;
 
@@ -149,8 +149,8 @@ export class ShippingAddressDTO {
   @MinLength(1)
   @MaxLength(10)
   @OnlyTextAndNumbers({
-    includeWhitespaces: true,
-    onlyASCII: false,
+    includeWhitespaces: false,
+    onlyASCII: true,
     throwOnError: true,
     allowedSymbols: false,
   })
@@ -163,7 +163,7 @@ export class ShippingAddressDTO {
   @MinLength(1)
   @MaxLength(15)
   @OnlyTextAndNumbers({
-    includeWhitespaces: true,
+    includeWhitespaces: false,
     onlyASCII: false,
     throwOnError: true,
     allowedSymbols: false,
@@ -180,7 +180,7 @@ export class ShippingAddressDTO {
     includeWhitespaces: true,
     onlyASCII: false,
     throwOnError: true,
-    allowedSymbols: false,
+    allowedSymbols: true,
   })
   city: string;
 
@@ -191,8 +191,8 @@ export class ShippingAddressDTO {
   @MinLength(1)
   @MaxLength(60)
   @OnlyTextAndNumbers({
-    includeWhitespaces: true,
-    onlyASCII: false,
+    includeWhitespaces: false,
+    onlyASCII: true,
     throwOnError: true,
     allowedSymbols: false,
   })
