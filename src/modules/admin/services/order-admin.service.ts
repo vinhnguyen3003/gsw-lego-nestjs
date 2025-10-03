@@ -62,7 +62,7 @@ export class OrderAdminService {
         order.financialStatus,
         order.fulfillmentStatus,
         order.deliveryStatus,
-        `${order.totalPrice?.amount} ${order.totalPrice?.currency}`,
+        order.totalPrice?.amount,
         `${order.shippingAddress?.address1 || ''}, ${order.shippingAddress?.city || ''}, ${order.shippingAddress?.country || ''}`,
         order['createdAt']?.toISOString(),
       ],
