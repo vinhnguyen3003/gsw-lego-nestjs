@@ -1,4 +1,3 @@
-import { Request } from 'express';
 import {
   CacheScriptEvaluator,
   CacheService,
@@ -20,7 +19,11 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 
-import { INJECTION_TOKEN, METADATA_KEY } from '@shared/constants';
+import {
+  INJECTION_TOKEN,
+  METADATA_KEY,
+  RATE_LIMIT_SAFE_THRESHOLD,
+} from '@shared/constants';
 
 @Injectable()
 export class RateLimitingInterceptor implements NestInterceptor {
@@ -45,15 +48,26 @@ export class RateLimitingInterceptor implements NestInterceptor {
 
     const requestIp =
       user?.id || (request.ips.length ? request.ips[0] : request.ip);
-    const endpoint = context.switchToHttp().getRequest().originalUrl;
-    const method = context.switchToHttp().getRequest().method;
+    const endpoint = request.path;
+    const method = request.method;
 
-    const key = `route_rate_limiting:${endpoint}:${method}:${requestIp}`;
-    const userReqCount = await this.cacheService.eval(
-      scripts.luaScripts.IncrByAndSetTTLIfNotExists,
-      1,
-      [key, 1, 60],
-    );
+    const cacheKey = `route_rate_limiting:${endpoint}:${method}:${requestIp}`;
+    const [userReqCount] = await this.cacheService.multiEval([
+      [
+        scripts.luaScripts.IncrByAndEnsureTTLIsSet,
+        1,
+        cacheKey,
+        1,
+        60, // Rate limit is applied for req per minute
+      ],
+      [
+        scripts.luaScripts.RefreshTTLIfBelowThreshold,
+        1,
+        cacheKey,
+        RATE_LIMIT_SAFE_THRESHOLD,
+        60, // Rate limit is applied for req per minute
+      ],
+    ]);
 
     if (userReqCount > rateLimit) {
       return throwError(() => {
