@@ -221,7 +221,7 @@ export class CharacterService extends BaseCRUDService {
   public async getTotalCharactersByUserId(userIds: string[]) {
     const queryResult = await this.model.aggregate([
       {
-        $match: { userId: { $in: userIds } },
+        $match: { userId: { $in: userIds }, deletedAt: null },
       },
       {
         $group: {
