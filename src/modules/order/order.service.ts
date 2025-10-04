@@ -17,6 +17,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { PrintifyService } from '@modules/printify/printify.service';
 import { ProductService } from '@modules/product/product.service';
 import { ShopifyService } from '@modules/shopify/shopify.service';
+import { UserDocument } from '@modules/user/user.model';
 import { UserService } from '@modules/user/user.service';
 
 import { OrderCreatedEvent, OrderUpdatedEvent } from '@shared/app-events';
@@ -29,6 +30,7 @@ import {
   APP_ACTION,
   APP_EVENT,
   CACHE_TTL_1_HOUR,
+  CACHE_TTL_1_MINUTE,
   CREATE_ORDER_FAIL_REASON,
   INJECTION_TOKEN,
   ORDER_STATUS,
@@ -91,192 +93,164 @@ export class OrderService extends BaseCRUDService {
     ];
   }
 
-  public async reconcilePendingOrders(): Promise<void> {
+  public async syncPrintifyPublishedOrdersToShopify(
+    order: OrderDocument,
+  ): Promise<OperationResult> {
     try {
-      const pendingOrders = await this.getAll(
-        {
-          status: ORDER_STATUS.SHOPIFY_PROCESSING,
-        },
-        {
-          select: {
-            email: 1,
-          },
-        },
-      );
+      const freshOrder = await this.getById(order.id);
+      const user = await this.userService.getOne({
+        email: order.email,
+      });
 
-      if (pendingOrders) {
-        const userEmails = Array.from(
-          new Set(pendingOrders.map((order: Order) => order.email)),
-        );
-
-        const arrayOfUsers = await this.userService.getAll(
-          {
-            email: { $in: userEmails },
-          },
-          {
-            select: {
-              email: 1,
-              phone: 1,
-            },
-          },
-        );
-
-        const usersByEmail = _.keyBy(arrayOfUsers, 'email');
-
-        await Promise.all(
-          userEmails.map((email: string) => {
-            const user = usersByEmail[email] as UserAuthProfile;
-            if (!user) return;
-
-            return this.finalizePendingOrders(user);
-          }),
-        );
+      if (!user) {
+        return {
+          success: false,
+          message: `user with email ${order.email} not found`,
+        };
       }
-    } catch (error) {
-      this.logger.error(error.message, error.stack);
 
-      this.auditService.emitLog(
-        new ErrorLog({
-          action: APP_ACTION.RECONCILE_PENDING_ORDERS,
-          message: error.message,
-          logId: stringUtils.generateRandomId(),
-        }),
-      );
+      if (freshOrder.status !== ORDER_STATUS.SHOPIFY_PROCESSING) {
+        this.logger.debug(
+          `Order ${order.id} status changed to ${freshOrder.status}, skipping`,
+        );
+
+        return {
+          success: true,
+        };
+      }
+
+      if (freshOrder.externalId) {
+        this.logger.warn(
+          `Order ${freshOrder.id} already has Shopify order ${freshOrder.externalId}, skipping`,
+        );
+
+        return {
+          success: true,
+        };
+      }
+
+      const { printifyProductId } = freshOrder.metadata || {};
+
+      // TODO: Check error code to disable audit
+      const shopifyProduct =
+        await this.printifyService.getProductById(printifyProductId);
+
+      if (!shopifyProduct.success) return shopifyProduct;
+
+      const shopifyProductId: string | undefined =
+        shopifyProduct?.data?.external?.id;
+
+      // Shopify product still not available yet after publishing from Printify
+      if (!shopifyProduct?.success || !shopifyProductId) return;
+
+      return this.processPublishedShopifyOrder(shopifyProductId, order, user);
+    } catch (error) {
+      this.logger.error(`Finalize order ${order.id} failed`, error.stack);
+
+      await this.updateById(order.id, {
+        status: ORDER_STATUS.FAILED,
+        metadata: { ...order.metadata, error: error.message },
+      });
     }
   }
 
-  /**
-   * Create shopify orders for published products from Printify.
-   * We only publish from printify, but for shopify we need to create the order
-   * @param user
-   * @returns
-   */
-  public async finalizePendingOrders(
-    user: UserAuthProfile,
+  protected async processPublishedShopifyOrder(
+    shopifyProductId: string,
+    order: OrderDocument,
+    user: UserDocument,
   ): Promise<OperationResult> {
-    const pendingOrders = await this.getAll({
-      email: user.email,
-      status: ORDER_STATUS.SHOPIFY_PROCESSING,
+    const { requestedQuantity } = order.metadata || {};
+
+    const getShopifyProductVariantIdResult =
+      await this.shopifyService.getShopifyProductVariantIdByPrintifyProductId(
+        shopifyProductId,
+      );
+
+    if (!getShopifyProductVariantIdResult.success)
+      return getShopifyProductVariantIdResult;
+
+    const { id: shopifyProductVariantId } =
+      getShopifyProductVariantIdResult.data;
+
+    const createShopifyOrderResult = await this.shopifyService.createOrder({
+      variantId: shopifyProductVariantId,
+      quantity: requestedQuantity,
+      userEmail: user.email,
+      phoneNumber: user.phone || order.shippingAddress.phone,
+      shippingAddress: {
+        firstName: order.shippingAddress.firstName,
+        lastName: order.shippingAddress.lastName,
+        address1: order.shippingAddress.address1,
+        countryCode: order.shippingAddress.countryCode,
+        phone: order.shippingAddress.phone,
+        city: order.shippingAddress.city,
+        zip: order.shippingAddress.zip,
+      },
     });
 
-    if (!pendingOrders.length) return;
+    if (!createShopifyOrderResult.success) {
+      await this.updateById(order.id, {
+        status: ORDER_STATUS.FAILED,
+        metadata: {
+          ...order.metadata,
+          reason: CREATE_ORDER_FAIL_REASON.CREATE_SHOPIFY_ORDER_FAILED,
+          error: 'Failed to create order on Shopify',
+        },
+      });
 
-    let hasUpdatedOrder = false;
-
-    for (const order of pendingOrders) {
-      try {
-        const { printifyProductId, requestedQuantity } = order.metadata || {};
-        if (!printifyProductId) continue;
-
-        // TODO: Check error code to disable audit
-        const shopifyProduct =
-          await this.printifyService.getProductById(printifyProductId);
-
-        if (!shopifyProduct.success) continue;
-
-        const shopifyProductId: string | undefined =
-          shopifyProduct?.data?.external?.id;
-
-        // Shopify product still not available yet after publishing from Printify
-        if (!shopifyProduct?.success || !shopifyProductId) continue;
-
-        const getShopifyProductVariantIdResult =
-          await this.shopifyService.getShopifyProductVariantIdByPrintifyProductId(
-            shopifyProductId,
-          );
-
-        if (!getShopifyProductVariantIdResult.success) continue;
-
-        const { id: shopifyProductVariantId } =
-          getShopifyProductVariantIdResult.data;
-
-        // TODO: Check if order already created and got conflict. Why update to fail?
-        const createShopifyOrderResult = await this.shopifyService.createOrder({
-          variantId: shopifyProductVariantId,
-          quantity: requestedQuantity,
-          userEmail: user.email,
-          phoneNumber: user.phone || order.shippingAddress.phone,
-          shippingAddress: {
-            firstName: order.shippingAddress.firstName,
-            lastName: order.shippingAddress.lastName,
-            address1: order.shippingAddress.address1,
-            countryCode: order.shippingAddress.countryCode,
-            phone: order.shippingAddress.phone,
-            city: order.shippingAddress.city,
-            zip: order.shippingAddress.zip,
-          },
-        });
-
-        if (!createShopifyOrderResult.success) {
-          await this.updateById(order.id, {
-            status: ORDER_STATUS.FAILED,
-            metadata: {
-              ...order.metadata,
-              reason: CREATE_ORDER_FAIL_REASON.CREATE_SHOPIFY_ORDER_FAILED,
-              error: 'Failed to create order on Shopify',
-            },
-          });
-
-          continue;
-        }
-
-        const createdShopifyOrderResultData = createShopifyOrderResult.data;
-        const shopifyOrderId = createdShopifyOrderResultData.id;
-
-        if (shopifyOrderId) {
-          await this.updateById(order.id, {
-            externalId: shopifyOrderId,
-            name: createdShopifyOrderResultData.name,
-            financialStatus:
-              createdShopifyOrderResultData.displayFinancialStatus?.toLowerCase() ||
-              SHOPIFY_FINANCIAL_STATUS.PENDING,
-            fulfillmentStatus:
-              createdShopifyOrderResultData.displayFulfillmentStatus?.toLowerCase() ||
-              SHOPIFY_FULFILLMENT_STATUS.UNFULFILLED,
-            deliveryStatus:
-              createdShopifyOrderResultData.fulfillments?.[0]?.displayStatus?.toLowerCase() ||
-              SHOPIFY_DELIVERY_STATUS.NOT_DELIVERED,
-            totalPrice: {
-              amount:
-                createdShopifyOrderResultData.totalPriceSet?.shopMoney
-                  ?.amount || null,
-              currencyCode:
-                createdShopifyOrderResultData.totalPriceSet?.shopMoney
-                  ?.currencyCode || null,
-            },
-            items: [createdShopifyOrderResultData.lineItems?.nodes[0] || {}],
-            status: ORDER_STATUS.ORDER_CREATED,
-            metadata: {},
-          });
-
-          if (!hasUpdatedOrder) {
-            hasUpdatedOrder = true;
-          }
-
-          const sendInvoiceResult = await this.shopifyService.sendInvoice({
-            orderId: shopifyOrderId,
-            userEmail: user.email,
-          });
-
-          if (!sendInvoiceResult.success) {
-            return generateInternalServerResult('Failed to send invoice');
-          }
-        }
-
-        if (hasUpdatedOrder) {
-          this.eventEmitter.emit(APP_EVENT.ORDER_UPDATED, {
-            email: user.email,
-          } as OrderUpdatedEvent);
-        }
-      } catch (error) {
-        this.logger.error(`Finalize order ${order.id} failed`, error.stack);
-
-        await this.updateById(order.id, {
-          status: ORDER_STATUS.FAILED,
-          metadata: { ...order.metadata, error: error.message },
-        });
-      }
+      return createShopifyOrderResult;
     }
+
+    const createdShopifyOrderResultData = createShopifyOrderResult.data;
+    const shopifyOrderId = createdShopifyOrderResultData.id;
+
+    if (!shopifyOrderId) {
+      this.logger.warn(`missing shopify order id for order ${order.id}`);
+
+      return {
+        success: true,
+      };
+    }
+
+    await this.updateById(order.id, {
+      externalId: shopifyOrderId,
+      name: createdShopifyOrderResultData.name,
+      financialStatus:
+        createdShopifyOrderResultData.displayFinancialStatus?.toLowerCase() ||
+        SHOPIFY_FINANCIAL_STATUS.PENDING,
+      fulfillmentStatus:
+        createdShopifyOrderResultData.displayFulfillmentStatus?.toLowerCase() ||
+        SHOPIFY_FULFILLMENT_STATUS.UNFULFILLED,
+      deliveryStatus:
+        createdShopifyOrderResultData.fulfillments?.[0]?.displayStatus?.toLowerCase() ||
+        SHOPIFY_DELIVERY_STATUS.NOT_DELIVERED,
+      totalPrice: {
+        amount:
+          createdShopifyOrderResultData.totalPriceSet?.shopMoney?.amount ||
+          null,
+        currencyCode:
+          createdShopifyOrderResultData.totalPriceSet?.shopMoney
+            ?.currencyCode || null,
+      },
+      items: [createdShopifyOrderResultData.lineItems?.nodes[0] || {}],
+      status: ORDER_STATUS.ORDER_CREATED,
+      metadata: {},
+    });
+
+    this.eventEmitter.emit(APP_EVENT.ORDER_UPDATED, {
+      email: user.email,
+    } as OrderUpdatedEvent);
+
+    const sendInvoiceResult = await this.shopifyService.sendInvoice({
+      orderId: shopifyOrderId,
+      userEmail: user.email,
+    });
+
+    if (!sendInvoiceResult.success) {
+      this.logger.error(`Failed to send invoice for order ${order.id}`);
+    }
+
+    return sendInvoiceResult;
   }
 
   public async syncShopifyOrders(topic: string, payload: any) {
