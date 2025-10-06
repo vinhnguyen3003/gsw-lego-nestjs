@@ -58,6 +58,7 @@ export class SystemUserService extends BaseCRUDService implements OnModuleInit {
         content: {
           username: defaultAdminInformation.username,
           password: randomPassword,
+          newPassword: randomPassword,
           fullName: defaultAdminInformation.fullName,
         },
         emailTemplate: EMAIL_TEMPLATE.EXAMPLE_FORGOT,
