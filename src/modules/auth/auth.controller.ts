@@ -90,7 +90,7 @@ export class AuthController {
     await this.userService.updateById(registerResult.data.id, { token });
 
     const mailDto: SendMailDTO = {
-      emailAccount: GATEWAYS_ACCOUNT.DEFAULT_ACCOUNT,
+      emailAccount: GATEWAYS_ACCOUNT.EMAIL_ACCOUNT,
       to: dto.email,
       subject: 'Please verify your email',
       content: {
@@ -254,7 +254,7 @@ export class AuthController {
     await this.userService.updateById(userId, { token });
 
     const mailDto: SendMailDTO = {
-      emailAccount: GATEWAYS_ACCOUNT.DEFAULT_ACCOUNT,
+      emailAccount: GATEWAYS_ACCOUNT.EMAIL_ACCOUNT,
       to: dto.email,
       subject: 'Please verify your email',
       content: {

@@ -111,7 +111,7 @@ export enum ENTITY_STATUS {
 }
 
 export enum GATEWAYS_ACCOUNT {
-  DEFAULT_ACCOUNT = 'defaultaccount',
+  EMAIL_ACCOUNT = 'legoProd',
 }
 
 export enum EMAIL_TEMPLATE {

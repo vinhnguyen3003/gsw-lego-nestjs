@@ -52,7 +52,7 @@ export class SystemUserService extends BaseCRUDService implements OnModuleInit {
       await this.create(defaultAdminInformation);
 
       const SendMailDTO: SendMailDTO = {
-        emailAccount: GATEWAYS_ACCOUNT.DEFAULT_ACCOUNT,
+        emailAccount: GATEWAYS_ACCOUNT.EMAIL_ACCOUNT,
         to: defaultAdminAddress,
         subject: 'Forgot Password',
         content: {

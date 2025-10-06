@@ -197,7 +197,7 @@ export class AuthService {
       const hashedPassword = await bcryptHelper.hash(newPassword);
 
       const SendMailDTO: SendMailDTO = {
-        emailAccount: GATEWAYS_ACCOUNT.DEFAULT_ACCOUNT,
+        emailAccount: GATEWAYS_ACCOUNT.EMAIL_ACCOUNT,
         to: user.email,
         subject: 'Forgot Password',
         content: {
