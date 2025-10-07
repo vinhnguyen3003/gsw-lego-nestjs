@@ -115,8 +115,8 @@ export enum GATEWAYS_ACCOUNT {
 }
 
 export enum EMAIL_TEMPLATE {
-  EXAMPLE_VERIFY = 'example-verify',
-  EXAMPLE_FORGOT = 'example-forgot',
+  PODBRICK_VERIFY = 'podbrick-verify',
+  PODBRICK_FORGOT = 'podbrick-forgot',
 }
 
 export enum URL_PREFIX {
