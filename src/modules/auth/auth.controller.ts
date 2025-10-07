@@ -95,7 +95,7 @@ export class AuthController {
       subject: 'Please verify your email',
       content: {
         account: dto.email,
-        verifyUrl: this.verifyUrl + token,
+        message: this.verifyUrl + token,
       },
       emailTemplate: EMAIL_TEMPLATE.PODBRICK_VERIFY,
     };
@@ -259,7 +259,7 @@ export class AuthController {
       subject: 'Please verify your email',
       content: {
         account: dto.email,
-        verifyUrl: this.verifyUrl + token,
+        message: this.verifyUrl + token,
       },
       emailTemplate: EMAIL_TEMPLATE.PODBRICK_VERIFY,
     };
