@@ -204,7 +204,7 @@ export class AuthService {
           newPassword,
           username: user.email,
         },
-        emailTemplate: EMAIL_TEMPLATE.EXAMPLE_FORGOT,
+        emailTemplate: EMAIL_TEMPLATE.PODBRICK_FORGOT,
       };
 
       const checkSendEmail = await this.commGateway.sendEmailService(

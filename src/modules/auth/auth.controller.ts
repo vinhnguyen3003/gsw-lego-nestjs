@@ -97,7 +97,7 @@ export class AuthController {
         account: dto.email,
         verifyUrl: this.verifyUrl + token,
       },
-      emailTemplate: EMAIL_TEMPLATE.EXAMPLE_VERIFY,
+      emailTemplate: EMAIL_TEMPLATE.PODBRICK_VERIFY,
     };
 
     this.commGatewayService.sendEmailService(mailDto, URL_PREFIX.EMAIL);
@@ -261,7 +261,7 @@ export class AuthController {
         account: dto.email,
         verifyUrl: this.verifyUrl + token,
       },
-      emailTemplate: EMAIL_TEMPLATE.EXAMPLE_VERIFY,
+      emailTemplate: EMAIL_TEMPLATE.PODBRICK_VERIFY,
     };
 
     const result = await this.commGatewayService.sendEmailService(
