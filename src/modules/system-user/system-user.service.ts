@@ -61,7 +61,7 @@ export class SystemUserService extends BaseCRUDService implements OnModuleInit {
           newPassword: randomPassword,
           fullName: defaultAdminInformation.fullName,
         },
-        emailTemplate: EMAIL_TEMPLATE.EXAMPLE_FORGOT,
+        emailTemplate: EMAIL_TEMPLATE.PODBRICK_FORGOT,
       };
 
       const checkSendEmail = await this.commGatewayService.sendEmailService(
